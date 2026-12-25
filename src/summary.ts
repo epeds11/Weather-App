@@ -4,7 +4,8 @@ import { DAY, HOUR, dayKey, hourLabel, hourOf } from './time';
 const LIKELY = 50;
 const POSSIBLE = 25;
 
-function kind(block: Hourly[]): string {
+/** The kind of weather in a run of wet hours. */
+export function kind(block: Hourly[]): string {
   const text = block.map((p) => p.text.toLowerCase()).join('|');
   const snow = /snow|flurr|blizzard/.test(text);
   const rain = /rain|shower(?!s? ?snow)|drizzle/.test(text.replace(/snow showers?/g, 'snow'));

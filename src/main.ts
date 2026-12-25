@@ -10,7 +10,7 @@ import type { Soon } from './nowcast';
 import { cachedOutlook, loadOutlook, outlookIsFresh, type Outlook } from './outlook';
 import { cachedRisk, loadRisk, riskIsFresh, type Risk } from './risk';
 import { Store, inLower48, placeName, type City } from './store';
-import { MIN, ago, dayKey } from './time';
+import { DAY, MIN, ago, dayKey } from './time';
 import { openAbout } from './views/about';
 import { airView } from './views/air';
 import { openCities, searchBox } from './views/cities';
@@ -79,6 +79,7 @@ function fadeSky(): void {
 function paintSky(city: City): void {
   const sky = wx ? skyNow(city, wx) : null;
   backdrop.className = `backdrop ${sky && tab !== 'radar' ? sky.name : 'none'}${tab === 'today' ? '' : ' calm'}`;
+  backdrop.style.setProperty('--gold', sky ? sky.gold.toFixed(2) : '0');
   if (sky && tab === 'today') { const c = showSky(sky.scene); if (!c.isConnected) backdrop.append(c); } else backdrop.replaceChildren();
   // Android colors its status bar to match.
   const rgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(getComputedStyle(backdrop).backgroundColor);
@@ -88,14 +89,25 @@ const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
   h('button', { 'data-tab': t, onclick: () => go(t) }, svg(UI[t]), h('span', null, NAMES[t]))));
 
 function go(t: string): void {
-  const same = tab === t;
+  const same = tab === t, from = tab;
   tab = t as Tab;
   if (t === 'radar') radarView?.showRadar(); // tapping Radar always leaves whatever layer was open
   history.replaceState(history.state, '', `#${t}`);
   if (!same) startOnTemp();
   if (same && t !== 'radar') { main.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const way = TABS.indexOf(t as Tab) > TABS.indexOf(from) ? 1 : -1;
   render();
   main.scrollTop = 0;
+  enter(way);
+}
+
+/** Eases a newly opened tab into place. Updates to a tab that is already open just appear. */
+let entering = 0;
+function enter(way: number): void {
+  main.style.setProperty('--way', `${way * 18}px`);
+  main.classList.add('enter');
+  clearTimeout(entering);
+  entering = window.setTimeout(() => main.classList.remove('enter'), 800);
 }
 
 function goHour(t: number): void {
@@ -129,13 +141,14 @@ function render(): void {
   for (const b of tabs.children) { const on = (b as HTMLElement).dataset.tab === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   app.dataset.tab = tab;
 
+  main.classList.remove('enter');
   const y = main.scrollTop;
   const x = main.querySelector('.strip.hours')?.scrollLeft ?? 0;
   if (tab !== 'radar') radar?.pause();
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
-      main.replaceChildren(wx ? todayView({ city, wx, outlook, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
+      main.replaceChildren(wx ? todayView({ city, wx, yesterday: hist?.days.find((d) => d.key === dayKey(Date.now() - DAY, city.tz))?.high ?? null, outlook, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
       if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
       if (wx) placeRadar(radarSlot, false);
       break;
@@ -233,7 +246,7 @@ async function fetchPast(city: City, quiet: boolean): Promise<void> {
     if (mine()) { if (hist?.partial) hist = null; if (quiet) histTried = 0; else histError = true; } // opening the tab tries again
   }
   if (histLoading === city.id) histLoading = '';
-  if (mine() && tab === 'history') render();
+  if (mine() && (tab === 'history' || (tab === 'today' && hist))) render(); // Today compares with yesterday
 }
 
 function placeRadar(slot: HTMLElement, full: boolean): void {
@@ -322,13 +335,14 @@ function cityChanged(): void {
     wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; soonTried = 0; riskTried = 0; outlookTried = 0; outlookError = false; failed = [];
     radar?.setCity(city);
     render();
+    enter(0);
     void refresh();
   } else render();
 }
 store.subscribe(cityChanged);
 
 // Stay current while open, and catch up right away when the phone wakes or reconnects.
-setInterval(() => { if (!document.hidden) { chrome(); void refresh(); } }, MIN);
+setInterval(() => { if (!document.hidden) { if (store.active && main.isConnected) paintSky(store.active); chrome(); void refresh(); } }, MIN);
 document.addEventListener('visibilitychange', () => { if (document.hidden) radar?.pause(); else { chrome(); void refresh(); } });
 addEventListener('online', () => void refresh(true));
 addEventListener('offline', () => { chrome(); radarView?.update(); });

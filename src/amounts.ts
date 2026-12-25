@@ -37,6 +37,17 @@ export function parseAmounts(r: RawGrid): Amount[] {
   return [...out.values()].sort((a, b) => a.t - b.t).map((x) => ({ ...x, snow: round(x.snow), ice: round(x.ice), water: round(x.water) }));
 }
 
+export interface Fall { from: number; to: number; rain: number; snow: number; ice: number }
+/** Forecast amounts between two times, in inches. The first and last blocks count only in part. */
+export function falls(amounts: Amount[], from: number, to: number): Fall[] {
+  return amounts.filter((x) => x.end > from && x.t < to).map((x) => {
+    const a = Math.max(x.t, from), b = Math.min(x.end, to), part = (b - a) / (x.end - x.t);
+    // Water that falls with snow is mostly the snow itself. Only what is left over is rain.
+    const rain = x.snow < 0.05 ? x.water : x.water > x.snow / 5 ? x.water - x.snow / 8 : 0;
+    return { from: a, to: b, rain: rain * part, snow: x.snow * part, ice: x.ice * part };
+  });
+}
+
 export interface StormDay { key: string; t: number; snow: number; ice: number; water: number }
 export interface Storm { what: string; from: number; to: number; open: boolean; snow: number; ice: number; water: number; days: StormDay[] }
 

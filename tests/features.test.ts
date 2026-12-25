@@ -13,8 +13,12 @@ import { readOutlook, type Outlook, type OutlookDay } from '../src/outlook';
 import { hourlyTimeline } from '../src/radar/steps';
 import { gridFor } from '../src/radar/timeline';
 import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, type RiskDay } from '../src/risk';
-import { HOUR, MIN } from '../src/time';
-import { moonPhase, sceneFor } from '../src/sky';
+import { HOUR, MIN, dayKey } from '../src/time';
+import { sceneFor } from '../src/sky';
+import { falls } from '../src/amounts';
+import { goldenLight } from '../src/sky';
+import { moonLit, moonName, moonPhase, nextPhase } from '../src/moon';
+import { compared, comingUp } from '../src/coming';
 import { firstWords, rainSummary, brief } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { parseGusts, windLevel, windNote, type Gust, gustIn, topSpeed } from '../src/wind';
@@ -223,7 +227,7 @@ describe('moving sky', () => {
     expect(sky('rain', '', true, null, '').wind).toBe(0);
   });
   it('knows the phase of the moon', () => {
-    expect(Math.abs(moonPhase(Date.UTC(2024, 3, 8, 18, 21)) - 1) % 1).toBeLessThan(0.03); // solar eclipse, so a new moon
+    expect(moonLit(moonPhase(Date.UTC(2024, 3, 8, 18, 21)))).toBeLessThan(0.001); // solar eclipse, so a new moon
     expect(moonPhase(Date.UTC(2025, 2, 14, 6, 59))).toBeCloseTo(0.5, 1); // lunar eclipse, so a full moon
   });
 });
@@ -369,5 +373,44 @@ describe('Daily wording', () => {
     expect(amt('New snow accumulation of 4 to 8 inches possible')).toMatch(/^4 to 8 in of new snow possible/);
     expect(amt('New snow accumulation of less than one inch possible')).toMatch(/^Under 1 in of new snow possible/);
     expect(amt('Little or no snow accumulation expected')).toMatch(/^Little or no snow accumulation expected/);
+  });
+});
+
+describe('what is changing', () => {
+  const tz = 'America/Chicago', base = Date.parse('2026-12-25T12:00:00-06:00');
+  const day = (i: number, hi: number, rough = false) => { const t = base - 6 * HOUR + i * 24 * HOUR; const p = (d: boolean) => ({ name: '', t: d ? t : t + 12 * HOUR, end: t + (d ? 12 : 24) * HOUR, day: d, temp: d ? hi : hi - 15, pop: 0, wind: '', dir: '', icon: '', text: '', detail: '' }); return { key: dayKey(t + 6 * HOUR, tz), t, day: p(true), night: p(false), rough }; };
+  const rows = (...h: number[]) => h.map((v, i) => day(i, v));
+  const hourly = (wetFrom: number, text = 'Rain') => Array.from({ length: 140 }, (_, i) => ({ t: base + i * HOUR, end: base + (i + 1) * HOUR, day: true, temp: 45, pop: i >= wetFrom && i < wetFrom + 6 ? 70 : 5, wind: '5 mph', dir: 'N', icon: '', text: i >= wetFrom && i < wetFrom + 6 ? text : 'Clear', hum: null, dew: null }));
+  it('compares today with yesterday, and tomorrow with today by evening', () => {
+    expect(compared(rows(34, 26), 42, base, tz)).toEqual({ diff: -8, text: '8° colder than yesterday' });
+    expect(compared(rows(34, 26), 31, base, tz)).toBeNull();
+    expect(compared(rows(34, 26), null, base, tz)).toBeNull();
+    expect(compared(rows(34, 26), 42, base + 7 * HOUR, tz)?.text).toBe('Tomorrow 8° colder than today');
+  });
+  it('names the next real change', () => {
+    expect(comingUp(hourly(51), rows(40, 41, 42, 40), base, tz)).toBe('Rain likely Sunday afternoon');
+    expect(comingUp(hourly(75, 'Snow'), rows(40, 41, 25, 24), base, tz)).toBe('Much colder Sunday, high 25°');
+    expect(comingUp(hourly(999), rows(40, 26, 25), base, tz)).toBe('Much colder tomorrow, high 26°');
+    expect(comingUp(hourly(999), rows(40, 26, 25), base + 7 * HOUR, tz)).toBe('');
+    expect(comingUp(hourly(999), rows(40, 44, 49, 47), base, tz)).toBe('Warmest day is Sunday, high 49°');
+    expect(comingUp(hourly(999), rows(40, 41, 42), base, tz)).toBe('');
+  });
+  it('adds up rain and snow by block, counting only the part still to come', () => {
+    const at = (i: number, x: object) => ({ t: i * 6 * HOUR, end: (i + 1) * 6 * HOUR, snow: 0, ice: 0, water: 0, ...x });
+    const f = falls([at(0, { water: 0.6 }), at(1, { snow: 3, water: 0.3 }), at(2, { snow: 1, water: 0.5 }), at(3, { water: 0.2 })], 3 * HOUR, 21 * HOUR);
+    expect(f.map((x) => [+x.rain.toFixed(3), +x.snow.toFixed(2)])).toEqual([[0.3, 0], [0, 3], [0.375, 1], [0.1, 0]]);
+  });
+  it('colors the sky only around sunrise and sunset', () => {
+    const M = 60_000, sun = { rise: 0, set: 600 * M };
+    expect([goldenLight(300 * M, sun), goldenLight(-60 * M, sun), goldenLight(0, sun), goldenLight(600 * M, sun), goldenLight(0, null)]).toEqual([0, 0, 1, 1, 0]);
+    expect(goldenLight(575 * M, sun)).toBeCloseTo(0.5, 1);
+  });
+  it('knows the moon to within an hour', () => {
+    const near = (from: string, p: number, real: string) => expect(Math.abs(nextPhase(Date.parse(from), p) - Date.parse(real))).toBeLessThan(HOUR);
+    near('2027-01-01T00:00Z', 0.5, '2027-01-22T12:17Z');
+    near('2024-04-01T00:00Z', 0, '2024-04-08T18:21Z');
+    expect(moonName(Date.parse('2027-01-22T20:00Z'), tz)).toBe('Full moon');
+    expect(moonName(Date.parse('2027-01-18T20:00Z'), tz)).toBe('Waxing gibbous');
+    expect(moonLit(0.5)).toBe(1);
   });
 });

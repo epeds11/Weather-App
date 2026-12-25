@@ -1,6 +1,7 @@
 import { clamp } from './dom';
 import type { condition } from './icons';
-import { DAY } from './time';
+import { moonPhase } from './moon';
+import { MIN } from './time';
 
 // The moving sky behind the current weather on Today. Everything is drawn here with simple shapes, so it needs no downloads and works offline.
 
@@ -10,16 +11,18 @@ export interface Scene {
   rain: number; snow: number; fog: boolean; gusts: boolean; bolts: boolean; hot: boolean;
   /** How hard the wind pushes things across the screen, in mph. Positive is to the right, which is a wind from the west. */
   wind: number;
+  /** Sunrise and sunset light: 0 none, 1 at its strongest. */
+  gold: number;
 }
 
 const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
-export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: boolean, mph: number | null, dir: string): Scene {
+export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: boolean, mph: number | null, dir: string, gold = 0): Scene {
   const at = POINTS.indexOf(dir);
   const wind = clamp(mph ?? 0, 0, 45) * (at < 0 ? 0.5 : -Math.sin((at * Math.PI) / 8));
   const much = /heavy/i.test(text) ? 1.7 : /light|drizzle|slight|flurr/i.test(text) ? 0.55 : 1;
-  const s: Scene = { sun: false, moon: false, stars: 0, clouds: 0, tone: day ? 'light' : 'night', rain: 0, snow: 0, fog: false, gusts: false, bolts: false, hot: false, wind };
-  const open = (stars: number) => { s.sun = day; s.moon = !day; s.stars = day ? 0 : stars; };
+  const s: Scene = { sun: false, moon: false, stars: 0, clouds: 0, tone: day ? 'light' : 'night', rain: 0, snow: 0, fog: false, gusts: false, bolts: false, hot: false, wind, gold: Math.round(gold * 2) / 2 };
+  const open = (stars: number) => { s.sun = day; s.moon = !day; s.stars = day ? 0 : stars * (1 - 0.7 * s.gold); };
   switch (kind) {
     case 'clear': open(60); break;
     case 'hot': open(60); s.hot = day; break;
@@ -38,10 +41,12 @@ export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: 
   return s;
 }
 
-/** Where the moon is in its month: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter. */
-export function moonPhase(t: number): number {
-  const p = ((t - Date.UTC(2000, 0, 6, 18, 14)) / DAY / 29.530588853) % 1;
-  return p < 0 ? p + 1 : p;
+/** Sunrise and sunset color, 0 to 1: it builds over the half hour of twilight and fades about 50 minutes into the day. */
+export function goldenLight(t: number, sun: { rise: number; set: number } | null): number {
+  if (!sun) return 0;
+  const up = Math.min(t - sun.rise, sun.set - t) / MIN; // minutes of sun, or of dark when below zero
+  const x = clamp(up >= 0 ? 1 - up / 50 : 1 + up / 32, 0, 1);
+  return x * x * (3 - 2 * x);
 }
 
 const TINT = { light: '255,255,255', grey: '214,226,242', dark: '150,150,190', night: '150,172,214' };
@@ -136,7 +141,7 @@ class Sky {
     this.puffs = Array.from({ length: s.clouds }, (_, i) => ({ x: (i + rnd(0, 0.7)) / s.clouds, y: rnd(-0.12, 0.42), z: rnd(0.4, 1), k: rnd(0.75, 1.35) * Math.min(1.35, more), art: i % 3 }));
     this.bolt = null;
     this.nextBolt = this.t + rnd(2, 4);
-    const tint = TINT[s.tone], thick = THICK[s.tone];
+    const tint = s.gold && s.tone !== 'dark' ? '255,205,190' : TINT[s.tone], thick = THICK[s.tone];
     this.cloudArt = s.clouds ? [0, 1, 2].map(() => sprite(480, 200, (g) => {
       // Many faint puffs, piled high in the middle and thin at the ends, over a flatter base.
       for (let i = 0; i < 46; i++) {
@@ -145,7 +150,7 @@ class Sky {
       }
     })) : [];
     this.bandArt = s.fog ? sprite(600, 90, (g) => { g.scale(1, 0.15); glow(g, 300, 300, 300, [[0, 'rgba(222,232,244,.34)'], [0.6, 'rgba(222,232,244,.16)'], [1, 'rgba(222,232,244,0)']]); }) : null;
-    const warm = s.hot ? '255,190,120' : '255,236,170';
+    const warm = s.hot || s.gold ? '255,190,120' : '255,236,170';
     this.rayArt = s.sun ? sprite(640, 640, (g) => {
       g.translate(320, 320);
       const f = g.createRadialGradient(0, 0, 40, 0, 0, 320);
@@ -180,7 +185,7 @@ class Sky {
         b.setTransform(k, 0, 0, k, 0, 0);
         b.clearRect(0, 0, w, H);
         if (s.stars) this.drawStars(b, w);
-        if (s.sun) this.drawSun(b, w, s.hot); else this.drawMoon(b, w);
+        if (s.sun) this.drawSun(b, w, s.hot || s.gold > 0); else this.drawMoon(b, w);
         g.globalCompositeOperation = 'destination-over';
         g.drawImage(back, 0, 0, w, H);
         g.globalCompositeOperation = 'source-over';

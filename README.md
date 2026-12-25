@@ -14,9 +14,9 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports, and this year's rain compared with normal and snowfall by month
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
-- **Today:** current conditions over a moving sky that matches the weather, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
+- **Today:** current conditions over a moving sky that matches the weather and turns orange and pink at sunrise and sunset, how today compares with yesterday, the next big change ahead, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, a sun and moon card, the next 24 hours, and a radar preview
 - **Daily:** 14-day forecast, with each day's high and the low of the night that follows. Days 1 to 7 are the National Weather Service forecast
-- **Hourly:** about 6 days, hour by hour, with a 48-hour curve that switches between temperature and wind
+- **Hourly:** about 6 days, hour by hour, with a 48-hour graph that switches between temperature, wind, and rain and snow amounts
 - **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 

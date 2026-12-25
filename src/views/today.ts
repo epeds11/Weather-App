@@ -5,27 +5,32 @@ import { ahead, forecastDays } from '../days';
 import type { Weather } from '../nws';
 import type { Outlook } from '../outlook';
 import { placeName, type City } from '../store';
-import { sceneFor, type Scene } from '../sky';
+import { goldenLight, sceneFor, type Scene } from '../sky';
+import { compared, comingUp } from '../coming';
 import { windNote } from '../wind';
 import { brief, firstWords, rainSummary } from '../summary';
-import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
+import { HOUR, ago, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
 import type { Soon } from '../nowcast';
 import type { Risk } from '../risk';
 import { officeNote } from './office';
+import { sunMoonCard } from './sunmoon';
 import { riskCard, soonBox, stormCard, uvCard } from './storms';
 
-export interface TodayCtx { city: City; wx: Weather; outlook: Outlook | null; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
+/** How much of the sunrise and sunset color gets through each kind of sky. */
+const CLEARNESS: Partial<Record<ReturnType<typeof condition>, number>> = { cloudy: 0.55, showers: 0.6, snow: 0.5, fog: 0.4, rain: 0.3, mix: 0.3, storm: 0.15 };
+export interface TodayCtx { city: City; wx: Weather; /** Yesterday's high there, once History has it. */ yesterday: number | null; outlook: Outlook | null; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
 
 /** The weather right now, which sets the sky behind every tab. */
-export function skyNow(city: City, wx: Weather): { name: string; scene: Scene } {
+export function skyNow(city: City, wx: Weather): { name: string; scene: Scene; gold: number } {
   const t = Date.now();
   const at = wx.now ?? null, hour = wx.hourly.find((p) => p.end > t);
   const sun = sunTimes(t, city.lat, city.lon);
   const day = sun ? t > sun.rise && t < sun.set : (hour?.day ?? true);
   const text = at?.text || hour?.text || '';
   const kind = condition(at?.icon || hour?.icon || '', text);
-  return { name: `sky-${kind}-${day ? 'day' : 'night'}`, scene: sceneFor(kind, text, day, at?.wind ?? null, at?.dir ?? '') };
+  const gold = goldenLight(t, sun) * (CLEARNESS[kind] ?? 1);
+  return { name: `sky-${kind}-${day ? 'day' : 'night'}`, scene: sceneFor(kind, text, day, at?.wind ?? null, at?.dir ?? '', gold), gold };
 }
 
 let fitter: ResizeObserver | null = null;
@@ -38,13 +43,23 @@ function fit(box: HTMLElement): HTMLElement {
       el.classList.toggle('roomy', height >= 305);
       el.style.setProperty('--hh', `${height}px`);
       el.style.setProperty('--hw', `${width}px`);
+      // On a busy day the words need the room. The temperature gets a little smaller, then the forecast sentence goes.
+      const row = el.firstElementChild as HTMLElement;
+      const fits = (size: number): boolean => {
+        el.style.setProperty('--shrink', String(size));
+        const all = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height);
+        return Math.max(...all.map((r) => r.bottom)) - Math.min(...all.map((r) => r.top)) <= height - parseFloat(getComputedStyle(row).paddingBottom);
+      };
+      if (height < 225 || [1, 0.92, 0.84, 0.76].some(fits)) continue;
+      el.classList.remove('roomy');
+      [1, 0.9, 0.8, 0.7, 0.6, 0.5].some(fits);
     }
   });
   fitter.observe(box);
   return box;
 }
 
-export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
+export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
   const t = Date.now();
   const tz = city.tz;
   const now = wx.now;
@@ -65,6 +80,9 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
   const given = next && next.temp === (next.day ? hi : lo); // after midnight, the night still under way has its own low
   const expect = next ? firstWords(`${given ? '' : `${next.day ? 'High' : 'Low'} ${deg(next.temp)}. `}${brief(next).words}`) : '';
 
+  const versus = compared(days, yesterday, t, tz);
+  const coming = falling || summary ? '' : comingUp(wx.hourly, days, t, tz);
+
   const wind = windNote(wx.hourly, wx.gusts ?? [], now, t, tz);
 
   const hero = h('header', { cls: 'hero' },
@@ -75,12 +93,13 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
         h('div', { cls: /\S{12}/.test(text) ? 'phrase tight' : 'phrase' }, text || 'Conditions unavailable'),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
+        versus ? h('div', { cls: `versus ${versus.diff > 0 ? 'warm' : 'cool'}` }, versus.text) : null,
       ),
       wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
         h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
       next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), expect) : null,
     ))),
-    falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
+    falling ?? (summary ? h('p', { cls: 'summary' }, summary) : coming ? h('button', { cls: 'summary coming', onclick: () => go('daily') }, h('span', null, 'Next up: '), coming) : null));
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
@@ -103,7 +122,6 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
     if (now.pressure !== null) facts.push(['Pressure', `${now.pressure.toFixed(2)} in`]);
     if (now.vis !== null) facts.push(['Visibility', `${now.vis >= 9.9 ? '10+' : now.vis.toFixed(1)} mi`]);
   }
-  if (sun) facts.push(['Sunrise', clock(sun.rise, tz)], ['Sunset', clock(sun.set, tz)]);
 
   const lv = air?.aqi != null ? levelOf(air.aqi) : null;
   const tomorrow = air ? airDays(air.hours, tz).find((d) => dayName(d.t, t, tz) === 'Tomorrow') : undefined;
@@ -126,6 +144,7 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
     riskCard(risk, t, tz),
     days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
     uvCard(air?.uv, t, tz),
+    sunMoonCard(city, t),
     wx.office ? card('Your local forecasters', ...officeNote(city, wx)) : null,
     lv && air
       ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))
