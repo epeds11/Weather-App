@@ -3,27 +3,11 @@ import { limiter } from '../gate';
 import { getJson } from '../net';
 import type { City } from '../store';
 import { HOUR, MIN } from '../time';
+import { decode } from './decoder';
 import { TYPES, dbzToIndex, legendColor } from './palette';
 import { RUN_URL, fcstUrl, floorTo, obsUrl, type Tile } from './timeline';
-import type { Done, Job } from './worker';
-import DecodeWorker from './worker?worker';
 
 const Z = 6;
-let worker: Worker | null = null;
-let seq = 0;
-const jobs = new Map<number, (d: Done) => void>();
-function decode(tiles: (Blob | null)[], nx: number, ny: number, typed: boolean): Promise<Uint8Array> {
-  if (!worker) {
-    worker = new DecodeWorker();
-    worker.onmessage = (e: MessageEvent<Done>) => { jobs.get(e.data.id)?.(e.data); jobs.delete(e.data.id); };
-  }
-  const id = ++seq;
-  return new Promise((res, rej) => {
-    jobs.set(id, (d) => (d.data ? res(d.data) : rej(new Error(d.error))));
-    worker!.postMessage({ id, tiles, nx, ny, typed, source: null } satisfies Job);
-  });
-}
-
 const slot = limiter(5); // the radar map is usually loading from the same server
 const tile = (url: string): Promise<Blob> => slot(() => fetchTile(url));
 async function fetchTile(url: string): Promise<Blob> {
@@ -74,6 +58,7 @@ export async function loadSoon(city: City): Promise<Soon> {
   const q0 = floorTo(now, 15 * MIN);
   const quarters = Array.from({ length: STEPS + 2 }, (_, i) => q0 + i * 15 * MIN);
   const [last, before, ...guess] = await Promise.all([newest(), scan(latest - 30 * MIN), ...quarters.map(model)]);
+  if (guess.every((g) => !g)) throw new Error('no model pictures'); // half an answer would read as a dry forecast
   const step = (last.t - (latest - 30 * MIN)) / MIN;
   const move = motion(before, last.f, Math.round(cx), Math.round(cy));
 

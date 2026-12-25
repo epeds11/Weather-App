@@ -38,7 +38,7 @@ export async function assemble(tiles: (Blob | null)[], nx: number, ny: number, t
 
 async function readNoaa(b: Blob, w: number, h: number): Promise<Uint8Array | null> {
   const bmp = await createImageBitmap(b);
-  if (bmp.width !== w || bmp.height !== h) return null;
+  if (bmp.width !== w || bmp.height !== h) { bmp.close(); return null; }
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
   const g = c.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D | null;
   if (!g) return null;

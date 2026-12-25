@@ -3,11 +3,13 @@ import { UI } from './icons';
 
 let open: { el: HTMLElement; onClose?: () => void } | null = null;
 let back: Element | null = null;
+let closing = false;
 
 function remove(): void {
   if (!open) return;
   const { el, onClose } = open;
   open = null;
+  closing = false;
   el.classList.remove('in');
   setTimeout(() => el.remove(), 260);
   document.getElementById('app')?.removeAttribute('inert');
@@ -18,7 +20,8 @@ function remove(): void {
 addEventListener('popstate', remove);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
-export function closeSheet(): void { if (open) history.back(); }
+/** Going back takes a moment, and a second tap in that time would go back twice and leave the app. */
+export function closeSheet(): void { if (open && !closing) { closing = true; history.back(); } }
 
 export function openSheet(title: string, body: Node[], onClose?: () => void): HTMLElement {
   const replacing = !!open;
@@ -29,6 +32,7 @@ export function openSheet(title: string, body: Node[], onClose?: () => void): HT
   const el = h('div', { cls: 'sheet-wrap', onclick: (e: Event) => { if (e.target === el) closeSheet(); } }, panel);
   document.body.append(el);
   open = { el, onClose };
+  closing = false;
   if (!replacing) history.pushState({ sheet: true }, '');
   document.getElementById('app')?.setAttribute('inert', '');
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));

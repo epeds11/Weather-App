@@ -6,7 +6,7 @@ import type { City } from '../store';
 import { DAY, ago } from '../time';
 import { more, problem } from './common';
 
-export const officeName = (o: Office): string => (o.name ? `NWS ${o.name}` : 'your local NWS office');
+const officeName = (o: Office): string => (o.name ? `NWS ${o.name}` : 'your local NWS office');
 
 /** Who made the forecast, and a way to read what they wrote about it. */
 export function officeNote(city: City, wx: Weather): (HTMLElement | null)[] {
@@ -28,7 +28,7 @@ const block = (b: Block): HTMLElement => {
 const section = (s: Section, open: boolean): HTMLElement =>
   h('details', { cls: 'note-card', open }, h('summary', null, h('span', null, h('b', null, s.title), s.when ? h('small', null, s.when) : null)), h('div', { cls: 'alert-text' }, s.blocks.map(block)));
 
-export function openNotes(city: City, office: Office): void {
+function openNotes(city: City, office: Office): void {
   const body = openSheet("Forecasters' notes", []);
   const show = (d: Discussion | null, note = ''): void => {
     const all = d ? parseDiscussion(d.text) : [];

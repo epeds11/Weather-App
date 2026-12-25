@@ -22,7 +22,7 @@ export function alertColor(event: string): string {
   return '#d9c08a';
 }
 
-export interface AlertMap { shapes: FeatureCollection; byId: Map<string, Alert>; partial: boolean }
+export interface AlertMap { shapes: FeatureCollection; byId: Map<string, Alert> }
 
 async function zone(url: string): Promise<GeoJSON.Geometry | null> {
   if (!url.startsWith('https://api.weather.gov/zones/')) return null;
@@ -61,5 +61,5 @@ export async function loadAlertMap(state: string): Promise<AlertMap> {
     while (i < wanted.length) { const u = wanted[i++]!; const g = await zone(u); if (g) geo.set(u, g); }
   }));
   for (const z of zones) { const g = geo.get(z.url); if (g) add(z.a, g); }
-  return { shapes: { type: 'FeatureCollection', features: shapes }, byId, partial: geo.size < urls.length };
+  return { shapes: { type: 'FeatureCollection', features: shapes }, byId };
 }

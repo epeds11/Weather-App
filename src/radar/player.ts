@@ -23,7 +23,7 @@ export class Player {
   toggle(): void { if (this.playing) this.pause(); else this.play(); }
   play(): void {
     if (this.playing) return;
-    this.playing = true; this.live = false; this.last = 0;
+    this.playing = true; this.live = false; this.last = this.hold = 0;
     if (this.t >= this.range()[1] - MIN) this.t = this.range()[0];
     this.raf = requestAnimationFrame(this.step);
     this.onTick();

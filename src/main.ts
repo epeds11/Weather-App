@@ -46,6 +46,7 @@ let riskTried = 0;
 let year: Year | null = null;
 let yearError = false;
 let yearLoading = '';
+let yearTried = 0;
 let failed: string[] = [];
 let radar: RadarMap | null = null;
 let radarView: RadarView | null = null;
@@ -88,6 +89,8 @@ function welcome(): void {
     h('p', { cls: 'fine' }, 'This app cannot send alerts when it is closed. Keep emergency alerts turned on in your phone settings.')));
 }
 
+const ahead = (p: { end: number }): boolean => p.end > Date.now();
+
 function render(): void {
   const city = store.active;
   if (!city) { shownCity = ''; if (radar) radar.player.pause(); welcome(); return; }
@@ -110,8 +113,8 @@ function render(): void {
       if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
       if (wx) placeRadar(radarSlot, false);
       break;
-    case 'hourly': main.replaceChildren(wx?.hourly.length ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
-    case 'daily': main.replaceChildren(wx?.daily.length ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'hourly': main.replaceChildren(wx?.hourly.some(ahead) ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
     case 'history':
       main.replaceChildren(hist ? historyView(city, hist, { data: year, failed: yearError, ask: () => void loadThisYear(city) }) : histError ? problem(navigator.onLine ? 'Past weather is not responding right now.' : 'You are offline, and no past weather is saved for this place yet.', () => { histError = false; histTried = 0; render(); }) : skeleton());
@@ -149,7 +152,8 @@ async function loadExtras(city: City, force: boolean): Promise<void> {
 
 /** Loads only when "This year" is opened. */
 async function loadThisYear(city: City): Promise<void> {
-  if (yearLoading === city.id || yearError || (year && yearIsCurrent(year, city))) return;
+  if (yearLoading === city.id || Date.now() - yearTried < 10 * MIN || (year && yearIsCurrent(year, city))) return;
+  yearTried = Date.now(); // as with the past month, a failed try counts
   yearLoading = city.id;
   const mine = () => store.active?.id === city.id;
   try {
@@ -240,13 +244,14 @@ let seq = 0;
 async function refresh(force = false): Promise<void> {
   const city = store.active;
   if (!city) return;
+  if (loading && !force) return; // the one under way will finish; starting over each minute would never end on a slow connection
   const now = Date.now();
-  const n = ++seq;
   if (radar && (force || now - radarAt > 4.5 * MIN)) { radarAt = now; void radar.refresh(); }
-  if (force) { radarError = false; histError = false; histTried = 0; yearError = false; }
+  if (force) { radarError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; }
   const needWx = force || !wx || !!wxError || failed.length > 0 || now - wx.updated > 9.5 * MIN;
   const needAir = force || !air || now - air.updated > 55 * MIN;
   if (!needWx && !needAir) { chrome(); void loadExtras(city, force); return; }
+  const n = ++seq;
   loading = true;
   chrome();
   const mine = () => n === seq && store.active?.id === city.id;
@@ -264,8 +269,9 @@ function cityChanged(): void {
   const city: City | null = store.active;
   if (city && city.id !== shownCity) {
     shownCity = city.id;
+    seq++; loading = false; // whatever is still loading was for the last place
     wx = cachedWeather(city); air = cachedAir(city); hist = cachedHistory(city); year = cachedYear(city); risk = cachedRisk(city); soon = null;
-    wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; soonTried = 0; riskTried = 0; failed = [];
+    wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; soonTried = 0; riskTried = 0; failed = [];
     radar?.setCity(city);
     render();
     void refresh();

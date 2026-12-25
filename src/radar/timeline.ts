@@ -1,9 +1,9 @@
+import { IEM } from '../net';
 import { HOUR, MIN } from '../time';
 
-export const PAST = 6 * HOUR;
-export const FUTURE = 12 * HOUR;
-export const STEP = 15 * MIN;
-const IEM = 'https://mesonet.agron.iastate.edu';
+const PAST = 6 * HOUR;
+const FUTURE = 12 * HOUR;
+const STEP = 15 * MIN;
 
 export interface Frame { t: number; kind: 'obs' | 'fcst' }
 export interface Timeline { now: number; start: number; end: number; latest: number; frames: Frame[] }

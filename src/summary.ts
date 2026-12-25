@@ -1,5 +1,5 @@
 import type { Hourly } from './nws';
-import { DAY, HOUR, dayKey, hourLabel } from './time';
+import { DAY, HOUR, dayKey, hourLabel, hourOf } from './time';
 
 const LIKELY = 50;
 const POSSIBLE = 25;
@@ -8,7 +8,7 @@ function kind(block: Hourly[]): string {
   const text = block.map((p) => p.text.toLowerCase()).join('|');
   const snow = /snow|flurr|blizzard/.test(text);
   const rain = /rain|shower(?!s? ?snow)|drizzle/.test(text.replace(/snow showers?/g, 'snow'));
-  if (/freezing|sleet|ice pellets|wintry/.test(text)) return 'Wintry mix';
+  if (/freezing (?!fog)|sleet|ice pellets|wintry/.test(text)) return 'Wintry mix';
   if (snow && rain) return 'Rain and snow';
   if (snow) return 'Snow';
   if (/thunder/.test(text)) return 'Thunderstorms';
@@ -20,9 +20,7 @@ function when(t: number, now: number, tz: string): string {
   const k = dayKey(t, tz);
   if (k === dayKey(now, tz)) return hourLabel(t, tz);
   // 2 AM is still "tonight" to most people, so say so instead of "tomorrow".
-  const hr = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(t));
-  const nowHr = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(now));
-  if (hr < 5 && nowHr >= 5) return `${hourLabel(t, tz)} tonight`;
+  if (hourOf(t, tz) < 5 && hourOf(now, tz) >= 5) return `${hourLabel(t, tz)} tonight`;
   return `${hourLabel(t, tz)} tomorrow`;
 }
 

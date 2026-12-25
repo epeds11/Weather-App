@@ -3,7 +3,7 @@ import { UI, weatherIcon } from '../icons';
 import type { Weather } from '../nws';
 import { TYPES, legendCss } from '../radar/palette';
 import type { Layer, RadarMap } from '../radar/map';
-import { inLower48, type City } from '../store';
+import { inLower48, readSaved, save, type City } from '../store';
 import { HOUR, MIN, clock, hourLabel, weekday } from '../time';
 import { deg, showAlerts } from './common';
 
@@ -52,9 +52,9 @@ export class RadarView {
     this.boxes.addEventListener('click', () => {
       const on = this.boxes.getAttribute('aria-checked') !== 'true';
       showBoxes(on);
-      try { localStorage.setItem(BOXES_KEY, on ? '1' : '0'); } catch { /* the choice just will not be remembered */ }
+      save(BOXES_KEY, on ? '1' : '0');
     });
-    showBoxes(localStorage.getItem(BOXES_KEY) !== '0');
+    showBoxes(readSaved(BOXES_KEY) !== '0');
     radar.onAlertTap = (a) => showAlerts(a, this.tz());
     this.track.append(h('i', { cls: 'bar past' }), h('i', { cls: 'bar next' }), this.loaded, this.nowMark, this.thumb);
     let down = false;
@@ -141,7 +141,7 @@ export class RadarView {
       this.drawnLegend = look;
       this.legend.replaceChildren(...(look === 'types'
         ? TYPES.map((k) => h('div', null, bar(legendCss(k.scale)), h('span', null, k.name)))
-        : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), look === 'unknown' ? h('span', null, 'Type unavailable') : null, h('span', null, 'Heavy')))]));
+        : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), h('span', null, 'Type unavailable'), h('span', null, 'Heavy')))]));
     }
     this.thumb.style.left = `${pct(P.t)}%`;
     this.nowMark.style.left = `${pct(tl.now)}%`;
@@ -155,9 +155,10 @@ export class RadarView {
     }
     this.live.classList.toggle('hidden', P.live);
 
-    const n = L.readyFrames().length;
+    const ready = new Set(L.readyFrames());
+    const n = ready.size;
     // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
-    const miss = tl.frames.filter((f) => (L.settled ? !L.readyFrames().includes(f) : L.isMissing(f))).length;
+    const miss = tl.frames.filter((f) => (L.settled ? !ready.has(f) : L.isMissing(f))).length;
     if (this.el.classList.contains('uncovered')) this.say('Radar here covers the lower 48 states only.');
     else if (!navigator.onLine) this.say(n ? 'You are offline. Showing radar that already loaded.' : 'You are offline. Radar needs a connection.');
     else if (L.offline) this.say('The radar server is not responding.', true);
@@ -172,7 +173,7 @@ export class RadarView {
       const c = this.loaded.getContext('2d')!;
       c.clearRect(0, 0, 360, 4);
       c.fillStyle = 'rgba(255,255,255,.85)';
-      for (const f of L.readyFrames()) c.fillRect((pct(f.t) / 100) * 360 - 1, 0, 2, 4);
+      for (const f of ready) c.fillRect((pct(f.t) / 100) * 360 - 1, 0, 2, 4);
     }
     if (this.drawnTicks !== tl.now) {
       this.drawnTicks = tl.now;

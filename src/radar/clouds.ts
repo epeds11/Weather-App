@@ -1,9 +1,8 @@
 import { addProtocol } from 'maplibre-gl';
-import { getJson } from '../net';
+import { IEM, getJson } from '../net';
 
-const IEM = 'https://mesonet.agron.iastate.edu';
 /** Infrared works day and night. It shows how cold cloud tops are, so high clouds come out brightest. */
-export const cloudTiles = (stamp: number): string => `clouds://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/goes_east_conus_ch13/{z}/{x}/{y}.png?v=${stamp}`;
+export const cloudTiles = (stamp: number): string => `${IEM.replace('https', 'clouds')}/cache/tile.py/1.0.0/goes_east_conus_ch13/{z}/{x}/{y}.png?v=${stamp}`;
 
 /** When the newest satellite picture was taken. */
 export async function cloudTime(): Promise<number | null> {

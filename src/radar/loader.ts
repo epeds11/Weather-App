@@ -1,12 +1,10 @@
 import { tilesAllowed } from '../gate';
 import { getJson } from '../net';
 import { HOUR, MIN } from '../time';
-import { assemble, assembleObserved } from './decode';
+import { decode } from './decoder';
 import type { Image } from './layer';
 import type { TypeSource } from './observed';
 import { RUN_URL, buildTimeline, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
-import type { Done, Job } from './worker';
-import DecodeWorker from './worker?worker';
 
 const MAX_REQUESTS = 6;
 const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
@@ -39,8 +37,6 @@ export class RadarLoader {
   private ctl = new AbortController();
   private active = 0;
   private queue: (() => void)[] = [];
-  private worker: Worker | null = null;
-  private jobs = new Map<number, (d: Done) => void>();
   private seq = 0;
   private gen = 0;
   private loading = false;
@@ -251,7 +247,7 @@ export class RadarLoader {
     if (!got || !grid) return null;
     const typed = !!got.source || f.kind === 'fcst';
     try {
-      const data = await this.assemble(got, grid, typed);
+      const data = await decode(got.blobs, grid.nx, grid.ny, typed, got.source);
       if (this.ready.get(f.t) !== got) return null; // replaced while decoding
       const img: Image = { grid, typed, data, tex: null };
       this.images.set(k, img);
@@ -270,17 +266,4 @@ export class RadarLoader {
   }
   /** Drops decoded images after the graphics context is lost. */
   resetImages(): void { this.images.clear(); }
-
-  private assemble({ blobs: tiles, source }: Loaded, g: Grid, typed: boolean): Promise<Uint8Array> {
-    if (typeof OffscreenCanvas === 'undefined') return source ? assembleObserved(tiles, g.nx, g.ny, source) : assemble(tiles, g.nx, g.ny, typed);
-    if (!this.worker) {
-      this.worker = new DecodeWorker();
-      this.worker.onmessage = (e: MessageEvent<Done>) => { this.jobs.get(e.data.id)?.(e.data); this.jobs.delete(e.data.id); };
-    }
-    const id = ++this.seq;
-    return new Promise((res, rej) => {
-      this.jobs.set(id, (d) => (d.data ? res(d.data) : rej(new Error(d.error))));
-      this.worker!.postMessage({ id, tiles, nx: g.nx, ny: g.ny, typed, source } satisfies Job);
-    });
-  }
 }

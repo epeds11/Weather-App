@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import { turn } from '../gate';
-import { getJson } from '../net';
+import { IEM, getJson } from '../net';
 import type { City } from '../store';
 import { HOUR } from '../time';
 import { NEIGHBORS } from './alerts';
@@ -23,7 +23,7 @@ export async function loadReadings(state: string, onMore: (r: Reading[]) => void
   const states = [state, ...(NEIGHBORS[state] ?? '').split(' ').filter(Boolean)];
   await Promise.all(states.map(async (s) => {
     try {
-      const j = await turn(() => getJson<{ data: RawReading[] }>(`https://mesonet.agron.iastate.edu/api/1/currents.json?network=${s}_ASOS`));
+      const j = await turn(() => getJson<{ data: RawReading[] }>(`${IEM}/api/1/currents.json?network=${s}_ASOS`));
       all.push(...parseReadings(j.data, Date.now()));
       onMore(all);
     } catch { failed++; }

@@ -7,6 +7,7 @@ import { cloudiness } from '../src/radar/clouds';
 import { parseReadings, shapes } from '../src/radar/stations';
 import { outlookStart, riskDayName, threatLine, type RiskDay } from '../src/risk';
 import { HOUR, MIN } from '../src/time';
+import { rainSummary } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { summarize, yearDays, type YearDay } from '../src/year';
 
@@ -134,4 +135,13 @@ describe('map layers', () => {
     expect(shapes(list, 'wind', home).features.map((f) => f.properties!.icon)).toEqual(['wind:12:90', 'wind:12:90', 'wind:0:']);
   });
   it('sees cloud in cold and tinted pixels, not in warm ground', () => expect([cloudiness(120, 120, 120), cloudiness(250, 250, 250), cloudiness(120, 0, 255)]).toEqual([0, 1, 1]));
+});
+
+describe('wording at the edges', () => {
+  it('does not call rain after freezing fog a wintry mix', () => {
+    const hour = (i: number, text: string, pop: number): Hourly => ({ ...dryDay[0]!, t: NOW + i * HOUR, end: NOW + (i + 1) * HOUR, text, pop, temp: 40 });
+    const list = (text: string) => Array.from({ length: 12 }, (_, i) => hour(i, i === 3 ? text : 'Rain', 80));
+    expect(rainSummary(list('Areas Of Freezing Fog'), NOW, TZ)).toMatch(/^Rain likely/);
+    expect(rainSummary(list('Freezing Rain'), NOW, TZ)).toMatch(/^Wintry mix likely/);
+  });
 });

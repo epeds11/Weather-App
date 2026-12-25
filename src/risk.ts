@@ -1,5 +1,5 @@
 import { turn } from './gate';
-import { getJson } from './net';
+import { IEM, getJson } from './net';
 import { readCache, writeCache, type City } from './store';
 import { DAY, HOUR, MIN, dayKey, dayName } from './time';
 
@@ -47,7 +47,7 @@ export async function loadRisk(city: City): Promise<Risk> {
     // Asking for the middle of the day gives the newest outlook covering it. Today's is asked about as of now, since it is updated.
     const at = day === 1 ? Math.max(now, first + 6 * HOUR) : first + (day - 1) * DAY + 6 * HOUR;
     const t = new Date(Math.floor(at / (30 * MIN)) * 30 * MIN).toISOString().slice(0, 19);
-    return turn(() => getJson<{ outlook?: { threshold?: string } | null }>(`https://mesonet.agron.iastate.edu/json/spcoutlook.py?lat=${city.lat.toFixed(2)}&lon=${city.lon.toFixed(2)}&time=${t}Z&day=${day}&cat=${cat}`, { timeout: 30_000, tries: 2 })).then((j) => j.outlook?.threshold);
+    return turn(() => getJson<{ outlook?: { threshold?: string } | null }>(`${IEM}/json/spcoutlook.py?lat=${city.lat.toFixed(2)}&lon=${city.lon.toFixed(2)}&time=${t}Z&day=${day}&cat=${cat}`, { timeout: 30_000, tries: 2 })).then((j) => j.outlook?.threshold);
   };
   const days = await Promise.all([1, 2, 3].map(async (n): Promise<RiskDay> => {
     const code = await ask(n, 'categorical');

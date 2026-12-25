@@ -9,24 +9,27 @@ type Q = { value: number | null } | null | undefined;
 export interface Hourly { t: number; end: number; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; day: boolean; hum: number | null; dew: number | null }
 export interface Period { name: string; t: number; end: number; day: boolean; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; detail: string }
 export interface Now { t: number; station: string; text: string; icon: string; temp: number; feels: number; hum: number | null; dew: number | null; wind: number | null; gust: number | null; dir: string; pressure: number | null; vis: number | null; estimated: boolean }
-export interface Alert { id: string; event: string; headline: string; area: string; severity: string; desc: string; instruction: string; onset: number; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
+export interface Alert { id: string; event: string; area: string; severity: string; desc: string; instruction: string; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
 /** The local forecast office responsible for a place. */
 export interface Office { id: string; name: string }
-export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office; /** Missing from data saved by older versions. */ amounts?: Amount[] }
+export interface Weather { updated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office; /** Missing from data saved by older versions. */ amounts?: Amount[] }
 
 const num = (q: Q): number | null => (typeof q?.value === 'number' ? q.value : null);
 const c2f = (c: number | null): number | null => (c === null ? null : (c * 9) / 5 + 32);
 const scale = (v: number | null, k: number): number | null => (v === null ? null : v * k);
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-export const compass = (deg: number | null): string => (deg === null ? '' : COMPASS[Math.round(deg / 22.5) % 16]!);
+const compass = (deg: number | null): string => (deg === null ? '' : COMPASS[Math.round(deg / 22.5) % 16]!);
 
 interface Points { properties: { cwa: string; county?: string | null; forecastZone?: string | null; forecast: string; forecastHourly: string; observationStations: string } }
 interface PointInfo { at: number; office?: Office; zones?: string[]; forecast: string; hourly: string; stations: { id: string; name: string }[] }
 
 async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
-  const key = `pt.${city.id}`;
-  const hit = readCache<PointInfo>(key);
+  const hit = readCache<PointInfo>(`pt.${city.id}`);
   if (!fresh && hit?.office?.name && hit.zones && Date.now() - hit.at < 3 * DAY) return hit;
+  // These addresses rarely change, so old ones are far better than no forecast when the lookup is down.
+  return askPoint(city).catch((e) => { if (hit && !fresh) return hit; throw e; });
+}
+async function askPoint(city: City): Promise<PointInfo> {
   const p = (await getJson<Points>(`${API}/points/${+city.lat.toFixed(4)},${+city.lon.toFixed(4)}`)).properties;
   const [st, name] = await Promise.all([
     getJson<{ features: { properties: { stationIdentifier: string; name: string } }[] }>(p.observationStations),
@@ -39,7 +42,7 @@ async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
     forecast: p.forecast, hourly: p.forecastHourly,
     stations: st.features.slice(0, 4).map((f) => ({ id: f.properties.stationIdentifier, name: f.properties.name })),
   };
-  writeCache(key, info);
+  writeCache(`pt.${city.id}`, info);
   return info;
 }
 
@@ -54,7 +57,7 @@ const base = (p: RawPeriod) => ({
   t: Date.parse(p.startTime), end: Date.parse(p.endTime), temp: p.temperature, pop: num(p.probabilityOfPrecipitation) ?? 0,
   wind: p.windSpeed ?? '', dir: p.windDirection ?? '', icon: p.icon ?? '', text: p.shortForecast, day: p.isDaytime,
 });
-export const parseHourly = (r: RawForecast): Hourly[] =>
+const parseHourly = (r: RawForecast): Hourly[] =>
   r.properties.periods.map((p) => ({ ...base(p), hum: num(p.relativeHumidity), dew: c2f(num(p.dewpoint)) }));
 const parseDaily = (r: RawForecast): Period[] =>
   r.properties.periods.map((p) => ({ ...base(p), name: p.name, detail: p.detailedForecast }));
@@ -96,10 +99,10 @@ function fromHourly(p: Hourly | undefined): Now | null {
   return { t: p.t, station: '', text: p.text, icon: p.icon, temp: p.temp, feels: feelsLike(p.temp, parseInt(p.wind, 10) || 0, p.hum), hum: p.hum, dew: p.dew, wind: parseInt(p.wind, 10) || 0, gust: null, dir: p.dir, pressure: null, vis: null, estimated: true };
 }
 
-export interface RawAlert { properties: { id: string; event: string; headline: string | null; areaDesc: string; severity: string; description: string | null; instruction: string | null; onset: string | null; effective: string; ends: string | null; expires: string; senderName: string; affectedZones: string[] }; geometry: GeoJSON.Geometry | null }
+export interface RawAlert { properties: { id: string; event: string; areaDesc: string; severity: string; description: string | null; instruction: string | null; ends: string | null; expires: string; senderName: string; affectedZones: string[] }; geometry: GeoJSON.Geometry | null }
 export const parseAlert = ({ properties: p }: RawAlert): Alert => ({
-  id: p.id, event: p.event, headline: p.headline ?? '', area: p.areaDesc, severity: p.severity, desc: p.description ?? '', instruction: p.instruction ?? '',
-  onset: Date.parse(p.onset ?? p.effective), ends: Date.parse(p.ends ?? p.expires), sender: p.senderName,
+  id: p.id, event: p.event, area: p.areaDesc, severity: p.severity, desc: p.description ?? '', instruction: p.instruction ?? '',
+  ends: Date.parse(p.ends ?? p.expires), sender: p.senderName,
 });
 const RANK: Record<string, number> = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 };
 export const bySeverity = (a: { severity: string }, b: { severity: string }): number => (RANK[a.severity] ?? 4) - (RANK[b.severity] ?? 4);
@@ -175,7 +178,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   if (al && !county) failed.push('nearby warnings');
   const t = Date.now();
   const data: Weather = {
-    office: info.office, amounts: grid ?? old?.amounts, updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,
+    office: info.office, amounts: grid ?? old?.amounts, updated: t, hourly, daily,
     now: obs ?? fromHourly(hourly.find((p) => p.end > t)),
     alerts: al ?? (old?.alerts ?? []).filter((a) => a.ends > t),
     issued: hr.status === 'fulfilled' ? Date.parse(hr.value.properties.updateTime) : (old?.issued ?? 0),

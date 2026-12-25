@@ -1,4 +1,4 @@
-import { DAY, HOUR, dayKey } from './time';
+import { DAY, HOUR, dayKey, hourOf } from './time';
 
 /** Forecast snow, ice and water (rain plus melted snow) for one block of time, in inches. */
 export interface Amount { t: number; end: number; snow: number; ice: number; water: number }
@@ -80,7 +80,6 @@ export function nextStorm(all: Amount[], now: number, tz: string): Storm | null 
   return null;
 }
 
-const hourOf = (t: number, tz: string): number => Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(t));
 /** "Saturday evening", "tonight", "early Monday" */
 export function partOfDay(t: number, now: number, tz: string): string {
   const hr = hourOf(t, tz);

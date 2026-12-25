@@ -1,6 +1,8 @@
-export class HttpError extends Error {
+class HttpError extends Error {
   constructor(public status: number, url: string) { super(`HTTP ${status} from ${new URL(url).host}`); }
 }
+/** Iowa State University's weather archive, the source of all radar pictures and past weather. */
+export const IEM = 'https://mesonet.agron.iastate.edu';
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** GET JSON (or plain text) with a timeout. Server errors and dropped connections are retried twice unless told otherwise. */

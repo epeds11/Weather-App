@@ -5,13 +5,16 @@ export type Platform = 'android' | 'iphone';
 interface InstallEvent extends Event { prompt(): Promise<unknown> }
 let prompt: InstallEvent | null = null;
 const buttons = new Set<HTMLElement>();
+/** The browser allows its install question once. */
+function used(): void { prompt = null; for (const b of buttons) b.hidden = true; }
+addEventListener('appinstalled', used);
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e as InstallEvent; for (const b of buttons) b.hidden = false; });
 
 export const isInstalled = (): boolean =>
   matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export function installSteps(p: Platform): HTMLElement {
-  const btn = h('button', { cls: 'btn wide', onclick: () => { void prompt?.prompt(); } }, 'Install app');
+  const btn = h('button', { cls: 'btn wide', onclick: () => { const p = prompt; used(); void p?.prompt(); } }, 'Install app');
   btn.hidden = !prompt;
   buttons.add(btn);
   const steps = p === 'iphone'

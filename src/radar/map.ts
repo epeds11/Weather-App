@@ -48,9 +48,9 @@ export class RadarMap {
   readonly player = new Player(this.loader, this.layer);
   onAlertTap: (a: Alert[]) => void = () => {};
   onState: () => void = () => {};
-  alertsPartial = false;
-  mapFailed = false;
   private map: MlMap | null = null;
+  /** The map while its layers exist. Null before the first load and after the phone takes back graphics memory. */
+  private drawn: MlMap | null = null;
   private alerts: AlertMap | null = null;
   private markers: Marker[] = [];
   private firstAbove = '';
@@ -72,9 +72,7 @@ export class RadarMap {
     this.city = city;
     const el = h('div', { cls: 'map' });
     this.host.append(el);
-    let raw: StyleSpecification;
-    try { raw = await getJson<StyleSpecification>(STYLE); } catch { this.mapFailed = true; throw new Error('The map could not be loaded'); }
-    const { style, firstAbove } = restyle(raw);
+    const { style, firstAbove } = restyle(await getJson<StyleSpecification>(STYLE));
     const map = new MlMap({
       container: el, style, center: [this.city.lon, this.city.lat], zoom: 6.2, minZoom: 3, maxZoom: 11,
       attributionControl: { compact: true, customAttribution: '<a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> · NOAA/NWS' },
@@ -85,6 +83,7 @@ export class RadarMap {
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     await new Promise<void>((r) => map.once('load', () => r()));
+    this.drawn = map;
     map.addLayer(this.layer, firstAbove);
     map.addSource('alerts', { type: 'geojson', data: EMPTY });
     const color = ['get', 'color'] as unknown as string;
@@ -107,7 +106,18 @@ export class RadarMap {
       if (list.length) this.onAlertTap(list);
     });
     map.on('moveend', () => { clearTimeout(this.moveTimer); this.moveTimer = window.setTimeout(() => this.syncGrid(), 350); });
-    map.getCanvas().addEventListener('webglcontextrestored', () => { this.loader.resetImages(); this.layer.clear(); setTimeout(() => this.player.draw(), 300); });
+    // Phones take back graphics memory from apps in the background. The map rebuilds itself afterward, except for the radar.
+    map.on('webglcontextlost', () => { this.drawn = null; });
+    map.on('style.load', () => {
+      if (map.getLayer(this.layer.id)) return;
+      this.drawn = map;
+      this.loader.resetImages();
+      this.layer.clear();
+      map.addLayer(this.layer, 'alert-fill');
+      this.toggleAlerts(this.alertsShown);
+      this.applyLayer();
+      this.player.draw();
+    });
     this.loader.inUse = () => this.layer.shown;
     this.loader.free = (img) => this.layer.drop(img);
     this.loader.onChange = () => { if (this.player.live) this.player.t = this.loader.timeline.latest; if (!this.player.playing) this.player.draw(); this.onState(); };
@@ -138,7 +148,7 @@ export class RadarMap {
     this.map?.resize();
     if (changed) this.map?.setPadding({ top: 0, left: 0, right: 0, bottom: full ? covered : 0 });
     if (changed && full) this.collapseCredits();
-    if (changed) this.applyLayer();
+    if (changed) { this.applyLayer(); if (full) void this.loadLayer(); }
     if (!full && this.map) {
       this.player.goLive();
       if (this.city) this.map.jumpTo({ center: [this.city.lon, this.city.lat], zoom: 6.2 });
@@ -179,7 +189,7 @@ export class RadarMap {
     void this.loadLayer();
   }
   private applyLayer(): void {
-    const map = this.map;
+    const map = this.drawn;
     if (!map) return;
     const on = this.full ? this.shown : 'radar';
     const show = (id: string, yes: boolean): void => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', yes ? 'visible' : 'none'); };
@@ -188,11 +198,11 @@ export class RadarMap {
     show('stations', on === 'temp' || on === 'wind');
   }
   private async loadLayer(): Promise<void> {
-    const map = this.map, city = this.city, kind = this.shown;
+    const map = this.drawn, city = this.city, kind = this.shown;
     const seq = ++this.layerSeq;
     if (kind === 'radar') this.loadedLayer = kind;
     if (!map || !city || kind === 'radar') return;
-    const mine = (): boolean => seq === this.layerSeq;
+    const mine = (): boolean => seq === this.layerSeq && this.drawn === map;
     this.layerState = 'loading';
     if (kind !== this.loadedLayer) this.layerTime = null; // a refresh keeps the old time on screen until the new one is in
     this.loadedLayer = kind;
@@ -226,8 +236,10 @@ export class RadarMap {
           this.onState();
         };
         draw(this.readings); // whatever is in memory shows at once, for the other of the two
-        this.readings = await loadReadings(city.state, draw);
-        draw(this.readings);
+        const list = await loadReadings(city.state, draw);
+        if (!mine()) return;
+        this.readings = list;
+        draw(list);
       }
       if (mine()) this.layerState = 'ready';
     } catch (e) {
@@ -245,7 +257,7 @@ export class RadarMap {
   toggleAlerts(on: boolean): void {
     this.alertsShown = on;
     // The switch can be set before the map has its layers. init() applies it again once they exist.
-    for (const l of ['alert-fill', 'alert-edge', 'alert-line']) if (this.map?.getLayer(l)) this.map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
+    for (const l of ['alert-fill', 'alert-edge', 'alert-line']) if (this.drawn?.getLayer(l)) this.drawn.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
   }
   async refreshAlerts(): Promise<void> {
     const seq = ++this.alertSeq;
@@ -254,9 +266,8 @@ export class RadarMap {
       const r = await loadAlertMap(this.city.state);
       if (seq !== this.alertSeq) return;
       this.alerts = r;
-      this.alertsPartial = r.partial;
-      this.map?.getSource<GeoJSONSource>('alerts')?.setData(r.shapes);
-    } catch { this.alertsPartial = true; }
+      this.drawn?.getSource<GeoJSONSource>('alerts')?.setData(r.shapes);
+    } catch (e) { console.warn('Alert areas failed to load', e); }
     this.onState();
   }
 }

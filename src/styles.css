@@ -160,7 +160,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 /* Air charts */
 .scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 16px 0 10px; }
 .scale i { height: 6px; border-radius: 3px; background: var(--c); opacity: .4; }
-.scale .on { opacity: 1; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.500px #fff; }
+.scale .on { opacity: 1; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px #fff; }
 .air-now p { font-size: 15px; color: #d4dff0; }
 .chart { position: relative; padding-left: 30px; margin: 22px 0 6px; }
 .chart .grid { position: absolute; left: 0; right: 0; top: 0; height: 130px; }
@@ -271,9 +271,9 @@ thead th { color: var(--dim); }
 .switch i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch[aria-checked=true] i { background: var(--blue); }
 .switch[aria-checked=true] i::after { transform: translateX(16px); }
-.r-info { font-size: 11.500px; color: var(--dim); text-align: center; margin-top: 6px; white-space: pre-wrap; }
+.r-info { font-size: 11.5px; color: var(--dim); text-align: center; margin-top: 6px; white-space: pre-wrap; }
 .maplibregl-ctrl-bottom-right { bottom: auto !important; top: 0; right: auto !important; left: 0; }
-.maplibregl-ctrl-attrib { background: rgb(16 28 49 / .85) !important; color: var(--dim) !important; margin: 10px !important; font-size: 11px; max-width: calc(100vw - 96px); }
+.maplibregl-ctrl-attrib { background: rgb(16 28 49 / .85) !important; color: var(--dim) !important; margin: 10px !important; font-size: 11px; box-sizing: border-box !important; max-width: calc(100vw - 80px); }
 .maplibregl-ctrl-attrib a { color: #cfe0f7 !important; }
 .maplibregl-ctrl-attrib-button { background-color: #b9c9e2 !important; }
 
@@ -338,7 +338,7 @@ thead th { color: var(--dim); }
 .install ol { padding-left: 22px; display: grid; gap: 8px; }
 .warn-text { color: #ffd98a; font-size: 14px; }
 .skeleton { padding: 16px 12px; display: grid; gap: 12px; max-width: 680px; margin: 0 auto; }
-.sk { height: 130px; border-radius: 18px; background: var(--card); animation: pulse 1.300s ease-in-out infinite alternate; }
+.sk { height: 130px; border-radius: 18px; background: var(--card); animation: pulse 1.3s ease-in-out infinite alternate; }
 .sk.tall { height: 200px; }
 @keyframes pulse { to { opacity: .45; } }
 .problem { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 90px 28px; font-size: 17px; }

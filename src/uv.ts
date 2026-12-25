@@ -2,7 +2,7 @@ import type { UvHour } from './air';
 import { DAY, HOUR, dayKey, hourLabel } from './time';
 
 /** The World Health Organization's scale, on whole numbers. */
-export const UV_LEVELS = [
+const UV_LEVELS = [
   { max: 2, name: 'low', color: '#4fb86a' }, { max: 5, name: 'moderate', color: '#f0cf3a' }, { max: 7, name: 'high', color: '#f0922b' },
   { max: 10, name: 'very high', color: '#e5484d' }, { max: Infinity, name: 'extreme', color: '#b46be0' },
 ];
@@ -26,6 +26,7 @@ export function uvDay(all: UvHour[], now: number, tz: string): UvDay | null {
     const advice = from === undefined || to === undefined ? 'No sun protection needed for most people.'
       : today && now > to + HOUR ? 'The strongest sun is over for today.'
         : from === to ? `Cover up or use sunscreen around ${hourLabel(from, tz)}.`
+          : today && now > to ? 'Cover up or use sunscreen for a little longer.'
           : today && now > from ? `Cover up or use sunscreen until ${hourLabel(to, tz)}.` : `Cover up or use sunscreen from ${hourLabel(from, tz)} to ${hourLabel(to, tz)}.`;
     return { today, hours, peak, now: today ? near.uv : null, advice };
   }

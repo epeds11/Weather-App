@@ -2,13 +2,13 @@ const S = (body: string, box = '0 0 48 48'): string => `<svg viewBox="${box}" xm
 
 // Weather art. All original, drawn from simple shapes.
 const cloud = (x = 0, y = 0, k = 1, fill = '#dfe9f7') =>
-  `<path transform="translate(${x} ${y}) scale(${k})" fill="${fill}" d="M13 34a8 8 0 0 1-.6-16A11 11 0 0 1 33.500 15.500 9.300 9.300 0 0 1 34.500 34Z"/>`;
-const rays = Array.from({ length: 8 }, (_, i) => `<path d="M24 5.500v4.500" transform="rotate(${i * 45} 24 24)"/>`).join('');
-const sun = (t = '') => `<g transform="${t}"><circle cx="24" cy="24" r="9.500" fill="#ffc93f"/><g stroke="#ffc93f" stroke-width="3" stroke-linecap="round">${rays}</g></g>`;
-const moon = (t = '') => `<path transform="${t}" fill="#f4e3a6" d="M31.500 29.800A13 13 0 0 1 19.300 11.200a13.500 13.500 0 1 0 17.400 16.700 13 13 0 0 1-5.200 1.900Z"/>`;
-const drops = (xs: number[], c = '#4db5ff', y = 36) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${xs.map((x, i) => `<path d="M${x} ${y + (i % 2) * 2}l-1.600 5"/>`).join('')}</g>`;
-const flakes = (xs: number[], y = 39) => xs.map((x, i) => `<g transform="translate(${x} ${y + (i % 2) * 3})" stroke="#e8f4ff" stroke-width="1.700" stroke-linecap="round"><path d="M0-3.200v6.400M-2.800-1.600l5.600 3.200M2.800-1.600l-5.600 3.200"/></g>`).join('');
-const bolt = '<path fill="#ffc93f" d="m25.500 30-6 9h4.200l-1.700 7 7.500-10h-4.500l2.500-6Z"/>';
+  `<path transform="translate(${x} ${y}) scale(${k})" fill="${fill}" d="M13 34a8 8 0 0 1-.6-16A11 11 0 0 1 33.5 15.5 9.3 9.3 0 0 1 34.5 34Z"/>`;
+const rays = Array.from({ length: 8 }, (_, i) => `<path d="M24 5.5v4.5" transform="rotate(${i * 45} 24 24)"/>`).join('');
+const sun = (t = '') => `<g transform="${t}"><circle cx="24" cy="24" r="9.5" fill="#ffc93f"/><g stroke="#ffc93f" stroke-width="3" stroke-linecap="round">${rays}</g></g>`;
+const moon = (t = '') => `<path transform="${t}" fill="#f4e3a6" d="M31.5 29.8A13 13 0 0 1 19.3 11.2a13.5 13.5 0 1 0 17.4 16.7 13 13 0 0 1-5.2 1.9Z"/>`;
+const drops = (xs: number[], c = '#4db5ff', y = 36) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${xs.map((x, i) => `<path d="M${x} ${y + (i % 2) * 2}l-1.6 5"/>`).join('')}</g>`;
+const flakes = (xs: number[], y = 39) => xs.map((x, i) => `<g transform="translate(${x} ${y + (i % 2) * 3})" stroke="#e8f4ff" stroke-width="1.7" stroke-linecap="round"><path d="M0-3.2v6.4M-2.8-1.6l5.6 3.2M2.8-1.6l-5.6 3.2"/></g>`).join('');
+const bolt = '<path fill="#ffc93f" d="m25.5 30-6 9h4.2l-1.7 7 7.5-10h-4.5l2.5-6Z"/>';
 const dark = '#a9bbd6';
 const lines = (c: string) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M9 37h30M14 43h20"/></g>`;
 
@@ -24,7 +24,7 @@ const ART: Record<string, [string, string]> = {
   snow: [S(cloud(0, 0) + flakes([14, 24, 34])), ''],
   mix: [S(cloud(0, 0, 1, '#c6d5ea') + drops([15, 32]) + flakes([24])), ''],
   fog: [S(cloud(0, -3, 1, dark) + lines('#c6d5ea')), ''],
-  wind: [S('<g fill="none" stroke="#c6d9f0" stroke-width="3.200" stroke-linecap="round"><path d="M6 19h22a5.500 5.500 0 1 0-5.300-7"/><path d="M6 27h30a5.500 5.500 0 1 1-5.300 7"/><path d="M6 35h13a4 4 0 1 1-3.800 5.300"/></g>'), ''],
+  wind: [S('<g fill="none" stroke="#c6d9f0" stroke-width="3.2" stroke-linecap="round"><path d="M6 19h22a5.5 5.5 0 1 0-5.3-7"/><path d="M6 27h30a5.5 5.5 0 1 1-5.3 7"/><path d="M6 35h13a4 4 0 1 1-3.8 5.3"/></g>'), ''],
   hot: [S(sun().replaceAll('#ffc93f', '#ff9340')), ''],
 };
 
@@ -51,28 +51,28 @@ export function weatherIcon(iconUrl: string, day: boolean, text = ''): string {
 
 const L = (d: string) => S(`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>`, '0 0 24 24');
 export const UI = {
-  today: L('<circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>'),
-  daily: L('<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'),
-  hourly: L('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.300 2"/>'),
-  radar: L('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.800"/><path d="M12 12 18 6"/>'),
-  air: L('<path d="M3 9h10.500a2.800 2.800 0 1 0-2.700-3.600M3 13h15a2.800 2.800 0 1 1-2.700 3.600M3 17h7a2 2 0 1 1-1.900 2.600"/>'),
-  history: L('<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.300l3 1.800"/>'),
-  play: S('<path fill="currentColor" d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z"/>', '0 0 24 24'),
-  pause: S('<path fill="currentColor" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>', '0 0 24 24'),
-  pin: L('<path d="M12 21s7-6.100 7-11.300A7 7 0 0 0 5 9.700C5 14.900 12 21 12 21Z"/><circle cx="12" cy="9.800" r="2.400"/>'),
-  layers: L('<path d="m12 4 9 5-9 5-9-5 9-5ZM4 13.5l8 4.500 8-4.500"/>'),
-  cloud: L('<path d="M7 18.500a4 4 0 0 1-.4-8A5.800 5.800 0 0 1 17.800 10a4.300 4.300 0 0 1-.3 8.500H7Z"/>'),
-  temp: L('<path d="M10 14.300V5.500a2 2 0 0 1 4 0v8.800a4 4 0 1 1-4 0ZM12 9v8"/>'),
-  target: L('<circle cx="12" cy="12" r="6"/><path d="M12 2.500V6M12 18v3.500M2.500 12H6M18 12h3.500"/>'),
-  warn: L('<path d="M12 4 2.800 19.500h18.400L12 4ZM12 10v4.500M12 17.200v.1"/>'),
+  today: L('<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'),
+  daily: L('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  hourly: L('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.3 2"/>'),
+  radar: L('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="M12 12 18 6"/>'),
+  air: L('<path d="M3 9h10.5a2.8 2.8 0 1 0-2.7-3.6M3 13h15a2.8 2.8 0 1 1-2.7 3.6M3 17h7a2 2 0 1 1-1.9 2.6"/>'),
+  history: L('<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.3l3 1.8"/>'),
+  play: S('<path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/>', '0 0 24 24'),
+  pause: S('<path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>', '0 0 24 24'),
+  pin: L('<path d="M12 21s7-6.1 7-11.3A7 7 0 0 0 5 9.7C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.4"/>'),
+  layers: L('<path d="m12 4 9 5-9 5-9-5 9-5ZM4 13.5l8 4.5 8-4.5"/>'),
+  cloud: L('<path d="M7 18.5a4 4 0 0 1-.4-8A5.8 5.8 0 0 1 17.8 10a4.3 4.3 0 0 1-.3 8.5H7Z"/>'),
+  temp: L('<path d="M10 14.3V5.5a2 2 0 0 1 4 0v8.8a4 4 0 1 1-4 0ZM12 9v8"/>'),
+  target: L('<circle cx="12" cy="12" r="6"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/>'),
+  warn: L('<path d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17.2v.1"/>'),
   down: L('<path d="m6 9 6 6 6-6"/>'),
   right: L('<path d="m9 6 6 6-6 6"/>'),
   close: L('<path d="M6 6l12 12M18 6 6 18"/>'),
-  info: L('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.1"/>'),
-  star: L('<path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8L12 3.800Z"/>'),
-  trash: L('<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5"/>'),
+  info: L('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.1"/>'),
+  star: L('<path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.8Z"/>'),
+  trash: L('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/>'),
   grip: L('<path d="M5 9h14M5 15h14"/>'),
-  search: L('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>'),
-  share: L('<path d="M12 15V3.500M8 7l4-3.500L16 7M7 11H5.500v9.500h13V11H17"/>'),
-  out: L('<path d="M14 4h6v6M20 4l-9 9M18 14v5.500H4.500V6H10"/>'),
+  search: L('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+  share: L('<path d="M12 15V3.5M8 7l4-3.5L16 7M7 11H5.5v9.5h13V11H17"/>'),
+  out: L('<path d="M14 4h6v6M20 4l-9 9M18 14v5.5H4.5V6H10"/>'),
 };

@@ -1,10 +1,9 @@
 import { turn } from './gate';
-import { getJson } from './net';
+import { IEM, getJson } from './net';
 import { readCache, writeCache, type City } from './store';
 import { DAY, HOUR, dayKey } from './time';
 
-export const IEM = 'https://mesonet.agron.iastate.edu';
-export const SPAN = 30;
+const SPAN = 30;
 /** Weather services write a trace, too little to measure, as this tiny amount. */
 const TRACE = 0.0001;
 

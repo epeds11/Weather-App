@@ -4,6 +4,10 @@ interface Saved { cities: City[]; defaultId: string | null }
 const KEY = 'the-weather.v1';
 const CACHE = 'the-weather.cache.';
 
+/** Some privacy settings make the browser refuse even to look at storage. */
+export function readSaved(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
+export function save(key: string, v: string): boolean { try { localStorage.setItem(key, v); return true; } catch { return false; } }
+
 function isCity(c: unknown): c is City {
   const x = c as City;
   return !!x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.state === 'string'
@@ -29,7 +33,7 @@ export function parseSaved(raw: string | null): Saved {
 
 /** The city list lives only in this browser's storage. It is never uploaded anywhere. */
 export class Store {
-  private s: Saved = parseSaved(localStorage.getItem(KEY));
+  private s: Saved = parseSaved(readSaved(KEY));
   private activeId: string | null = this.s.defaultId;
   private subs = new Set<() => void>();
   saveFailed = false;
@@ -40,7 +44,7 @@ export class Store {
 
   subscribe(fn: () => void): void { this.subs.add(fn); }
   private commit(): void {
-    try { localStorage.setItem(KEY, JSON.stringify(this.s)); this.saveFailed = false; } catch { this.saveFailed = true; }
+    this.saveFailed = !save(KEY, JSON.stringify(this.s));
     for (const f of this.subs) f();
   }
   add(c: City): void {
@@ -53,7 +57,7 @@ export class Store {
     this.s.cities = this.s.cities.filter((c) => c.id !== id);
     if (this.s.defaultId === id) this.s.defaultId = this.s.cities[0]?.id ?? null;
     if (this.activeId === id) this.activeId = this.s.defaultId;
-    for (const k of ['pt', 'wx', 'air', 'afd', 'hist', 'risk', 'year']) localStorage.removeItem(`${CACHE}${k}.${id}`);
+    try { for (const k of ['pt', 'wx', 'air', 'afd', 'hist', 'risk', 'year']) localStorage.removeItem(`${CACHE}${k}.${id}`); } catch { /* nothing was saved */ }
     this.commit();
   }
   move(from: number, to: number): void {
@@ -66,8 +70,8 @@ export class Store {
 }
 
 export function readCache<T>(id: string): T | null {
-  try { return JSON.parse(localStorage.getItem(CACHE + id) ?? 'null') as T | null; } catch { return null; }
+  try { return JSON.parse(readSaved(CACHE + id) ?? 'null') as T | null; } catch { return null; }
 }
 export function writeCache(id: string, v: unknown): void {
-  try { localStorage.setItem(CACHE + id, JSON.stringify(v)); } catch { /* storage full: the app still works, just without offline data */ }
+  save(CACHE + id, JSON.stringify(v)); // when storage is full the app still works, just without offline data
 }

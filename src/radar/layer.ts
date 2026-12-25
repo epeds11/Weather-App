@@ -49,7 +49,6 @@ export class RadarLayer implements CustomLayerInterface {
   private prog: WebGLProgram | null = null;
   private quad: WebGLBuffer | null = null;
   private ramp: WebGLTexture | null = null;
-  private live = new Set<Image>();
   private trash: WebGLTexture[] = [];
   private u: Record<string, WebGLUniformLocation | null> = {};
   opacity = 0.86;
@@ -57,11 +56,12 @@ export class RadarLayer implements CustomLayerInterface {
   show(a: Image, b: Image, mix: number): void { this.a = a; this.b = b; this.mix = mix; this.map?.triggerRepaint(); }
   clear(): void { this.a = this.b = null; this.map?.triggerRepaint(); }
   get shown(): (Image | null)[] { return [this.a, this.b]; }
-  drop(img: Image): void { if (img.tex) this.trash.push(img.tex); img.tex = null; img.data = null; this.live.delete(img); }
+  drop(img: Image): void { if (img.tex) this.trash.push(img.tex); img.tex = null; img.data = null; }
 
   onAdd(map: MlMap, gl0: WebGLRenderingContext | WebGL2RenderingContext): void {
     const gl = gl0 as WebGL2RenderingContext;
     this.map = map;
+    this.trash = []; // anything left belongs to a graphics context that is gone
     const prog = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
       const s = gl.createShader(type)!;
@@ -97,7 +97,6 @@ export class RadarLayer implements CustomLayerInterface {
     if (!img.tex && img.data) {
       img.tex = this.texture(gl, img.typed ? gl.RG8 : gl.R8, img.typed ? gl.RG : gl.RED, img.grid.nx * 256, img.grid.ny * 256, img.data);
       img.data = null; // the graphics chip holds it now
-      this.live.add(img);
     }
     return !!img.tex;
   }

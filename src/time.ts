@@ -15,6 +15,8 @@ const clean = (s: string): string => s.replace(/\u202f/g, ' ');
 export const clock = (t: number, tz?: string): string => clean(fmt({ hour: 'numeric', minute: '2-digit' }, tz).format(t));
 /** "4 PM" */
 export const hourLabel = (t: number, tz?: string): string => clean(fmt({ hour: 'numeric' }, tz).format(t));
+/** The hour of the day there, 0 to 23. */
+export const hourOf = (t: number, tz?: string): number => Number(fmt({ hour: 'numeric', hourCycle: 'h23' }, tz).format(t));
 export const weekday = (t: number, tz?: string): string => fmt({ weekday: 'short' }, tz).format(t);
 export const longDate = (t: number, tz?: string): string => fmt({ weekday: 'long', month: 'short', day: 'numeric' }, tz).format(t);
 export const zoneName = (t: number, tz?: string): string =>

@@ -18,6 +18,7 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const tz = city.tz;
   const now = wx.now;
   const hours = wx.hourly.filter((p) => p.end > t);
+  const alerts = wx.alerts.filter((a) => a.ends > t); // saved ones may have run out since
   const all = pairDays(wx.daily.filter((p) => p.end > t));
   const days = isOvernight(all, t, tz) ? all.slice(1) : all;
   const today = days[0];
@@ -72,7 +73,7 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
 
   return h('div', { cls: `view today ${sky}` },
     hero,
-    wx.alerts.length ? h('div', { cls: 'alerts' }, wx.alerts.slice(0, 3).map((a) => alertRow(a, tz, wx.alerts)), wx.alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${wx.alerts.length} alerts.`) : null) : null,
+    alerts.length ? h('div', { cls: 'alerts' }, alerts.slice(0, 3).map((a) => alertRow(a, tz, alerts)), alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${alerts.length} alerts.`) : null) : null,
     stormCard(wx.amounts, t, tz),
     riskCard(risk, t, tz),
     hours.length ? card('Next 24 hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
