@@ -25,7 +25,7 @@ export const windLevel = (mph: number, gust = 0): number => (mph >= 31 || gust >
 /** "10 to 20 mph" as its higher number. */
 export const topSpeed = (s: string): number => Math.max(0, ...(s.match(/\d+/g) ?? []).map(Number));
 
-export interface WindNote { level: number; title: string; now: string; gust: string }
+export interface WindNote { level: number; title: string; now: string; gust: string; /** Where the wind named here comes from, such as NW. Empty when calm or shifting around. */ dir: string }
 
 /** Says so when it is a windy day or night, with the speed now and the strongest gust still to come. Otherwise gives only the speed. */
 export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: number, tz: string): WindNote | null {
@@ -36,16 +36,17 @@ export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: nu
   const mph = now?.wind ?? topSpeed(hours[0]!.wind);
   const gustAt = (p: Hourly): number => gustIn(gusts, p.t, p.end);
   const each = hours.map((p, i) => (i ? windLevel(topSpeed(p.wind), gustAt(p)) : Math.max(windLevel(mph, now?.gust ?? 0), windLevel(topSpeed(p.wind), gustAt(p)))));
+  const dir = now && now.wind !== null ? now.dir : hours[0]!.dir;
   const level = Math.max(...each), from = each.indexOf(level), part = night ? 'night' : 'day';
   // Wind that is still a while off gets a time instead of describing the whole day.
   const later = level > 0 && from >= 2 && each[0]! < level;
   // Nothing to point out, so just the speed.
-  if (!level) return { level, title: '', now: mph <= 6 ? 'Winds light and variable' : `Wind ${Math.round(mph)} mph`, gust: '' };
+  if (!level) return { level, title: '', dir: mph <= 6 ? '' : dir, now: mph <= 6 ? 'Winds light and variable' : `Wind ${Math.round(mph)} mph`, gust: '' };
   const title = later ? `${NAMES[level]!} around ${hourLabel(hours[from]!.t, tz)}` : `${NAMES[level]!} ${part}`;
   const gust = Math.max(now?.gust ?? 0, ...hours.map(gustAt));
   const speed = later ? topSpeed(hours[from]!.wind) : mph; // the speed at the time it names
   return {
-    level, title,
+    level, title, dir: later ? hours[from]!.dir : speed < 1 ? '' : dir,
     now: speed < 1 ? 'Calm now' : `${Math.round(speed)} mph`,
     gust: gust >= speed + 5 ? `gusts to ${Math.round(gust)}` : '',
   };

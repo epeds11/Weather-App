@@ -1,7 +1,7 @@
 import { joinLines } from '../discussion';
 import { h, svg } from '../dom';
 import { UI } from '../icons';
-import type { Alert } from '../nws';
+import { COMPASS, type Alert } from '../nws';
 import { alertColor } from '../radar/alerts';
 import { openSheet } from '../sheet';
 import { clock, dayName } from '../time';
@@ -9,6 +9,11 @@ import { clock, dayName } from '../time';
 export const deg = (v: number): string => `${Math.round(v)}°`;
 export const card = (title: string, ...kids: (Node | Node[] | null)[]): HTMLElement =>
   h('section', { cls: 'card' }, h('h2', null, title), kids.flat());
+/** A small arrow pointing the way the wind blows, so a north wind points down. Nothing when there is no direction to show. */
+export function windArrow(from: string): HTMLElement | null {
+  const at = COMPASS.indexOf(from);
+  return at < 0 ? null : svg(`<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg"><path transform="rotate(${at * 22.5 + 180} 6 6)" d="M6 11V1.4M2.4 5 6 1.4 9.6 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`, 'arrow');
+}
 export const more = (label: string, go: () => void): HTMLElement => h('button', { cls: 'more', onclick: go }, label, svg(UI.right));
 
 export const skeleton = (): HTMLElement => h('div', { cls: 'skeleton', role: 'status', 'aria-label': 'Loading' }, h('div', { cls: 'sk tall' }), h('div', { cls: 'sk' }), h('div', { cls: 'sk' }));

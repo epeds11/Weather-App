@@ -21,6 +21,7 @@ summary::-webkit-details-marker { display: none; }
 .ico svg { width: 100%; height: 100%; display: block; }
 .ico.w { width: 38px; height: 38px; }
 .ico.inline { width: 20px; height: 20px; vertical-align: -4px; color: var(--blue); }
+.ico.arrow { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; color: #c6d9f0; }
 .dim { color: var(--dim); }
 .card p:not(.center) { text-wrap: pretty; }
 .fine { color: var(--dim); font-size: 13px; }
@@ -100,7 +101,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .big .extras { display: grid; justify-items: start; gap: 3px; padding-left: 4px; }
 .windy { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 15px; font-weight: 500; color: #fff; text-align: left; text-shadow: inherit; }
 .windy::after { content: ''; position: absolute; inset: -7px 0; } /* a full-size touch target */
-.windy .ico { width: 24px; height: 24px; }
+.windy .ico:not(.arrow) { width: 24px; height: 24px; }
 .windy > span:last-child { display: flex; flex-wrap: wrap; gap: 0 9px; }
 .windy b, .windy span span { white-space: nowrap; }
 .windy.w2, .windy.w3 { padding: 3px 12px 3px 8px; border-radius: 16px; background: rgb(255 205 100 / .24); box-shadow: inset 0 0 0 1px rgb(255 214 130 / .6); }
@@ -189,7 +190,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .row { border-top: 1px solid var(--line); scroll-margin-top: 12px; }
 .list > .row:first-child { border-top: 0; }
 .list:has(> .row:first-child) { padding-top: 4px; }
-.row summary { display: grid; grid-template-columns: 58px 38px 42px 1fr 74px 20px; align-items: center; gap: 8px; min-height: 58px; padding: 4px 12px 4px 16px; }
+.row summary { display: grid; grid-template-columns: 58px 38px 42px 1fr 90px 20px; align-items: center; gap: 8px; min-height: 58px; padding: 4px 12px 4px 16px; }
 .row .when { font-weight: 650; font-size: 15px; white-space: nowrap; }
 .row .when small { display: block; color: var(--dim); font-weight: 400; font-size: 12px; }
 .num { font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -479,9 +480,11 @@ thead th { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 /* The most common Android width is 360. */
 @media (max-width: 389px) {
-  .row summary { grid-template-columns: 50px 36px 38px minmax(0, 1fr) 74px 16px; gap: 7px; padding: 4px 10px 4px 16px; }
+  .row summary { grid-template-columns: 50px 34px 38px minmax(0, 1fr) 89px 16px; gap: 5px; padding: 4px 10px 4px 16px; }
   .row .chev { width: 16px; height: 16px; }
   .curve-head h2 { font-size: 16px; white-space: nowrap; }
+  .chance { grid-template-columns: minmax(0, 1fr) 33px; gap: 4px; }
+  .row:not(.day) .w { width: 34px; }
   .totals > div { padding: 10px; }
   .totals b { font-size: 23px; }
   .slot { flex-basis: 56px; } /* the next one peeks in at the edge, which shows there is more to slide to */

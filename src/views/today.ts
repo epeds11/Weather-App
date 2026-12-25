@@ -10,7 +10,7 @@ import { compared, comingUp } from '../coming';
 import { windNote } from '../wind';
 import { brief, firstWords, rainSummary } from '../summary';
 import { HOUR, ago, dayName, hourLabel, sunTimes } from '../time';
-import { alertRow, card, deg, more } from './common';
+import { alertRow, card, deg, more, windArrow } from './common';
 import type { Soon } from '../nowcast';
 import type { Risk } from '../risk';
 import { officeNote } from './office';
@@ -97,7 +97,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
       ),
       versus || wind ? h('div', { cls: 'extras' }, versus ? h('div', { cls: `versus ${versus.diff > 0 ? 'warm' : 'cool'}` }, versus.text) : null, wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
-        h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null) : null,
+        h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, windArrow(wind.dir), wind.dir ? h('span', { cls: 'sr' }, `From ${wind.dir}, `) : null, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null) : null,
       next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), expect) : null,
     ))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : coming ? h('button', { cls: 'summary coming', onclick: () => go('daily') }, h('span', null, 'Next up: '), coming) : null));
@@ -114,9 +114,9 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
       h('b', null, d.day ? deg(d.day.temp) : '--'), h('span', { cls: 'dim' }, d.night ? deg(d.night.temp) : '--'), h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : '\u00a0'));
   }));
 
-  const facts: [string, string][] = [];
+  const facts: [string, string | Node][] = [];
   if (now) {
-    if (now.wind !== null) facts.push(['Wind', now.wind < 1 ? 'Calm' : `${now.dir} ${Math.round(now.wind)} mph`.trim()]);
+    if (now.wind !== null) facts.push(['Wind', now.wind < 1 ? 'Calm' : h('span', null, windArrow(now.dir), `${now.dir} ${Math.round(now.wind)} mph`.trim())]);
     if (now.gust !== null) facts.push(['Gusts', `${Math.round(now.gust)} mph`]);
     if (now.hum !== null) facts.push(['Humidity', `${Math.round(now.hum)}%`]);
     if (now.dew !== null) facts.push(['Dew point', deg(now.dew)]);

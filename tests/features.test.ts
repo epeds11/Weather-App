@@ -293,6 +293,13 @@ describe('windy day line', () => {
     expect(say(hrs(['20 mph', '20 mph'], eve), [], null, eve)).toBe('Windy night | 20 mph');
     expect(say(hrs([...Array<string>(12).fill('5 mph'), '30 mph'], eve), [], null, eve)).toBe('Winds light and variable');
   });
+  it('knows where the wind comes from, but not when it is calm or shifting around', () => {
+    const from = (h: Hourly[], n: Now | null): string => windNote(h, [], n, start, 'America/Chicago')!.dir;
+    expect(from(hrs(['10 mph']), seen(11))).toBe('NW');
+    expect(from(hrs(['10 mph']), null)).toBe('W');
+    expect(from(hrs(['5 mph']), seen(3))).toBe('');
+    expect(from(hrs(['5 mph', '8 mph', '10 mph', '10 mph', '22 mph']), seen(4))).toBe('W');
+  });
   it('leaves tomorrow out of today, and says nothing without a forecast', () => {
     expect(say(hrs([...Array<string>(14).fill('5 mph'), '40 mph']), [], seen(5))).toBe('Winds light and variable');
     expect(windNote([], [], null, start, 'America/Chicago')).toBeNull();
