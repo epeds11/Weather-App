@@ -70,6 +70,8 @@ const main = h('main', { id: 'main' });
 new ResizeObserver(() => main.style.setProperty('--view-h', `${main.clientHeight}px`)).observe(main);
 const backdrop = h('div', { cls: 'backdrop', 'aria-hidden': 'true' });
 main.addEventListener('scroll', () => fadeSky(), { passive: true });
+// Phones flash a scroll line when a screen opens. The styles hide it until that screen has been scrolled.
+document.addEventListener('scroll', (e) => { if (e.target instanceof HTMLElement) e.target.classList.toggle('moved', e.target.scrollTop > 0); }, { capture: true, passive: true });
 /** The moving sky fades as Today scrolls, and rests once it is gone. */
 function fadeSky(): void {
   const c = backdrop.querySelector('canvas');
