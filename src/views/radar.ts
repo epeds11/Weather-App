@@ -1,19 +1,19 @@
 import { clamp, h, svg } from '../dom';
-import { UI, weatherIcon } from '../icons';
-import type { Weather } from '../nws';
+import { UI } from '../icons';
 import { TYPES, legendCss } from '../radar/palette';
 import type { Layer, RadarMap } from '../radar/map';
 import { inLower48, readSaved, save, type City } from '../store';
 import { HOUR, MIN, clock, hourLabel, weekday } from '../time';
-import { deg, showAlerts } from './common';
+import { showAlerts } from './common';
 
-const LAYERS: { id: Layer; name: string; title: string; icon: string; note: string }[] = [
-  { id: 'radar', name: 'Radar', title: 'Radar', icon: UI.radar, note: '' },
-  { id: 'clouds', name: 'Clouds', title: 'Clouds now', icon: UI.cloud, note: 'Brighter means higher, colder clouds. Low clouds and fog may not show.' },
-  { id: 'temp', name: 'Temperature', title: 'Temperature now', icon: UI.temp, note: 'Zoom in to see more stations.' },
-  { id: 'wind', name: 'Wind', title: 'Wind now', icon: UI.air, note: 'Miles per hour. Arrows point the way the wind is blowing.' },
+const LAYERS: { id: Layer; name: string; icon: string; latest: string; note: string }[] = [
+  { id: 'radar', name: 'Radar', icon: UI.radar, latest: 'Latest radar', note: '' },
+  { id: 'clouds', name: 'Clouds', icon: UI.cloud, latest: 'Latest satellite picture', note: 'Past clouds are from satellite, and higher clouds look brighter. The forecast shows how much of the sky will be covered.' },
+  { id: 'temp', name: 'Temperature', icon: UI.temp, latest: 'Latest readings', note: 'Zoom in to see more stations. The forecast is for the same spots.' },
+  { id: 'wind', name: 'Wind', icon: UI.air, latest: 'Latest readings', note: 'Miles per hour. Arrows point the way the wind is blowing. The forecast is for the same spots.' },
 ];
 const BOXES_KEY = 'the-weather.alert-boxes';
+const KEY_KEY = 'the-weather.color-key';
 const bar = (css: string) => h('i', { style: `background:${css}` });
 
 export class RadarView {
@@ -23,19 +23,18 @@ export class RadarView {
   private kind = h('span', { cls: 'r-kind' });
   private rel = h('span', { cls: 'r-rel' });
   private note = h('p', { cls: 'r-note', role: 'status' });
-  private info = h('p', { cls: 'r-info' });
-  private strip = h('div', { cls: 'r-strip' });
   private track = h('div', { cls: 'track', role: 'slider', tabindex: '0', 'aria-label': 'Radar time' });
   private loaded = h('canvas', { cls: 'loaded', width: '360', height: '4', 'aria-hidden': 'true' });
   private thumb = h('i', { cls: 'thumb' });
   private nowMark = h('i', { cls: 'now-mark' }, h('em', null, 'Now'));
   private ticks = h('div', { cls: 'ticks', 'aria-hidden': 'true' });
-  private live = h('button', { cls: 'chip', onclick: () => this.radar.player.goLive() }, 'Now');
+  private live = h('button', { cls: 'chip', onclick: () => this.radar.active.player.goLive() }, 'Now');
   private legend = h('div', { cls: 'legend' });
-  private boxes = h('button', { cls: 'switch', role: 'switch', 'aria-label': 'Show alert areas on the map' }, h('span', null, 'Alert areas'), h('i'));
+  private boxes = this.toggle('Alert areas', BOXES_KEY, true, (on) => this.radar.toggleAlerts(on));
+  private keySwitch = this.toggle('Color key on the radar', KEY_KEY, false, (on) => { this.showKey = on; });
+  private showKey = false;
   private controls: HTMLElement;
   private picker = h('div', { cls: 'r-picker' });
-  private other = h('div', { cls: 'r-other' });
   private picking = false;
   private drawnLegend = '';
   private drawnLoaded = '';
@@ -43,103 +42,91 @@ export class RadarView {
   readonly el: HTMLElement;
 
   constructor(private radar: RadarMap, private tz: () => string, private retry: () => void) {
-    const L = radar.loader;
-    this.play.addEventListener('click', () => radar.player.toggle());
-    const showBoxes = (on: boolean): void => {
-      this.boxes.setAttribute('aria-checked', String(on));
-      radar.toggleAlerts(on);
-    };
-    this.boxes.addEventListener('click', () => {
-      const on = this.boxes.getAttribute('aria-checked') !== 'true';
-      showBoxes(on);
-      save(BOXES_KEY, on ? '1' : '0');
-    });
-    showBoxes(readSaved(BOXES_KEY) !== '0');
+    this.play.addEventListener('click', () => radar.active.player.toggle());
     radar.onAlertTap = (a) => showAlerts(a, this.tz());
     this.track.append(h('i', { cls: 'bar past' }), h('i', { cls: 'bar next' }), this.loaded, this.nowMark, this.thumb);
     let down = false;
     let resume = false;
     const to = (e: PointerEvent) => {
       const r = this.track.getBoundingClientRect();
-      const { start, end } = L.timeline;
-      radar.player.seek(start + clamp((e.clientX - r.left) / r.width, 0, 1) * (end - start));
+      const { start, end } = radar.active.loader.timeline;
+      radar.active.player.seek(start + clamp((e.clientX - r.left) / r.width, 0, 1) * (end - start));
     };
-    this.track.addEventListener('pointerdown', (e) => { down = true; resume = radar.player.playing; radar.player.pause(); this.track.setPointerCapture(e.pointerId); to(e); });
+    this.track.addEventListener('pointerdown', (e) => { down = true; resume = radar.active.player.playing; radar.active.player.pause(); this.track.setPointerCapture(e.pointerId); to(e); });
     this.track.addEventListener('pointermove', (e) => { if (down) to(e); });
-    const up = () => { if (down && resume) radar.player.play(); down = false; };
+    const up = () => { if (down && resume) radar.active.player.play(); down = false; };
     this.track.addEventListener('pointerup', up);
     this.track.addEventListener('pointercancel', up);
     this.track.addEventListener('keydown', (e) => {
       const d = { ArrowLeft: -15, ArrowDown: -15, ArrowRight: 15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[e.key];
-      if (d) { e.preventDefault(); radar.player.pause(); radar.player.seek(radar.player.t + d * MIN); }
-      if (e.key === 'Home') radar.player.goLive();
+      const p = radar.active.player;
+      if (d) { e.preventDefault(); p.pause(); p.seek(p.t + d * MIN * (radar.shown === 'temp' || radar.shown === 'wind' ? 4 : 1)); } // whole hours, where that is all there is
+      if (e.key === 'Home') p.goLive();
     });
-    this.controls = h('div', null, this.strip, this.note,
+    this.controls = h('div', null, this.note,
       h('div', { cls: 'r-head' }, this.play, h('div', { cls: 'r-when' }, h('div', null, this.time, this.kind), this.rel), this.live),
       h('div', { cls: 'track-wrap' }, this.track, this.ticks),
-      this.legend,
-      this.info);
+      this.legend);
     this.el = h('div', { cls: 'view radar' }, this.slot,
       h('div', { cls: 'r-side' }, h('button', { cls: 'icon-btn float', 'aria-label': 'Map layers', onclick: () => this.pick(!this.picking) }, svg(UI.layers)), h('button', { cls: 'icon-btn float', 'aria-label': 'Center on city', onclick: () => radar.recenter() }, svg(UI.target))),
-      h('div', { cls: 'r-panel' }, this.controls, this.picker, this.other));
+      h('div', { cls: 'r-panel' }, this.controls, this.picker));
     this.panels();
   }
 
-  /** The panel shows one of three things: the radar timeline, the list of layers, or a note about the layer on the map. */
+  /** One on/off setting, remembered on this phone. */
+  private toggle(name: string, key: string, first: boolean, set: (on: boolean) => void): HTMLElement {
+    const el = h('button', { cls: 'switch', role: 'switch' }, h('span', null, name), h('i'));
+    const put = (on: boolean): void => { el.setAttribute('aria-checked', String(on)); set(on); };
+    el.addEventListener('click', () => { const on = el.getAttribute('aria-checked') !== 'true'; put(on); save(key, on ? '1' : '0'); });
+    queueMicrotask(() => put((readSaved(key) ?? (first ? '1' : '0')) === '1'));
+    return el;
+  }
+
+  /** The panel shows either the timeline or the list of layers. */
   private panels(): void {
     const l = LAYERS.find((x) => x.id === this.radar.shown)!;
-    this.controls.hidden = this.picking || l.id !== 'radar';
+    this.controls.hidden = this.picking;
     this.picker.hidden = !this.picking;
-    this.other.hidden = this.picking || l.id === 'radar';
-    if (this.picking) {
-      this.picker.replaceChildren(
-        h('div', { cls: 'r-title' }, h('h2', null, 'Map layers'), h('button', { cls: 'icon-btn', 'aria-label': 'Close', onclick: () => this.pick(false) }, svg(UI.close))),
-        h('div', { cls: 'r-layers' }, LAYERS.map((x) => h('button', { cls: x === l ? 'on' : '', 'aria-pressed': String(x === l), onclick: () => { this.radar.setLayer(x.id); this.pick(false); } }, svg(x.icon), x.name))),
-        this.boxes);
-    } else if (l.id !== 'radar') {
-      const { layerState: s, layerTime: t } = this.radar;
-      const from = l.id === 'clouds' ? 'Satellite picture' : 'Weather stations';
-      const line = !navigator.onLine ? 'You are offline. This needs a connection.' : s === 'failed' ? 'Not responding right now.' : !t ? (s === 'loading' ? 'Loading…' : from) : `${from}, ${clock(t)}`;
-      this.other.replaceChildren(h('div', { cls: 'r-title' }, h('div', null, h('h2', null, l.title), h('p', { cls: 'fine', role: 'status' }, line)),
-        s === 'failed' ? h('button', { cls: 'chip', onclick: this.retry }, 'Try again') : h('button', { cls: 'chip', onclick: () => this.pick(true) }, 'Layers')), h('p', { cls: 'fine' }, l.note));
-    }
+    if (!this.picking) return;
+    this.picker.replaceChildren(
+      h('div', { cls: 'r-title' }, h('h2', null, 'Map layers'), h('button', { cls: 'icon-btn', 'aria-label': 'Close', onclick: () => this.pick(false) }, svg(UI.close))),
+      h('div', { cls: 'r-layers' }, LAYERS.map((x) => h('button', { cls: x === l ? 'on' : '', 'aria-pressed': String(x === l), onclick: () => { this.radar.setLayer(x.id); this.pick(false); } }, svg(x.icon), x.name))),
+      ...(l.note ? [h('p', { cls: 'fine' }, l.note)] : []), this.boxes, this.keySwitch);
   }
   private pick(open: boolean): void { this.picking = open; this.panels(); this.update(); }
+  /** The Radar tab button always means the radar itself. */
+  showRadar(): void { this.radar.setLayer('radar'); this.pick(false); }
 
   /** Height of the controls, so the map can center the city in the space above them. */
   get covered(): number { return this.el.querySelector<HTMLElement>('.r-panel')?.offsetHeight ?? 0; }
 
-  conditions(city: City, wx: Weather | null): void {
-    const t = Date.now();
-    const p = wx?.hourly.find((x) => x.end > t);
-    const temp = wx?.now?.temp ?? p?.temp;
-    this.strip.replaceChildren(...(temp === undefined ? [] : [
-      svg(weatherIcon(wx?.now?.icon || p?.icon || '', p?.day ?? true, wx?.now?.text || p?.text), 'w'),
-      h('b', null, deg(temp)), h('span', null, wx?.now?.text || p?.text || ''),
-      h('span', { cls: 'dim' }, p ? `${p.pop}% chance of rain or snow this hour` : '')]));
-    this.el.classList.toggle('uncovered', !inLower48(city));
-  }
+  setCity(city: City): void { this.uncovered = !inLower48(city); }
 
   update(): void {
     if (!this.el.isConnected) return;
-    if (this.radar.shown !== 'radar') { if (!this.picking) this.panels(); return; }
-    const { loader: L, player: P } = this.radar;
+    const { loader: L, player: P } = this.radar.active;
+    const radar = L === this.radar.loader ? this.radar.loader : null;
+    const layer = LAYERS.find((x) => x.id === this.radar.shown)!;
     const tl = L.timeline;
     const span = tl.end - tl.start;
     const pct = (t: number) => clamp((t - tl.start) / span, 0, 1) * 100;
-    const past = P.t <= tl.latest;
-    const shown = past ? Math.min(tl.latest, Math.round(P.t / (5 * MIN)) * 5 * MIN) : Math.max(tl.latest + 5 * MIN, Math.round(P.t / (5 * MIN)) * 5 * MIN);
+    const at = P.at;
+    const past = at <= tl.latest;
+    const shown = past ? Math.min(tl.latest, Math.round(at / (5 * MIN)) * 5 * MIN) : Math.max(tl.latest + 5 * MIN, Math.round(at / (5 * MIN)) * 5 * MIN);
     const other = weekday(shown) !== weekday(tl.now) ? `${weekday(shown)} ` : '';
     set(this.time, other + clock(shown));
     set(this.kind, past ? 'Observed' : 'Forecast');
     this.kind.classList.toggle('fc', !past);
     const m = Math.round((shown - tl.now) / (5 * MIN)) * 5; // relative to the clock, not to the newest scan
     const a = Math.abs(m), hrs = Math.floor(a / 60);
-    set(this.rel, shown === tl.latest ? 'Latest radar' : m === 0 ? 'About now' : `${[hrs ? `${hrs} hr` : '', a % 60 ? `${a % 60} min` : ''].filter(Boolean).join(' ')} ${m < 0 ? 'ago' : 'ahead'}`);
-    const look = past && L.typeUnknown(P.t) ? 'unknown' : 'types';
+    const when = shown === tl.latest ? layer.latest : m === 0 ? 'About now' : `${[hrs ? `${hrs} hr` : '', a % 60 ? `${a % 60} min` : ''].filter(Boolean).join(' ')} ${m < 0 ? 'ago' : 'ahead'}`;
+    set(this.rel, [radar || shown === tl.latest ? when : `${layer.name}, ${when}`, !L.settled && !(radar && this.uncovered) ? `loading ${Math.round(L.progress * 100)}%` : ''].filter(Boolean).join(', '));
+    const unknown = !!radar && past && radar.typeUnknown(at);
+    const look = !radar || !this.showKey ? 'none' : unknown ? 'unknown' : 'types';
     if (look !== this.drawnLegend) {
       this.drawnLegend = look;
-      this.legend.replaceChildren(...(look === 'types'
+      this.legend.hidden = look === 'none';
+      this.legend.replaceChildren(...(look === 'none' ? [] : look === 'types'
         ? TYPES.map((k) => h('div', null, bar(legendCss(k.scale)), h('span', null, k.name)))
         : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), h('span', null, 'Type unavailable'), h('span', null, 'Heavy')))]));
     }
@@ -158,16 +145,18 @@ export class RadarView {
     const ready = new Set(L.readyFrames());
     const n = ready.size;
     // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
-    const miss = tl.frames.filter((f) => (L.settled ? !ready.has(f) : L.isMissing(f))).length;
-    if (this.el.classList.contains('uncovered')) this.say('Radar here covers the lower 48 states only.');
-    else if (!navigator.onLine) this.say(n ? 'You are offline. Showing radar that already loaded.' : 'You are offline. Radar needs a connection.');
-    else if (L.offline) this.say('The radar server is not responding.', true);
-    else if (!n || P.waiting) this.say('Loading radar…');
+    const miss = tl.frames.filter((f) => (radar && L.settled ? !ready.has(f) : L.isMissing(f))).length;
+    const name = layer.name.toLowerCase();
+    if (this.uncovered && radar) this.say('Radar here covers the lower 48 states only.');
+    else if (this.uncovered && layer.id === 'clouds' && past) this.say('Satellite covers the lower 48 states only. Slide ahead for the forecast.');
+    else if (!navigator.onLine) this.say(n ? `You are offline. Showing ${name} that already loaded.` : `You are offline. The ${name} map needs a connection.`);
+    else if (L.offline) this.say(`The ${name} map is not responding.`, true);
+    else if (!n || (P.waiting && !L.settled)) this.say(`Loading ${name}…`);
+    else if (L.settled && !this.uncovered && miss > tl.frames.length / 3) this.say('Some hours could not be loaded.', true);
+    else if (unknown && !this.showKey) this.say('Rain or snow could not be told apart for this time.');
     else this.say('');
-    const state = [`Radar ${clock(tl.latest)}`, L.run ? `Forecast run ${hourLabel(L.run)}` : '', !L.settled ? (L.busy ? `Loading ${Math.round(L.progress * 100)}%` : '') : miss ? `${miss} missing ${miss === 1 ? 'frame' : 'frames'} skipped` : 'All frames loaded'];
-    set(this.info, state.filter(Boolean).join('  •  '));
 
-    const key = `${tl.now}|${n}|${miss}|${L.run}`;
+    const key = `${layer.id}|${tl.now}|${n}|${miss}`;
     if (key !== this.drawnLoaded) {
       this.drawnLoaded = key;
       const c = this.loaded.getContext('2d')!;
@@ -187,6 +176,7 @@ export class RadarView {
     }
   }
   private said = '';
+  private uncovered = false;
   private say(msg: string, retry = false): void {
     if (msg === this.said) return;
     this.said = msg;

@@ -1,17 +1,19 @@
-import { Map as MlMap, Marker, setWorkerUrl, type GeoJSONSource, type RasterTileSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
+import { Map as MlMap, Marker, setWorkerUrl, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { h } from '../dom';
 import { getJson } from '../net';
 import type { City } from '../store';
 import type { Alert } from '../nws';
+import { MIN } from '../time';
 import { loadAlertMap, type AlertMap } from './alerts';
-import { cloudProtocol, cloudTiles, cloudTime } from './clouds';
-import { RadarLayer } from './layer';
+import { CloudLoader, cloudRamp } from './clouds';
+import { RadarLayer, type Image } from './layer';
 import { RadarLoader } from './loader';
-import { Player } from './player';
-import { drawIcon, loadReadings, shapes, type Reading } from './stations';
-import { covers, gridFor } from './timeline';
+import { Player, type Screen } from './player';
+import { StationLoader, drawIcon, shapes, type Hour } from './stations';
+import type { StepLoader } from './steps';
+import { covers, gridFor, type Grid } from './timeline';
 
 export type Layer = 'radar' | 'clouds' | 'temp' | 'wind';
 
@@ -41,11 +43,36 @@ function restyle(s: StyleSpecification): { style: StyleSpecification; firstAbove
   return { style: { ...s, sources, layers: [...under, ...lines, ...labels] }, firstAbove: (lines[0] ?? labels[0])!.id };
 }
 
+/** Puts one hour of numbers on the map. */
+class Numbers implements Screen<Hour> {
+  shown: (Hour | null)[] = [null, null];
+  private on: Hour | null = null;
+  constructor(private draw: (x: Hour) => void) {}
+  show(a: Hour, b: Hour, mix: number): void {
+    this.shown = [a, b];
+    const x = mix < 0.5 ? a : b;
+    if (x !== this.on) { this.on = x; this.draw(x); }
+  }
+  clear(): void { this.shown = [null, null]; this.on = null; }
+}
+
 export class RadarMap {
   readonly host = h('div', { cls: 'map-host' });
   readonly loader = new RadarLoader();
   readonly layer = new RadarLayer();
-  readonly player = new Player(this.loader, this.layer);
+  readonly player = new Player<Image>(this.loader, this.layer);
+  private clouds = new RadarLayer('clouds', cloudRamp, 1);
+  private screen = new Numbers((x) => this.drawNumbers(x));
+  private cloudLoader = new CloudLoader();
+  private tempLoader = new StationLoader('temp');
+  private windLoader = new StationLoader('wind');
+  private steps = {
+    clouds: { loader: this.cloudLoader, player: new Player<Image>(this.cloudLoader, this.clouds) },
+    temp: { loader: this.tempLoader, player: new Player<Hour>(this.tempLoader, this.screen, true) },
+    wind: { loader: this.windLoader, player: new Player<Hour>(this.windLoader, this.screen, true) },
+  };
+  /** The temperature on the Today tab (null for now) or the Hourly tab at a given hour. */
+  homeTemp: (t: number | null) => number | null = () => null;
   onAlertTap: (a: Alert[]) => void = () => {};
   onState: () => void = () => {};
   private map: MlMap | null = null;
@@ -53,7 +80,6 @@ export class RadarMap {
   private drawn: MlMap | null = null;
   private alerts: AlertMap | null = null;
   private markers: Marker[] = [];
-  private firstAbove = '';
   private city: City | null = null;
   private full = false;
   private moveTimer = 0;
@@ -61,12 +87,7 @@ export class RadarMap {
   private alertSeq = 0;
   /** What the Radar tab shows. The Today preview is always radar. */
   shown: Layer = 'radar';
-  /** When the clouds or the newest station reading are from, for the layer on screen. */
-  layerTime: number | null = null;
-  layerState: 'loading' | 'ready' | 'failed' = 'ready';
-  private readings: Reading[] = [];
-  private layerSeq = 0;
-  private loadedLayer: Layer = 'radar';
+  private grid: Grid | null = null;
 
   async init(city: City): Promise<void> {
     this.city = city;
@@ -85,6 +106,7 @@ export class RadarMap {
     await new Promise<void>((r) => map.once('load', () => r()));
     this.drawn = map;
     map.addLayer(this.layer, firstAbove);
+    map.addLayer(this.clouds, firstAbove);
     map.addSource('alerts', { type: 'geojson', data: EMPTY });
     const color = ['get', 'color'] as unknown as string;
     map.addLayer({ id: 'alert-fill', type: 'fill', source: 'alerts', paint: { 'fill-color': color, 'fill-opacity': ['case', ['get', 'warning'], 0.14, 0.06] } }, firstAbove);
@@ -97,7 +119,6 @@ export class RadarMap {
       const img = map.hasImage(id) ? null : drawIcon(id, ratio);
       if (img) map.addImage(id, img, { pixelRatio: ratio });
     });
-    this.firstAbove = firstAbove;
     map.on('click', (e) => {
       if (!this.full || !this.alertsShown) return;
       const p = e.point;
@@ -114,28 +135,39 @@ export class RadarMap {
       this.loader.resetImages();
       this.layer.clear();
       map.addLayer(this.layer, 'alert-fill');
+      for (const img of this.cloudLoader.values()) img.tex = null;
+      map.addLayer(this.clouds, 'alert-fill');
       this.toggleAlerts(this.alertsShown);
       this.applyLayer();
-      this.player.draw();
+      this.active.player.draw();
     });
     this.loader.inUse = () => this.layer.shown;
     this.loader.free = (img) => this.layer.drop(img);
     this.loader.onChange = () => { if (this.player.live) this.player.t = this.loader.timeline.latest; if (!this.player.playing) this.player.draw(); this.onState(); };
     this.player.onTick = () => this.onState();
+    this.cloudLoader.free = (img) => this.clouds.drop(img);
+    for (const { loader, player } of Object.values(this.steps)) {
+      loader.onChange = () => { if (player.live) player.t = loader.timeline.latest; if (!player.playing && this.active.player === player) player.draw(); this.onState(); };
+      player.onTick = () => this.onState();
+    }
+    this.applyLayer();
     this.applyInteractive();
     this.setCity(this.city);
     this.syncGrid();
     void this.refresh();
   }
 
-  private syncGrid(): void {
+  private syncGrid(force = false): void {
     const map = this.map;
     if (!map || !this.host.isConnected || !this.host.clientWidth) return;
     const b = map.getBounds();
     const g = gridFor({ west: b.getWest(), east: b.getEast(), north: b.getNorth(), south: b.getSouth() }, map.getZoom());
     // Small pans inside the area already loaded cost nothing.
-    if (this.loader.grid && covers(this.loader.grid, g)) return;
-    this.loader.setView(g);
+    const { loader } = this.active;
+    const have = loader.grid && covers(loader.grid, g);
+    if (loader === this.loader) { if (!have) this.loader.setView(g); return; }
+    if (!have) this.grid = g; else this.grid = loader.grid;
+    if (!have || force) this.loadSteps();
   }
 
   /** Moves the one map between the Today preview and the full Radar tab, since phones struggle with two. */
@@ -148,7 +180,7 @@ export class RadarMap {
     this.map?.resize();
     if (changed) this.map?.setPadding({ top: 0, left: 0, right: 0, bottom: full ? covered : 0 });
     if (changed && full) this.collapseCredits();
-    if (changed) { this.applyLayer(); if (full) void this.loadLayer(); }
+    if (changed) { this.applyLayer(); if (full) { this.active.player.draw(); this.syncGrid(true); } }
     if (!full && this.map) {
       this.player.goLive();
       if (this.city) this.map.jumpTo({ center: [this.city.lon, this.city.lat], zoom: 6.2 });
@@ -176,83 +208,65 @@ export class RadarMap {
     if (moved) {
       this.map.jumpTo({ center: [city.lon, city.lat], zoom: Math.max(5.5, Math.min(7.5, this.map.getZoom())) });
       void this.refreshAlerts();
-      this.readings = [];
-      if (this.shown === 'temp' || this.shown === 'wind') void this.loadLayer();
+      this.applyLayer();
+      if (this.shown !== 'radar') this.syncGrid(true);
     }
   }
 
   /** Switches the Radar tab between radar, clouds, temperature and wind. */
   setLayer(l: Layer): void {
+    if (l === this.shown) return;
+    this.pause();
+    if (this.shown !== 'radar') this.steps[this.shown].loader.stop();
     this.shown = l;
-    if (l !== 'radar') this.player.pause();
     this.applyLayer();
-    void this.loadLayer();
+    if (l === 'radar' && Date.now() - this.loader.timeline.now > 5 * MIN) void this.loader.refresh();
+    this.active.player.goLive();
+    this.syncGrid(true);
+    this.onState();
+  }
+  /** Stops playback on every layer. */
+  pause(): void { for (const p of [this.player, ...Object.values(this.steps).map((x) => x.player)]) if (p.playing) p.pause(); }
+  /** What is on screen, and its timeline. */
+  get active(): { loader: RadarLoader | StepLoader<Image> | StepLoader<Hour>; player: Player<Image> | Player<Hour> } {
+    return this.full && this.shown !== 'radar' ? this.steps[this.shown] : { loader: this.loader, player: this.player };
   }
   private applyLayer(): void {
     const map = this.drawn;
     if (!map) return;
     const on = this.full ? this.shown : 'radar';
+    const numbers = on === 'temp' || on === 'wind';
     const show = (id: string, yes: boolean): void => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', yes ? 'visible' : 'none'); };
     show(this.layer.id, on === 'radar');
-    show('clouds', on === 'clouds');
-    show('stations', on === 'temp' || on === 'wind');
+    show(this.clouds.id, on === 'clouds');
+    show('stations', numbers);
+    this.host.classList.toggle('numbers', numbers); // the numbers bring their own dot for the saved place
+    this.screen.clear();
+    map.getSource<GeoJSONSource>('stations')?.setData(EMPTY); // old numbers must never pass for the new layer's
   }
-  private async loadLayer(): Promise<void> {
-    const map = this.drawn, city = this.city, kind = this.shown;
-    const seq = ++this.layerSeq;
-    if (kind === 'radar') this.loadedLayer = kind;
-    if (!map || !city || kind === 'radar') return;
-    const mine = (): boolean => seq === this.layerSeq && this.drawn === map;
-    this.layerState = 'loading';
-    if (kind !== this.loadedLayer) this.layerTime = null; // a refresh keeps the old time on screen until the new one is in
-    this.loadedLayer = kind;
-    this.onState();
-    try {
-      if (kind === 'clouds') {
-        cloudProtocol();
-        const tiles = [cloudTiles(Math.floor(Date.now() / 300_000))];
-        const src = map.getSource<RasterTileSource>('clouds');
-        if (src) src.setTiles(tiles);
-        else {
-          map.addSource('clouds', { type: 'raster', tiles, tileSize: 256, maxzoom: 5 }); // finer tiles only repeat the same pixels in blocks
-          map.addLayer({ id: 'clouds', type: 'raster', source: 'clouds', paint: { 'raster-fade-duration': 200 } }, this.firstAbove);
-        }
-        this.applyLayer();
-        const t = await cloudTime();
-        if (!mine()) return;
-        this.layerTime = t;
-      } else {
-        const draw = (list: Reading[]): void => {
-          if (!mine()) return;
-          const data = shapes(list, kind, city);
-          const src = map.getSource<GeoJSONSource>('stations');
-          if (src) src.setData(data);
-          else {
-            map.addSource('stations', { type: 'geojson', data });
-            map.addLayer({ id: 'stations', type: 'symbol', source: 'stations', layout: { 'icon-image': ['get', 'icon'], 'icon-padding': 3, 'symbol-sort-key': ['get', 'far'] } });
-          }
-          this.applyLayer();
-          this.layerTime = list.reduce((a, r) => Math.max(a, r.t), 0) || null;
-          this.onState();
-        };
-        draw(this.readings); // whatever is in memory shows at once, for the other of the two
-        const list = await loadReadings(city.state, draw);
-        if (!mine()) return;
-        this.readings = list;
-        draw(list);
-      }
-      if (mine()) this.layerState = 'ready';
-    } catch (e) {
-      console.warn('Map layer failed', e);
-      if (mine()) this.layerState = 'failed';
-    }
-    if (mine()) this.onState();
+  /** Loads the layer on screen for the area in view. */
+  private loadSteps(): void {
+    if (!this.full || this.shown === 'radar' || !this.city || !this.grid) return;
+    const { loader } = this.steps[this.shown];
+    if (loader instanceof StationLoader) loader.homeTemp = this.homeTemp;
+    void loader.load(this.city, this.grid);
+  }
+  private drawNumbers(x: Hour): void {
+    const map = this.drawn, kind = this.shown;
+    if (!map || !this.city || (kind !== 'temp' && kind !== 'wind')) return;
+    const data = shapes(x, kind, this.city);
+    const src = map.getSource<GeoJSONSource>('stations');
+    if (src) { src.setData(data); return; }
+    const get = (name: string) => ['get', name] as unknown as string;
+    map.addSource('stations', { type: 'geojson', data });
+    map.addLayer({ id: 'stations', type: 'symbol', source: 'stations', layout: { 'icon-image': get('icon'), 'icon-padding': 3, 'symbol-sort-key': ['get', 'far'], 'icon-anchor': get('anchor') as 'center', 'icon-offset': ['get', 'shift'] as unknown as [number, number] } });
   }
   recenter(): void { if (this.city) this.map?.easeTo({ center: [this.city.lon, this.city.lat], zoom: 6.8 }); }
 
   async refresh(): Promise<void> {
     if (!this.map) return;
-    await Promise.all([this.loader.refresh(), this.refreshAlerts(), this.full ? this.loadLayer() : null]);
+    if (this.active.loader !== this.loader) this.loadSteps();
+    await Promise.all([this.active.loader === this.loader ? this.loader.refresh() : null, this.refreshAlerts()]);
   }
   toggleAlerts(on: boolean): void {
     this.alertsShown = on;

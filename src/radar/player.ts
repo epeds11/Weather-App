@@ -1,13 +1,15 @@
 import { MIN } from '../time';
-import type { RadarLayer } from './layer';
-import type { RadarLoader } from './loader';
-import { bracket } from './timeline';
+import { bracket, type Frame, type Timeline } from './timeline';
+
+/** Where the player gets its frames, and where it shows them. */
+export interface Source<T> { timeline: Timeline; readyFrames(): Frame[]; peek(f: Frame): T | null; image(f: Frame): Promise<T | null> }
+export interface Screen<T> { readonly shown: (T | null)[]; show(a: T, b: T, mix: number): void }
 
 const SPEED = (70 * MIN) / 1000; // forecast time per real millisecond: the whole loop takes about 16 seconds
 const END_PAUSE = 1300;
 
 /** Moves the playhead and keeps the right pair of frames on screen. */
-export class Player {
+export class Player<T> {
   t: number;
   playing = false;
   /** True while the playhead should stay at the newest radar as time passes. */
@@ -18,7 +20,8 @@ export class Player {
   private hold = 0;
   private drawn = '';
 
-  constructor(private loader: RadarLoader, private layer: RadarLayer) { this.t = loader.timeline.latest; }
+  /** Numbers cannot be blended, so with `whole` the nearest hour shows until the next one takes over. */
+  constructor(private loader: Source<T>, private layer: Screen<T>, private whole = false) { this.t = loader.timeline.latest; }
 
   toggle(): void { if (this.playing) this.pause(); else this.play(); }
   play(): void {
@@ -71,6 +74,7 @@ export class Player {
     const ready = this.loader.readyFrames();
     const br = bracket(ready, this.t);
     if (!br) return false;
+    if (this.whole) br.mix = br.mix < 0.5 ? 0 : 1;
     const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
     const i = ready.indexOf(br.b);
     if (this.playing) for (const f of ready.slice(i + 1, i + 4)) void this.loader.image(f);
@@ -83,6 +87,12 @@ export class Player {
     }
     void Promise.all([this.loader.image(br.a), this.loader.image(br.b)]).then(([x, y]) => { if (x && y && !this.playing) this.draw(); });
     return false;
+  }
+
+  /** The time being shown, which for whole hours is the hour and not the playhead. */
+  get at(): number {
+    const br = this.whole ? bracket(this.loader.readyFrames(), this.t) : null;
+    return br ? (br.mix < 0.5 ? br.a : br.b).t : this.t;
   }
 
   /** True when no loaded frame is near the playhead. */

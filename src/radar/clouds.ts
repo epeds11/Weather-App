@@ -1,42 +1,76 @@
-import { addProtocol } from 'maplibre-gl';
-import { IEM, getJson } from '../net';
+import { inLower48 } from '../store';
+import { SOLID, kelvin, satellite, satelliteCell, type Sky } from './goes';
+import { areaOf, findRuns, forecastMap, sampleAt, type Box, type Patch, type Runs } from './grids';
+import type { Image } from './layer';
+import { RAMP_ROWS } from './palette';
+import { StepLoader } from './steps';
+import { gridKey, type Frame, type Grid } from './timeline';
 
-/** Infrared works day and night. It shows how cold cloud tops are, so high clouds come out brightest. */
-export const cloudTiles = (stamp: number): string => `${IEM.replace('https', 'clouds')}/cache/tile.py/1.0.0/goes_east_conus_ch13/{z}/{x}/{y}.png?v=${stamp}`;
+const PX = 128; // dots across one map tile, about as fine as the satellite sees
+type Cell = (lat: number, lon: number) => [number, number];
 
-/** When the newest satellite picture was taken. */
-export async function cloudTime(): Promise<number | null> {
-  const j = await getJson<{ meta?: { valid?: string } }>(`${IEM}/data/gis/images/GOES/conus/channel13/GOES-19_C13.json`, { cache: 'no-cache', tries: 2 });
-  const t = Date.parse(j.meta?.valid ?? '');
-  return Number.isFinite(t) ? t : null;
-}
-
-/** Turns one pixel of the gray infrared picture into how solid the cloud is, 0 to 1. The coldest tops come tinted, so any strong color is solid cloud. */
-export function cloudiness(r: number, g: number, b: number): number {
-  if (Math.max(r, g, b) - Math.min(r, g, b) > 40) return 1;
-  const x = Math.min(1, Math.max(0, ((r + g + b) / 3 - 150) / 95));
-  return x * x * (3 - 2 * x);
-}
-
-let ready = false;
-/** Redraws satellite tiles as white clouds on a clear background, so the dark map shows through. */
-export function cloudProtocol(): void {
-  if (ready) return;
-  ready = true;
-  addProtocol('clouds', async ({ url }, ctl) => {
-    const r = await fetch(url.replace('clouds://', 'https://'), { signal: ctl.signal });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const bmp = await createImageBitmap(await r.blob());
-    const c = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
-    const g = c.getContext('2d', { willReadFrequently: true })!;
-    g.drawImage(bmp, 0, 0);
-    bmp.close();
-    const img = g.getImageData(0, 0, c.width, c.height);
-    const px = img.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const a = px[i + 3]! > 127 ? cloudiness(px[i]!, px[i + 1]!, px[i + 2]!) : 0;
-      px[i] = 233; px[i + 1] = 240; px[i + 2] = 250; px[i + 3] = a * 205;
+/** Which row and column of a source picture lies under every dot of the view. */
+export function lookup(g: Grid, cell: Cell): { at: Float32Array; box: Box } {
+  const w = g.nx * PX, h = g.ny * PX, n = 2 ** g.z, at = new Float32Array(w * h * 2);
+  const box: Box = { r0: Infinity, r1: -Infinity, c0: Infinity, c1: -Infinity };
+  for (let y = 0, i = 0; y < h; y++) {
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (g.y0 + (y + 0.5) / PX)) / n))) * 180) / Math.PI;
+    for (let x = 0; x < w; x++, i += 2) {
+      const [r, c] = cell(lat, ((g.x0 + (x + 0.5) / PX) / n) * 360 - 180);
+      at[i] = r; at[i + 1] = c;
+      if (r < box.r0) box.r0 = r; if (r > box.r1) box.r1 = r; if (c < box.c0) box.c0 = c; if (c > box.c1) box.c1 = c;
     }
-    return { data: await createImageBitmap(img) };
-  });
+  }
+  return { at, box: { r0: Math.floor(box.r0), r1: Math.ceil(box.r1), c0: Math.floor(box.c0), c1: Math.ceil(box.c1) } };
+}
+const inside = (p: Patch, r: number, c: number): boolean => r >= p.r0 && c >= p.c0 && r <= p.r0 + p.rows - 1 && c <= p.c0 + p.cols - 1;
+
+/** How solid a cloud looks, 0 to 1. Any cloud shows, and colder, higher tops come out brighter. */
+export const seenCloud = (mask: number, k: number): number => mask * (0.35 + 0.55 * Math.min(1, Math.max(0, (285 - k) / 60)));
+/** The same for a forecast, from the percent of sky that will be covered. */
+export const expectedCloud = (percent: number): number => 0.78 * (Math.min(100, Math.max(0, percent)) / 100) ** 1.2;
+
+/** White, more solid as the number rises. */
+export function cloudRamp(): Uint8Array {
+  const out = new Uint8Array(256 * 4 * RAMP_ROWS);
+  for (let i = 0; i < 256 * RAMP_ROWS; i++) { const a = (i % 256) / 255; out.set([233 * a, 240 * a, 250 * a, 255 * a], i * 4); }
+  return out;
+}
+
+export class CloudLoader extends StepLoader<Image> {
+  free: (img: Image) => void = () => {};
+  private runs: Runs | null = null;
+  private maps = new Map<string, ReturnType<typeof lookup>>();
+
+  protected override drop(img: Image): void { this.free(img); }
+  protected override async prepare(): Promise<void> { this.runs = await findRuns(areaOf(this.city!.state)); }
+  protected override never(f: Frame): boolean { return f.kind === 'obs' && !inLower48(this.city!); }
+  protected tag(f: Frame): string { return `${this.areaTag(f)}|${f.kind === 'fcst' ? this.runs?.times[0] : f.t}`; }
+  private under(name: string, grid: Grid, cell: Cell): ReturnType<typeof lookup> {
+    const key = `${name}|${gridKey(grid)}`;
+    let m = this.maps.get(key);
+    if (!m) { if (this.maps.size > 1) this.maps.clear(); this.maps.set(key, (m = lookup(grid, cell))); }
+    return m;
+  }
+
+  protected async fetchHour(f: Frame, signal: AbortSignal): Promise<Image> {
+    const grid = this.grid!, data = new Uint8Array(grid.nx * PX * grid.ny * PX);
+    if (f.kind === 'fcst') {
+      if (!this.runs) throw new Error('no forecast maps');
+      let m: ReturnType<typeof lookup> | null = null;
+      const { patch } = await forecastMap(this.runs, 'sky', f.t, (s) => (m = this.under('sky', grid, s.cell)).box, signal);
+      const at = m!.at;
+      for (let i = 0; i < data.length; i++) { const r = at[i * 2]!, c = at[i * 2 + 1]!; if (inside(patch, r, c)) data[i] = expectedCloud(sampleAt(patch, r, c)) * 255; }
+    } else {
+      const { at, box } = this.under('sat', grid, satelliteCell);
+      const { mask, cold }: Sky = await satellite(f.t, box, grid.z > 5, signal);
+      for (let i = 0; i < data.length; i++) {
+        const r = at[i * 2]!, c = at[i * 2 + 1]!;
+        if (!inside(mask, r, c)) continue;
+        const m = sampleAt(mask, r, c) / SOLID;
+        if (m > 0) data[i] = seenCloud(m, cold ? kelvin(sampleAt(cold, r, c)) : 250) * 255;
+      }
+    }
+    return { grid, typed: false, px: PX, keep: true, data, tex: null };
+  }
 }

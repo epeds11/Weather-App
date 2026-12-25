@@ -33,10 +33,10 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
 
   const hero = h('header', { cls: 'hero' },
     h('div', { cls: 'hero-row' },
-      h('div', null,
-        h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
-        now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
+      h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
+      h('div', { cls: 'hero-text' },
         h('div', { cls: 'phrase' }, text || 'Conditions unavailable'),
+        now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
       ),
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text)))),
@@ -45,7 +45,7 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
       h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-      h('b', null, deg(p.temp)), h('span', { cls: 'pop' }, p.pop >= 5 ? `${p.pop}%` : '\u00a0'))));
+      h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`), h('b', null, deg(i === 0 && now ? now.temp : p.temp)))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
     const p = d.day ?? d.night!;
@@ -71,19 +71,22 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
 
   const preview = card('Radar', h('div', { cls: 'preview-box' }, radarSlot, h('button', { cls: 'cover', 'aria-label': 'Open radar', onclick: () => go('radar') }, h('span', { cls: 'pill' }, 'Open radar', svg(UI.right)))));
 
+  const place = facts.length ? card(`Right now in ${placeName(city)}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+    now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null;
+
   return h('div', { cls: `view today ${sky}` },
     hero,
-    alerts.length ? h('div', { cls: 'alerts' }, alerts.slice(0, 3).map((a) => alertRow(a, tz, alerts)), alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${alerts.length} alerts.`) : null) : null,
+    // One line for warnings keeps the coming hours on the first screen. Tapping it lists them all.
+    alerts.length ? h('div', { cls: 'alerts' }, alertRow(alerts[0]!, tz, alerts)) : null,
+    hours.length ? card('Next 24 hours', strip) : null,
+    place,
+    preview,
     stormCard(wx.amounts, t, tz),
     riskCard(risk, t, tz),
-    hours.length ? card('Next 24 hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
-    preview,
     days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
     uvCard(air?.uv, t, tz),
     wx.office ? card('Your local forecasters', ...officeNote(city, wx)) : null,
     lv && air
       ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))
-      : airFailed ? card('Air quality', h('p', { cls: 'fine' }, 'Air quality is unavailable right now.')) : null,
-    facts.length ? card(`Right now in ${placeName(city)}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
-      now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null);
+      : airFailed ? card('Air quality', h('p', { cls: 'fine' }, 'Air quality is unavailable right now.')) : null);
 }

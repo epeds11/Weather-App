@@ -3,8 +3,12 @@ import { nextStorm, parseAmounts, partOfDay, stormLine, validTime, type Amount }
 import type { UvHour } from '../src/air';
 import { headline, motion, sample, wait, type Bar, type Field } from '../src/nowcast';
 import type { Hourly, Now } from '../src/nws';
-import { cloudiness } from '../src/radar/clouds';
-import { parseReadings, shapes } from '../src/radar/stations';
+import { expectedCloud, lookup, seenCloud } from '../src/radar/clouds';
+import { SOLID, pictureTime, satelliteCell, soften } from '../src/radar/goes';
+import { newest, readBox, unpackTile } from '../src/radar/grids';
+import { atHour, parsePast, parseReadings, shapes } from '../src/radar/stations';
+import { hourlyTimeline } from '../src/radar/steps';
+import { gridFor } from '../src/radar/timeline';
 import { outlookStart, riskDayName, threatLine, type RiskDay } from '../src/risk';
 import { HOUR, MIN } from '../src/time';
 import { rainSummary } from '../src/summary';
@@ -138,10 +142,53 @@ describe('map layers', () => {
     const list = parseReadings([r(31.6, 10), r(50, 200), r(900, 5), r(null, 5, 0)], NOW);
     expect(list.map((x) => x.temp)).toEqual([31.6, null, null]);
     const home = { id: 'a', name: 'A', state: 'IL', lat: 40, lon: -90, tz: TZ };
-    expect(shapes(list, 'temp', home).features.map((f) => f.properties!.icon)).toEqual(['temp:32']);
-    expect(shapes(list, 'wind', home).features.map((f) => f.properties!.icon)).toEqual(['wind:12:90', 'wind:12:90', 'wind:0:']);
+    expect(shapes({ list, home: null }, 'temp', home).features.map((f) => f.properties!.icon)).toEqual(['home:', 'temp:32']);
+    expect(shapes({ list, home: list[0]! }, 'wind', home).features.map((f) => f.properties!.icon)).toEqual(['home:wind:12:90', 'wind:12:90', 'wind:12:90', 'wind:0:']);
   });
-  it('sees cloud in cold and tinted pixels, not in warm ground', () => expect([cloudiness(120, 120, 120), cloudiness(250, 250, 250), cloudiness(120, 0, 255)]).toEqual([0, 1, 1]));
+  it('shows any cloud, and high cold cloud brightest', () => {
+    expect(seenCloud(0, 200)).toBe(0);
+    expect(seenCloud(1, 290)).toBeCloseTo(0.35);
+    expect(seenCloud(1, 210)).toBeCloseTo(0.9);
+    expect([expectedCloud(0), expectedCloud(100)]).toEqual([0, 0.78]);
+  });
+  it('covers 6 past hours, now, and 12 hours ahead', () => {
+    const at = Date.UTC(2026, 11, 25, 17, 33), f = hourlyTimeline(at).frames;
+    expect(f.filter((x) => x.kind === 'obs').map((x) => new Date(x.t).toISOString().slice(11, 16))).toEqual(['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '17:30']);
+    expect(f.filter((x) => x.kind === 'fcst').length).toBe(12);
+    // Right on the hour there is no near-duplicate next to now.
+    expect(hourlyTimeline(Date.UTC(2026, 11, 25, 17, 4)).frames.filter((x) => x.kind === 'obs').length).toBe(6);
+  });
+  it('picks each past hour from the closest report', () => {
+    const list = parsePast('station,valid,lon,lat,tmpf,drct,sknt\nAAA,2026-12-25 12:53,-90,40,30.0,180.00,10.00\nAAA,2026-12-25 13:20,-90,40,33.0,190.00,12.00\nBBB,2026-12-25 09:53,-91,41,20.0,,0.00\nCCC,2026-12-25 12:55,-92,41,,,\n');
+    expect(list.length).toBe(2);
+    expect(atHour(list, Date.UTC(2026, 11, 25, 13)).map((r) => [r.temp, r.dir])).toEqual([[30, 180]]);
+  });
+  it('finds the newest forecast folder by number, not by spelling', () => expect(newest(['blendv4.3/', 'blendv5.10/', 'blendv5.9/', 'readme/'])).toEqual(['blendv5.10', 'blendv5.9', 'blendv4.3']));
+  it('reads satellite names and positions', () => {
+    expect(pictureTime('ABI-L2-ACMC/2026/359/13/OR_ABI-L2-ACMC-M6_G19_s20263591301174_e1_c1.nc')).toBe(Date.UTC(2026, 11, 25, 13, 1, 17));
+    const [r, c] = satelliteCell(44.98, -93.27);
+    expect(r).toBeCloseTo(184.25, 1);
+    expect(c).toBeCloseTo(1146.45, 1);
+    const g = gridFor({ west: -96, east: -91, south: 42, north: 48 }, 6.2), { box } = lookup(g, satelliteCell);
+    expect(box.r0 < r && box.r1 > r && box.c0 < c && box.c1 > c).toBe(true);
+  });
+  it('softens cloud edges but keeps the middle solid', () => {
+    const { data } = soften({ r0: 0, c0: 0, rows: 4, cols: 4, data: new Int16Array([1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 255]) });
+    expect([...data.slice(4, 8)]).toEqual([SOLID, SOLID, SOLID * 0.75, SOLID * 0.25]);
+  });
+  it('unpacks a compressed tile', () => {
+    // Start, the two bytes of 3, the two bytes of "1 more", then code 258 repeats the first pair, "1 more" again, and the end.
+    const codes = [256, 3, 0, 1, 0, 258, 1, 0, 257], bytes: number[] = [];
+    let bits = 0, n = 0;
+    for (const c of codes) { bits = (bits << 9) | c; n += 9; while (n >= 8) { bytes.push((bits >> (n - 8)) & 255); n -= 8; } bits &= (1 << n) - 1; }
+    bytes.push((bits << (8 - n)) & 255);
+    expect([...unpackTile(new Uint8Array(bytes), 2)]).toEqual([3, 4, 3, 4]);
+  });
+  it('joins neighboring pieces and leaves out the rest', async () => {
+    const blocks = [0, 1, 2, 3].map((i) => ({ row: i >> 1 << 1, col: (i & 1) * 2, at: i, size: 1 }));
+    const p = await readBox('', blocks, 2, { r0: 0, r1: 1, c0: 1, c1: 3 }, (b) => new Int16Array(4).fill(b[0]!), new AbortController().signal, new Uint8Array([7, 8, 9, 10]));
+    expect([p.rows, p.cols, ...p.data]).toEqual([2, 4, 7, 7, 8, 8, 7, 7, 8, 8]);
+  });
 });
 
 describe('wording at the edges', () => {

@@ -66,6 +66,7 @@ const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
 function go(t: string): void {
   const same = tab === t;
   tab = t as Tab;
+  if (t === 'radar') radarView?.showRadar(); // tapping Radar always leaves whatever layer was open
   history.replaceState(history.state, '', `#${t}`);
   if (same && t !== 'radar') { main.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   render();
@@ -93,7 +94,7 @@ const ahead = (p: { end: number }): boolean => p.end > Date.now();
 
 function render(): void {
   const city = store.active;
-  if (!city) { shownCity = ''; if (radar) radar.player.pause(); welcome(); return; }
+  if (!city) { shownCity = ''; radar?.pause(); welcome(); return; }
   if (!tabs.isConnected) {
     app.className = '';
     app.replaceChildren(h('header', { cls: 'top' }, cityBtn, h('div', { cls: 'top-right' }, status, h('button', { cls: 'icon-btn', 'aria-label': 'About this app', onclick: () => openAbout(platform, isInstalled()) }, svg(UI.info)))), banner, main, tabs);
@@ -105,7 +106,7 @@ function render(): void {
 
   const y = main.scrollTop;
   const x = main.querySelector('.strip.hours')?.scrollLeft ?? 0;
-  if (tab !== 'radar' && radar?.player.playing) radar.player.pause();
+  if (tab !== 'radar') radar?.pause();
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
@@ -123,7 +124,8 @@ function render(): void {
     case 'radar':
       if (radarView) {
         if (main.firstElementChild !== radarView.el) main.replaceChildren(radarView.el);
-        radarView.conditions(city, wx);
+        radarView.setCity(city);
+        radar!.homeTemp = (t) => (t === null ? wx?.now?.temp : wx?.hourly.find((p) => p.t === t)?.temp) ?? null;
         placeRadar(radarView.slot, true);
       } else main.replaceChildren(radarError ? problem(navigator.onLine ? 'The map could not be loaded.' : 'You are offline. Radar needs a connection.', () => { radarError = false; render(); }) : skeleton());
       void startRadar();
@@ -286,7 +288,7 @@ store.subscribe(cityChanged);
 
 // Stay current while open, and catch up right away when the phone wakes or reconnects.
 setInterval(() => { if (!document.hidden) { chrome(); void refresh(); } }, MIN);
-document.addEventListener('visibilitychange', () => { if (document.hidden) radar?.player.pause(); else { chrome(); void refresh(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) radar?.pause(); else { chrome(); void refresh(); } });
 addEventListener('online', () => void refresh(true));
 addEventListener('offline', () => { chrome(); radarView?.update(); });
 addEventListener('hashchange', () => { if (fromHash() !== tab) { tab = fromHash(); render(); } });

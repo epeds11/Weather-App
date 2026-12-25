@@ -17,7 +17,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **Today:** current conditions, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
 - **Daily:** 7-day forecast
 - **Hourly:** about 6 days, hour by hour
-- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
 ## Limits
@@ -47,7 +47,7 @@ npm run build
 
 ## Data
 
-- [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics, HRRR model and GOES satellite images, station readings, storm outlooks and daily records
+- [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics, HRRR model images, station readings, storm outlooks and daily records
 - [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search, air quality and UV, using CAMS data
 - [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau: city names and zip code locations

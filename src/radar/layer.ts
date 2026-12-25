@@ -2,7 +2,8 @@ import type { CustomLayerInterface, CustomRenderMethodInput, Map as MlMap } from
 import { RAMP_ROWS, rampPixels } from './palette';
 import type { Grid } from './timeline';
 
-export interface Image { grid: Grid; typed: boolean; data: Uint8Array | null; tex: WebGLTexture | null }
+/** px is how many dots a map tile is across, 256 unless given. With keep, the numbers stay in memory so the picture can be drawn again after the phone clears its graphics. */
+export interface Image { grid: Grid; typed: boolean; px?: number; keep?: boolean; data: Uint8Array | null; tex: WebGLTexture | null }
 
 const VERT = `#version 300 es
 uniform mat4 u_m; in vec2 a; out highp vec2 p;
@@ -37,9 +38,8 @@ void main() { o = mix(look(u_a, u_ra), look(u_b, u_rb), u_mix) * u_opacity; }`;
 interface Box { x: number; y: number; w: number; h: number }
 const box = (g: Grid): Box => { const n = 2 ** g.z; return { x: g.x0 / n, y: g.y0 / n, w: g.nx / n, h: g.ny / n }; };
 
-/** Draws two radar frames blended together, beneath the map labels. */
+/** Draws two frames of radar or cloud blended together, beneath the map labels. */
 export class RadarLayer implements CustomLayerInterface {
-  readonly id = 'radar';
   readonly type = 'custom' as const;
   readonly renderingMode = '2d' as const;
   private a: Image | null = null;
@@ -51,7 +51,8 @@ export class RadarLayer implements CustomLayerInterface {
   private ramp: WebGLTexture | null = null;
   private trash: WebGLTexture[] = [];
   private u: Record<string, WebGLUniformLocation | null> = {};
-  opacity = 0.86;
+
+  constructor(readonly id = 'radar', private colors: () => Uint8Array = rampPixels, private opacity = 0.86) {}
 
   show(a: Image, b: Image, mix: number): void { this.a = a; this.b = b; this.mix = mix; this.map?.triggerRepaint(); }
   clear(): void { this.a = this.b = null; this.map?.triggerRepaint(); }
@@ -76,7 +77,7 @@ export class RadarLayer implements CustomLayerInterface {
     this.quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-    this.ramp = this.texture(gl, gl.RGBA8, gl.RGBA, 256, RAMP_ROWS, rampPixels());
+    this.ramp = this.texture(gl, gl.RGBA8, gl.RGBA, 256, RAMP_ROWS, this.colors());
   }
 
   onRemove(): void { this.map = null; }
@@ -95,8 +96,8 @@ export class RadarLayer implements CustomLayerInterface {
   }
   private upload(gl: WebGL2RenderingContext, img: Image): boolean {
     if (!img.tex && img.data) {
-      img.tex = this.texture(gl, img.typed ? gl.RG8 : gl.R8, img.typed ? gl.RG : gl.RED, img.grid.nx * 256, img.grid.ny * 256, img.data);
-      img.data = null; // the graphics chip holds it now
+      img.tex = this.texture(gl, img.typed ? gl.RG8 : gl.R8, img.typed ? gl.RG : gl.RED, img.grid.nx * (img.px ?? 256), img.grid.ny * (img.px ?? 256), img.data);
+      if (!img.keep) img.data = null; // the graphics chip holds it now
     }
     return !!img.tex;
   }
