@@ -7,12 +7,13 @@ import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
 import { parseDiscussion } from '../src/discussion';
 import { dayOfReport, inches, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
+import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
 import { readFileSync } from 'node:fs';
 import { RAMP_ROWS, TYPES, buildInverse, buildTypeInverse, dbzToIndex, rampPixels } from '../src/radar/palette';
-import { bracket, buildTimeline, covers, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
+import { noaaUrl, bracket, buildTimeline, covers, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
 
 const NOW = Date.UTC(2026, 11, 25, 17, 7); // 12:07 PM in New York
 const TZ = 'America/New_York';
@@ -186,6 +187,22 @@ describe('feels like', () => it('matches the official tables', () => {
   expect(Math.round(feelsLike(90, 5, 70))).toBe(106);
   expect(feelsLike(65, 20, 50)).toBe(65);
 }));
+
+describe('observed rain and snow', () => {
+  it('reads the NOAA colors', () => expect([[200, 200, 200], [4, 80, 164], [0, 249, 0], [110, 255, 255]].map(([r, g, b]) => noaaClass(r!, g!, b!))).toEqual([2, 1, 1, 3]));
+  it('spreads each type to the nearest empty cells', () => expect([...spread(new Uint8Array([1, 0, 0, 0, 0, 2]), 6, 1).v]).toEqual([1, 1, 1, 2, 2, 2]));
+  const one = (noaa: number | null, model: number | null, old = false) => classify(noaa === null ? null : new Uint8Array([noaa]), model === null ? null : new Uint8Array([model]), 1, 1, 6, old).type[0];
+  it('trusts NOAA for rain and snow, and the model for sleet, ice and the band near freezing', () => {
+    expect([one(1, 2), one(2, 1), one(2, 3), one(2, 4), one(3, 2), one(3, 0), one(1, null)]).toEqual([1, 2, 3, 4, 2, 1, 1]);
+  });
+  it('goes by the model for older frames, then by the oldest NOAA picture', () => expect([one(1, 2, true), one(2, 0, true), one(null, 4, true), one(null, null)]).toEqual([2, 2, 4, 0]));
+  it('asks NOAA only for times it still has', () => {
+    const now = Date.UTC(2026, 11, 25, 12, 7), g = { z: 1, x0: 0, y0: 0, nx: 1, ny: 1 };
+    const a = noaaUrl(now - 30 * MIN, now, g), b = noaaUrl(now - 5 * HOUR, now, g);
+    expect([a.old, a.url.includes('time=2026-12-25T11:30:00Z'), a.url.includes('bbox=-20037508.34,0.00,0.00,20037508.34')]).toEqual([false, true, true]);
+    expect([b.old, b.url.includes('time=2026-12-25T10:20:00Z')]).toEqual([true, true]);
+  });
+});
 
 describe('zip codes', () => {
   const file = (d: number) => readFileSync(`public/zips/${d}.txt`, 'utf8');

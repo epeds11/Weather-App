@@ -31,7 +31,7 @@ export class RadarView {
   private warn = h('button', { cls: 'icon-btn float on', 'aria-label': 'Show warnings', 'aria-pressed': 'true' }, svg(UI.warn));
   private legend = h('div', { cls: 'legend' });
   private types = h('button', { cls: 'switch', role: 'switch' }, h('span', null, 'Rain / snow'), h('i'));
-  private typed = localStorage.getItem(TYPE_KEY) === '1';
+  private typed = localStorage.getItem(TYPE_KEY) !== '0';
   private drawnLegend = '';
   private drawnLoaded = '';
   private drawnTicks = 0;
@@ -49,7 +49,7 @@ export class RadarView {
     const setTyped = (on: boolean): void => {
       this.typed = on;
       this.types.setAttribute('aria-checked', String(on));
-      this.types.setAttribute('aria-label', 'Show rain, snow, sleet and ice in different colors on forecast radar');
+      this.types.setAttribute('aria-label', 'Show rain, snow, sleet and ice in different colors');
       L.setTyped(on);
       this.update();
     };
@@ -115,12 +115,12 @@ export class RadarView {
     const m = Math.round((shown - tl.now) / (5 * MIN)) * 5; // relative to the clock, not to the newest scan
     const a = Math.abs(m), hrs = Math.floor(a / 60);
     set(this.rel, shown === tl.latest ? 'Latest radar' : m === 0 ? 'About now' : `${[hrs ? `${hrs} hr` : '', a % 60 ? `${a % 60} min` : ''].filter(Boolean).join(' ')} ${m < 0 ? 'ago' : 'ahead'}`);
-    const look = !this.typed ? 'plain' : past ? 'past' : 'types';
+    const look = !this.typed ? 'plain' : past && L.typeUnknown(P.t) ? 'unknown' : 'types';
     if (look !== this.drawnLegend) {
       this.drawnLegend = look;
       this.legend.replaceChildren(...(look === 'types'
         ? TYPES.map((k) => h('div', null, bar(legendCss(k.scale)), h('span', null, k.name)))
-        : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), look === 'past' ? h('span', null, 'Past radar: strength only') : null, h('span', null, 'Heavy')))]));
+        : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), look === 'unknown' ? h('span', null, 'Type unavailable') : null, h('span', null, 'Heavy')))]));
     }
     this.thumb.style.left = `${pct(P.t)}%`;
     this.nowMark.style.left = `${pct(tl.now)}%`;

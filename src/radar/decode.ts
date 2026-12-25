@@ -1,4 +1,5 @@
-import { buildInverse, buildTypeInverse } from './palette';
+import { classify, noaaClass, type TypeSource } from './observed';
+import { buildInverse, buildTypeInverse, dbzToIndex } from './palette';
 
 let lut: Uint8Array | null = null;
 let typeLut: Uint16Array | null = null;
@@ -32,5 +33,44 @@ export async function assemble(tiles: (Blob | null)[], nx: number, ny: number, t
       }
     }
   });
+  return out;
+}
+
+async function readNoaa(b: Blob, w: number, h: number): Promise<Uint8Array | null> {
+  const bmp = await createImageBitmap(b);
+  if (bmp.width !== w || bmp.height !== h) return null;
+  const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const g = c.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D | null;
+  if (!g) return null;
+  g.drawImage(bmp, 0, 0);
+  bmp.close();
+  const px = g.getImageData(0, 0, w, h).data;
+  const out = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < out.length; i++, p += 4) if (px[p + 3]! > 127) out[i] = noaaClass(px[p]!, px[p + 1]!, px[p + 2]!);
+  return out;
+}
+
+/** Observed radar strength combined with the type of precipitation, in the same two-byte form as typed forecast tiles. */
+export async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, src: TypeSource): Promise<Uint8Array> {
+  const power = await assemble(tiles, nx, ny, false);
+  const W = nx * 256, w = nx * 128, h = ny * 128;
+  let model: Uint8Array | null = null;
+  if (src.model) {
+    const full = await assemble(src.model, nx, ny, true);
+    model = new Uint8Array(w * h);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) model[i] = full[(y * 2 * W + x * 2) * 2 + 1]!;
+  }
+  const { type, sure } = classify(src.noaa && (await readNoaa(src.noaa, w, h).catch(() => null)), model, w, h, src.z, src.old);
+  const out = new Uint8Array(power.length * 2);
+  const faint = dbzToIndex(15);
+  for (let i = 0; i < power.length; i++) {
+    const v = power[i]!;
+    if (!v) continue;
+    const j = ((Math.floor(i / W) >> 1) * w) + ((i % W) >> 1);
+    // Faint echoes are often birds or ground clutter, so they need NOAA to confirm that something was falling.
+    if (v < faint && !sure[j]) continue;
+    out[i * 2] = v;
+    out[i * 2 + 1] = type[j]!;
+  }
   return out;
 }

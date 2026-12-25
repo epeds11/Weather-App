@@ -17,7 +17,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
 - **Daily:** 7-day forecast
 - **Hourly:** about 6 days, hour by hour
-- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and optional rain, snow, sleet and ice colors for the forecast
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
 ## Limits

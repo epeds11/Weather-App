@@ -12,7 +12,7 @@ function zoneNote(city: City, t: number): HTMLElement | null {
 }
 
 const openHours = new Set<number>();
-let hoursShown = 48;
+let hoursShown = 72;
 
 export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLElement {
   const t = Date.now();
