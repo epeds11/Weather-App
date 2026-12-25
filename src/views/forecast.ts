@@ -7,7 +7,7 @@ import type { Outlook } from '../outlook';
 import type { City } from '../store';
 import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
 import { deg } from './common';
-import { dayCurve } from './curve';
+import { dayCurve, windCurve } from './curve';
 import { officeNote } from './office';
 
 function zoneNote(city: City, t: number): HTMLElement | null {
@@ -45,6 +45,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
   return h('div', { cls: 'view plain' },
     h('h1', null, 'Hourly'), zoneNote(city, t),
     dayCurve(hours, city.tz),
+    windCurve(hours, wx.gusts ?? [], city.tz),
     [...groups.values()].map((g) => h('section', { cls: 'card list' }, h('h2', null, `${dayName(g[0]!.t, t, city.tz)}, ${longDate(g[0]!.t, city.tz).replace(/^\w+, /, '')}`), g.map(row))),
     hours.length > hoursShown ? h('button', { cls: 'btn wide', onclick: () => { hoursShown += 48; rerender(); } }, 'Show 48 more hours') : null,
     officeNote(city, wx));

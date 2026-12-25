@@ -18,7 +18,7 @@ export interface Weather { updated: number; now: Now | null; hourly: Hourly[]; d
 const num = (q: Q): number | null => (typeof q?.value === 'number' ? q.value : null);
 const c2f = (c: number | null): number | null => (c === null ? null : (c * 9) / 5 + 32);
 const scale = (v: number | null, k: number): number | null => (v === null ? null : v * k);
-const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+export const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 const compass = (deg: number | null): string => (deg === null ? '' : COMPASS[Math.round(deg / 22.5) % 16]!);
 
 interface Points { properties: { cwa: string; county?: string | null; forecastZone?: string | null; forecast: string; forecastHourly: string; observationStations: string } }

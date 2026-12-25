@@ -15,12 +15,15 @@ export function parseGusts(r: RawGrid): Gust[] {
   });
 }
 
+/** The strongest gust between two times, or 0 when none is forecast. */
+export const gustIn = (gusts: Gust[], from: number, to: number): number => Math.max(0, ...gusts.filter((g) => g.end > from && g.t < to).map((g) => g.mph));
+
 const NAMES = ['', 'Breezy', 'Windy', 'Very windy'];
 /** 0 calm to 3 very windy. The top step matches when the National Weather Service issues wind advisories. */
 export const windLevel = (mph: number, gust = 0): number => (mph >= 31 || gust >= 46 ? 3 : mph >= 20 || gust >= 30 ? 2 : mph >= 15 || gust >= 25 ? 1 : 0);
 
 /** "10 to 20 mph" as its higher number. */
-const top = (s: string): number => Math.max(0, ...(s.match(/\d+/g) ?? []).map(Number));
+export const topSpeed = (s: string): number => Math.max(0, ...(s.match(/\d+/g) ?? []).map(Number));
 
 export interface WindNote { level: number; title: string; now: string; gust: string }
 
@@ -30,9 +33,9 @@ export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: nu
   // A day runs to midnight and a night to 6 AM.
   const hours = hourly.filter((p) => p.end > t && p.t < t + DAY && (night ? p.t < t + 12 * HOUR && (hourOf(p.t, tz) >= 18 || hourOf(p.t, tz) < 6) : dayKey(p.t, tz) === dayKey(t, tz)));
   if (!hours.length) return null;
-  const mph = now?.wind ?? top(hours[0]!.wind);
-  const gustAt = (p: Hourly): number => Math.max(0, ...gusts.filter((g) => g.end > p.t && g.t < p.end).map((g) => g.mph));
-  const each = hours.map((p, i) => (i ? windLevel(top(p.wind), gustAt(p)) : Math.max(windLevel(mph, now?.gust ?? 0), windLevel(top(p.wind), gustAt(p)))));
+  const mph = now?.wind ?? topSpeed(hours[0]!.wind);
+  const gustAt = (p: Hourly): number => gustIn(gusts, p.t, p.end);
+  const each = hours.map((p, i) => (i ? windLevel(topSpeed(p.wind), gustAt(p)) : Math.max(windLevel(mph, now?.gust ?? 0), windLevel(topSpeed(p.wind), gustAt(p)))));
   const level = Math.max(...each), from = each.indexOf(level), part = night ? 'night' : 'day';
   // Wind that is still a while off gets a time instead of describing the whole day.
   const later = level > 0 && from >= 2 && each[0]! < level;
