@@ -15,7 +15,7 @@ export function parseGusts(r: RawGrid): Gust[] {
   });
 }
 
-const NAMES = ['Not windy', 'Breezy', 'Windy', 'Very windy'];
+const NAMES = ['', 'Breezy', 'Windy', 'Very windy'];
 /** 0 calm to 3 very windy. The top step matches when the National Weather Service issues wind advisories. */
 export const windLevel = (mph: number, gust = 0): number => (mph >= 31 || gust >= 46 ? 3 : mph >= 20 || gust >= 30 ? 2 : mph >= 15 || gust >= 25 ? 1 : 0);
 
@@ -24,7 +24,7 @@ const top = (s: string): number => Math.max(0, ...(s.match(/\d+/g) ?? []).map(Nu
 
 export interface WindNote { level: number; title: string; now: string; gust: string }
 
-/** Whether it is a windy day (or night), with the speed now and the strongest gust still to come. */
+/** Says so when it is a windy day or night, with the speed now and the strongest gust still to come. Otherwise gives only the speed. */
 export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: number, tz: string): WindNote | null {
   const h = hourOf(t, tz), night = h >= 18 || h < 4;
   // A day runs to midnight and a night to 6 AM.
@@ -36,11 +36,13 @@ export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: nu
   const level = Math.max(...each), from = each.indexOf(level), part = night ? 'night' : 'day';
   // Wind that is still a while off gets a time instead of describing the whole day.
   const later = level > 0 && from >= 2 && each[0]! < level;
-  const title = !level ? `Not a windy ${part}` : later ? `${NAMES[level]!} around ${hourLabel(hours[from]!.t, tz)}` : `${NAMES[level]!} ${part}`;
+  // Nothing to point out, so just the speed.
+  if (!level) return { level, title: '', now: mph <= 6 ? 'Winds light and variable' : `Wind ${Math.round(mph)} mph`, gust: '' };
+  const title = later ? `${NAMES[level]!} around ${hourLabel(hours[from]!.t, tz)}` : `${NAMES[level]!} ${part}`;
   const gust = Math.max(now?.gust ?? 0, ...hours.map(gustAt));
   return {
     level, title,
     now: mph < 1 ? 'Calm now' : `${Math.round(mph)} mph`,
-    gust: level && gust >= mph + 5 ? `gusts to ${Math.round(gust)}` : '',
+    gust: gust >= mph + 5 ? `gusts to ${Math.round(gust)}` : '',
   };
 }

@@ -266,20 +266,24 @@ describe('windy day line', () => {
   const hrs = (speeds: string[], from = start): Hourly[] => speeds.map((wind, i) => ({ t: from + i * HOUR, end: from + (i + 1) * HOUR, temp: 70, pop: 0, wind, dir: 'W', icon: '', text: 'Sunny', day: true, hum: null, dew: null }));
   const seen = (wind: number, gust: number | null = null): Now => ({ wind, gust, dir: 'NW' }) as Now;
   const say = (h: Hourly[], g: Gust[], n: Now | null, t = start): string => { const w = windNote(h, g, n, t, 'America/Chicago')!; return [w.title, w.now, w.gust].filter(Boolean).join(' | '); };
+  it('gives just the speed when there is little wind', () => {
+    expect(say(hrs(['10 mph', '10 mph']), [], seen(11))).toBe('Wind 11 mph');
+    expect(say(hrs(['5 mph', '5 mph'], start + 10 * HOUR), [], seen(3), start + 10 * HOUR)).toBe('Winds light and variable');
+  });
   it('says plainly whether it is a windy day', () => {
-    expect(say(hrs(['5 mph', '8 mph', '10 mph']), [], seen(6))).toBe('Not a windy day | 6 mph');
+    expect(say(hrs(['5 mph', '8 mph', '10 mph']), [], seen(6))).toBe('Winds light and variable');
     expect(say(hrs(['20 mph', '20 to 25 mph']), [{ t: start, end: start + 2 * HOUR, mph: 38 }], seen(22))).toBe('Windy day | 22 mph | gusts to 38');
     expect(say(hrs(['5 mph', '5 mph']), [], seen(34, 50))).toBe('Very windy day | 34 mph | gusts to 50');
-    expect(say(hrs(['5 mph']), [], seen(0))).toBe('Not a windy day | Calm now');
+    expect(say(hrs(['5 mph']), [], seen(0))).toBe('Winds light and variable');
   });
   it('gives a time when the wind comes later, and speaks of the night after 6 PM', () => {
     expect(say(hrs(['5 mph', '8 mph', '10 mph', '10 mph', '22 mph']), [], seen(4))).toBe('Windy around 2 PM | 4 mph');
     const eve = start + 10 * HOUR; // 8 PM
     expect(say(hrs(['20 mph', '20 mph'], eve), [], null, eve)).toBe('Windy night | 20 mph');
-    expect(say(hrs([...Array<string>(12).fill('5 mph'), '30 mph'], eve), [], null, eve)).toBe('Not a windy night | 5 mph');
+    expect(say(hrs([...Array<string>(12).fill('5 mph'), '30 mph'], eve), [], null, eve)).toBe('Winds light and variable');
   });
   it('leaves tomorrow out of today, and says nothing without a forecast', () => {
-    expect(say(hrs([...Array<string>(14).fill('5 mph'), '40 mph']), [], seen(5))).toBe('Not a windy day | 5 mph');
+    expect(say(hrs([...Array<string>(14).fill('5 mph'), '40 mph']), [], seen(5))).toBe('Winds light and variable');
     expect(windNote([], [], null, start, 'America/Chicago')).toBeNull();
   });
   it('reads gusts in the units given', () => {

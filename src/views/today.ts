@@ -75,7 +75,7 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
       ),
       wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
-        h('span', null, h('b', null, wind.title), h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
+        h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
       next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), firstWords(next.detail || next.text)) : null,
     ))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
