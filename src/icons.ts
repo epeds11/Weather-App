@@ -4,10 +4,10 @@ const S = (body: string, box = '0 0 48 48'): string => `<svg viewBox="${box}" xm
 
 // Weather art. All original, drawn from simple shapes.
 const cloud = (x = 0, y = 0, k = 1, fill = '#dfe9f7') =>
-  `<path transform="translate(${x} ${y}) scale(${k})" fill="${fill}" d="M13 34a8 8 0 0 1-.6-16A11 11 0 0 1 33.5 15.5 9.3 9.3 0 0 1 34.5 34Z"/>`;
+  `<g class="puff"><path transform="translate(${x} ${y}) scale(${k})" fill="${fill}" d="M13 34a8 8 0 0 1-.6-16A11 11 0 0 1 33.5 15.5 9.3 9.3 0 0 1 34.5 34Z"/></g>`;
 const rays = Array.from({ length: 8 }, (_, i) => `<path d="M24 5.5v4.5" transform="rotate(${i * 45} 24 24)"/>`).join('');
-const sun = (t = '') => `<g class="orb" transform="${t}"><circle cx="24" cy="24" r="9.5" fill="#ffc93f"/><g stroke="#ffc93f" stroke-width="3" stroke-linecap="round">${rays}</g></g>`;
-const moon = (t: number, x = 24, y = 24, r = 16): string => `<g class="orb">${moonShape(moonPhase(t), x, y, r, '#f6e8b4', 'fill="#9db4dd" fill-opacity=".2" stroke="#b9cbea" stroke-opacity=".55" stroke-width="1"')}</g>`;
+const sun = (t = '') => `<g class="orb" transform="${t}"><circle cx="24" cy="24" r="9.5" fill="#ffc93f"/><g class="rays" stroke="#ffc93f" stroke-width="3" stroke-linecap="round">${rays}</g></g>`;
+const moon = (t: number, x = 24, y = 24, r = 16): string => `<g class="orb lunar">${moonShape(moonPhase(t), x, y, r, '#f6e8b4', 'fill="#9db4dd" fill-opacity=".2" stroke="#b9cbea" stroke-opacity=".55" stroke-width="1"')}</g>`;
 const drops = (xs: number[], c = '#4db5ff', y = 36) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${xs.map((x, i) => `<path d="M${x} ${y + (i % 2) * 2}l-1.6 5"/>`).join('')}</g>`;
 const flakes = (xs: number[], y = 39) => xs.map((x, i) => `<g transform="translate(${x} ${y + (i % 2) * 3})" stroke="#e8f4ff" stroke-width="1.7" stroke-linecap="round"><path d="M0-3.2v6.4M-2.8-1.6l5.6 3.2M2.8-1.6l-5.6 3.2"/></g>`).join('');
 const bolt = '<path fill="#ffc93f" d="m25.5 30-6 9h4.2l-1.7 7 7.5-10h-4.5l2.5-6Z"/>';

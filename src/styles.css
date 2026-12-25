@@ -119,7 +119,19 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .versus::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #7cc4ff; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .55); }
 .versus.warm::before { background: #ff9f43; }
 .big .versus { font-size: 17px; }
+.hero-art svg { overflow: visible; }
 .hero-art .ico { width: 66px; height: 66px; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .25)); }
+/* The weather picture on Today is alive: the sun's rays turn and pulse, the moon floats, and clouds drift past. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art .rays { transform-box: fill-box; transform-origin: center; animation: turn 48s linear infinite, beam 5s ease-in-out infinite alternate; }
+  .hero-art .lunar { animation: float 5.5s ease-in-out infinite alternate; }
+  .hero-art .puff { animation: drift 6.5s ease-in-out infinite alternate; }
+  .hero-art .puff + .puff { animation-duration: 9s; animation-direction: alternate-reverse; }
+}
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes beam { from { scale: .93; } to { scale: 1.07; } }
+@keyframes float { from { translate: 0 -1.3px; } to { translate: 0 1.3px; } }
+@keyframes drift { from { translate: -1.1px 0; } to { translate: 1.1px 0; } }
 @media (max-width: 350px) { .hero-row { gap: 8px; } .temp { font-size: 58px; } .hero-art .ico { width: 50px; height: 50px; } }
 .phrase.tight { font-size: 17px; } /* long words, such as Thunderstorms, stay on one line */
 @media (max-width: 350px) { .phrase.tight { font-size: 16px; } }

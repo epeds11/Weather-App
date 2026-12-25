@@ -232,14 +232,16 @@ class Sky {
   private drawSunlight(g: CanvasRenderingContext2D, hot: boolean): void {
     const o = this.orb();
     if (!o) return;
-    const c = hot ? '255,176,96' : '255,226,140', wide = 150 * Math.min(1.25, this.big), breath = 1 + 0.05 * Math.sin(this.t * 0.7);
+    const c = hot ? '255,176,96' : '255,226,140', wide = 150 * Math.min(1.25, this.big), breath = 1 + 0.1 * Math.sin(this.t * 0.8);
     glow(g, o.x, o.y, wide * breath, [[0, `rgba(${c},.5)`], [0.35, `rgba(${c},.2)`], [1, `rgba(${c},0)`]]);
-    if (this.rayArt) { g.save(); g.translate(o.x, o.y); g.rotate(this.t * 0.035); g.drawImage(this.rayArt, -wide * 1.5, -wide * 1.5, wide * 3, wide * 3); g.restore(); }
+    if (this.rayArt) { g.save(); g.translate(o.x, o.y); g.rotate(this.t * 0.05); g.drawImage(this.rayArt, -wide * 1.5, -wide * 1.5, wide * 3, wide * 3); g.restore(); }
   }
 
   private drawMoonlight(g: CanvasRenderingContext2D): void {
     const o = this.orb(), lit = moonLit(moonPhase(Date.now()));
-    if (o) glow(g, o.x, o.y, 60 + 2.2 * o.r, [[0, `rgba(214,226,255,${0.06 + 0.3 * lit})`], [0.4, `rgba(190,208,255,${0.11 * lit})`], [1, 'rgba(190,208,255,0)']]);
+    if (!o) return;
+    const swell = 0.5 + 0.5 * Math.sin(this.t * 0.85), bright = (0.06 + 0.94 * lit) * (0.6 + 0.4 * swell);
+    glow(g, o.x, o.y, o.r * (3.3 + 0.7 * swell), [[0, `rgba(226,234,255,${0.6 * bright})`], [0.27, `rgba(220,230,255,${0.5 * bright})`], [0.5, `rgba(200,215,255,${0.17 * bright})`], [1, 'rgba(190,208,255,0)']]);
   }
 
   private drawStars(g: CanvasRenderingContext2D, w: number): void {
