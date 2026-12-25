@@ -7,7 +7,7 @@ import type { Outlook } from '../outlook';
 import { placeName, type City } from '../store';
 import { sceneFor, type Scene } from '../sky';
 import { windNote } from '../wind';
-import { firstWords, rainSummary } from '../summary';
+import { brief, firstWords, rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
 import type { Soon } from '../nowcast';
@@ -60,8 +60,10 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
   const lo = today?.night?.temp;
   const falling = soon ? soonBox(soon, now, tz) : null;
   const summary = falling ? '' : rainSummary(wx.hourly, t, tz, !!soon);
-  // What to expect next, in the forecasters' own words. It shows where there is room.
+  // What to expect next, from the forecasters. It shows where there is room, and leaves out the high, low and wind given just above.
   const next = wx.daily.find((p) => p.end > t + HOUR);
+  const given = next && next.temp === (next.day ? hi : lo); // after midnight, the night still under way has its own low
+  const expect = next ? firstWords(`${given ? '' : `${next.day ? 'High' : 'Low'} ${deg(next.temp)}. `}${brief(next).words}`) : '';
 
   const wind = windNote(wx.hourly, wx.gusts ?? [], now, t, tz);
 
@@ -76,7 +78,7 @@ export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, g
       ),
       wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
         h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
-      next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), firstWords(next.detail || next.text)) : null,
+      next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), expect) : null,
     ))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
 
