@@ -5,6 +5,7 @@ import { condition } from '../src/icons';
 import { isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
+import { parseDiscussion } from '../src/discussion';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
@@ -106,6 +107,29 @@ describe('rain and snow colors', () => {
     expect(fcstUrl(HOUR * 5, 0, k)).toContain('REFD-F0300');
     expect(fcstUrl(HOUR * 5, 0, k, true)).toContain('REFP-F0300');
   });
+});
+
+describe("forecasters' notes", () => {
+  const raw = `\n000\nFXUS65 KXXX 251155\nAFDXXX\n\nArea Forecast Discussion\nNational Weather Service Somewhere\n455 AM MST Fri Dec 25 2026\n\n...New AVIATION...\n
+.KEY MESSAGES... \n \n- Light snow in the\n  mountains tonight.\n\n- Windy Sunday.\n\n&&\n
+.SHORT TERM /TODAY THROUGH SUNDAY/...\nIssued at 1109 PM MST Thu Dec 24 2026\n\nSnow develops\nlate, with 1-3" likely.\n\n...Winds...\nGusts near 40 mph.\n\n&&\n
+.LONG TERM.../Monday through Friday/\nMild.\n\n.AVIATION...VFR through 12Z.\n\n&&\n
+.PRELIMINARY POINT TEMPS/POPS...\nAAA  72  55  75 / 10  0\nBBB  70  51  74 / 10  0\n\n&&\n
+.XXX WATCHES/WARNINGS/ADVISORIES...\nCO...None.\nWY...Wind Advisory until noon for\n     WYZ101.\n&&\n\n$$\n\nSMITH/JONES\n`;
+  const s = parseDiscussion(raw);
+  it('finds each section and separates the specialist ones', () => {
+    expect(s.map((x) => [x.title, x.when, x.main])).toEqual([
+      ['Key messages', '', true], ['Short term', 'Today through Sunday', true], ['Long term', 'Monday through Friday', true],
+      ['Aviation', '', false], ['Preliminary point temps/pops', '', false], ['Watches, warnings and advisories', '', false]]);
+  });
+  it('joins wrapped lines but keeps bullets, headings, tables and coded lists', () => {
+    expect(s[0]!.blocks).toEqual([{ kind: 'item', text: 'Light snow in the mountains tonight.' }, { kind: 'item', text: 'Windy Sunday.' }]);
+    expect(s[1]!.blocks).toEqual([{ kind: 'issued', text: 'Issued at 11:09 PM MST Thu Dec 24 2026' }, { kind: 'p', text: 'Snow develops late, with 1-3" likely.' }, { kind: 'head', text: 'Winds' }, { kind: 'p', text: 'Gusts near 40 mph.' }]);
+    expect(s[4]!.blocks[0]!.kind).toBe('table');
+    expect(s[5]!.blocks.map((b) => b.text)).toEqual(['CO...None.', 'WY...Wind Advisory until noon for WYZ101.']);
+  });
+  it("leaves out the header codes and the forecasters' names", () => expect(JSON.stringify(s)).not.toMatch(/SMITH|FXUS|&&|\$\$/));
+  it('still shows a bulletin with no sections', () => expect(parseDiscussion('000\nArea Forecast Discussion\n\nQuiet weather.')[0]!.blocks).toEqual([{ kind: 'p', text: 'Quiet weather.' }]));
 });
 
 describe('zip codes', () => {

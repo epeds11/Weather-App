@@ -9,7 +9,9 @@ export interface Hourly { t: number; end: number; temp: number; pop: number; win
 export interface Period { name: string; t: number; end: number; day: boolean; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; detail: string }
 export interface Now { t: number; station: string; text: string; icon: string; temp: number; feels: number; hum: number | null; dew: number | null; wind: number | null; gust: number | null; dir: string; pressure: number | null; vis: number | null; estimated: boolean }
 export interface Alert { id: string; event: string; headline: string; area: string; severity: string; desc: string; instruction: string; onset: number; ends: number; sender: string }
-export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number }
+/** The local forecast office responsible for a place. */
+export interface Office { id: string; name: string }
+export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office }
 
 const num = (q: Q): number | null => (typeof q?.value === 'number' ? q.value : null);
 const c2f = (c: number | null): number | null => (c === null ? null : (c * 9) / 5 + 32);
@@ -17,17 +19,21 @@ const scale = (v: number | null, k: number): number | null => (v === null ? null
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 export const compass = (deg: number | null): string => (deg === null ? '' : COMPASS[Math.round(deg / 22.5) % 16]!);
 
-interface Points { properties: { forecast: string; forecastHourly: string; observationStations: string } }
-interface PointInfo { at: number; forecast: string; hourly: string; stations: { id: string; name: string }[] }
+interface Points { properties: { cwa: string; forecast: string; forecastHourly: string; observationStations: string } }
+interface PointInfo { at: number; office?: Office; forecast: string; hourly: string; stations: { id: string; name: string }[] }
 
 async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
   const key = `pt.${city.id}`;
   const hit = readCache<PointInfo>(key);
-  if (!fresh && hit && Date.now() - hit.at < 3 * DAY) return hit;
+  if (!fresh && hit?.office?.name && Date.now() - hit.at < 3 * DAY) return hit;
   const p = (await getJson<Points>(`${API}/points/${+city.lat.toFixed(4)},${+city.lon.toFixed(4)}`)).properties;
-  const st = await getJson<{ features: { properties: { stationIdentifier: string; name: string } }[] }>(p.observationStations);
+  const [st, name] = await Promise.all([
+    getJson<{ features: { properties: { stationIdentifier: string; name: string } }[] }>(p.observationStations),
+    // Only a label, so a slow answer must not hold up the forecast.
+    getJson<{ name?: string }>(`${API}/offices/${p.cwa}`, { timeout: 4000, tries: 1 }).then((o) => o.name ?? '', () => ''),
+  ]);
   const info: PointInfo = {
-    at: Date.now(), forecast: p.forecast, hourly: p.forecastHourly,
+    at: Date.now(), office: { id: p.cwa, name: name.replace(/\s*\/\s*/g, '/') }, forecast: p.forecast, hourly: p.forecastHourly,
     stations: st.features.slice(0, 4).map((f) => ({ id: f.properties.stationIdentifier, name: f.properties.name })),
   };
   writeCache(key, info);
@@ -118,7 +124,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   if (failed.length === 3) throw new Error('weather.gov is not responding');
   const t = Date.now();
   const data: Weather = {
-    updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,
+    office: info.office, updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,
     now: obs ?? fromHourly(hourly.find((p) => p.end > t)),
     alerts: al ?? (old?.alerts ?? []).filter((a) => a.ends > t),
     issued: hr.status === 'fulfilled' ? Date.parse(hr.value.properties.updateTime) : (old?.issued ?? 0),

@@ -233,6 +233,18 @@ thead th { color: var(--dim); }
 .credits { padding-left: 18px; font-size: 14px; color: #d4dff0; display: grid; gap: 8px; }
 .alert-card { background: var(--card); border-radius: 16px; border-left: 6px solid var(--c); padding: 0 14px; }
 .alert-card summary { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.note-card { background: var(--card); border-radius: 16px; padding: 0 16px; }
+.note-card summary { display: flex; align-items: center; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; }
+.note-card summary::-webkit-details-marker { display: none; }
+.note-card summary span { flex: 1; display: grid; }
+.note-card summary small { color: var(--dim); font-size: 13px; }
+.note-card summary::after { content: ''; width: 9px; height: 9px; margin: 0 4px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.note-card[open] summary::after { transform: rotate(-135deg); }
+.note-card h4 { font-size: 15px; margin-top: 4px; }
+.note-card .item { padding-left: 16px; position: relative; }
+.note-card .item::before { content: '•'; position: absolute; left: 2px; }
+.note-card pre { font: 12px/1.45 ui-monospace, Menlo, monospace; overflow-x: auto; }
+.fine.warn { color: #ffd479; }
 .alert-text { display: grid; gap: 10px; padding-bottom: 16px; font-size: 15px; overflow-wrap: anywhere; }
 .todo { background: var(--card-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
 

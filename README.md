@@ -11,6 +11,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
+- **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
 - **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
 - **Daily:** 7-day forecast

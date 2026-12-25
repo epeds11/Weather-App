@@ -6,6 +6,7 @@ import { placeName, type City } from '../store';
 import { rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
+import { officeNote } from './office';
 
 export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; go: (tab: string) => void; radarSlot: HTMLElement }
 
@@ -72,6 +73,7 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
     hours.length ? card('Next few hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
     preview,
     days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
+    wx.office ? card('Your local forecasters', ...officeNote(city, wx)) : null,
     lv && air
       ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))
       : airFailed ? card('Air quality', h('p', { cls: 'fine' }, 'Air quality is unavailable right now.')) : null,

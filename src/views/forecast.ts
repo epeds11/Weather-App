@@ -2,14 +2,14 @@ import { h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Hourly, type Period, type Weather } from '../nws';
 import type { City } from '../store';
-import { ago, dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
+import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
 import { deg } from './common';
+import { officeNote } from './office';
 
 function zoneNote(city: City, t: number): HTMLElement | null {
   const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return dayKey(t, mine) + hourLabel(t, mine) === dayKey(t, city.tz) + hourLabel(t, city.tz) ? null : h('p', { cls: 'fine center' }, `Times are local to ${city.name} (${zoneName(t, city.tz)}).`);
 }
-const issued = (wx: Weather): HTMLElement | null => (wx.issued ? h('p', { cls: 'fine center' }, `National Weather Service forecast, issued ${ago(wx.issued)}.`) : null);
 
 const openHours = new Set<number>();
 let hoursShown = 48;
@@ -38,7 +38,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
     h('h1', null, 'Hourly'), zoneNote(city, t),
     [...groups.values()].map((g) => h('section', { cls: 'card list' }, h('h2', null, `${dayName(g[0]!.t, t, city.tz)}, ${longDate(g[0]!.t, city.tz).replace(/^\w+, /, '')}`), g.map(row))),
     hours.length > hoursShown ? h('button', { cls: 'btn wide', onclick: () => { hoursShown += 48; rerender(); } }, 'Show 48 more hours') : null,
-    issued(wx));
+    officeNote(city, wx));
 }
 
 const openDays = new Set<string>();
@@ -69,5 +69,5 @@ export function dailyView(city: City, wx: Weather): HTMLElement {
           svg(UI.down, 'chev')),
         h('div', { cls: 'row-more' }, part('Day', d.day), part('Night', d.night)));
     })),
-    issued(wx));
+    officeNote(city, wx));
 }

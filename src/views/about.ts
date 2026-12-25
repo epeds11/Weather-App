@@ -12,6 +12,8 @@ export function openAbout(platform: Platform, installed: boolean): void {
     h('p', null, 'Observed frames are real radar. Forecast frames come from the HRRR weather model, which is updated hourly. They show the general pattern, not the exact place or minute a storm will arrive, and they get less certain further ahead.'),
     h('p', null, 'Faint echoes are hidden because they are mostly birds, insects and ground clutter. Normally both kinds of frame share one set of colors for strength.'),
     h('p', null, 'Turn on Rain / snow under the timeline to color the forecast by type: green to red for rain, blue for snow, purple for sleet, pink for ice (freezing rain). Real radar cannot tell them apart, so past frames keep the strength colors, even when snow is falling.'),
+    h('h3', null, 'Who makes the forecast'),
+    h('p', null, 'Daily and hourly forecasts come from the National Weather Service office responsible for each place you save. The app finds that office by itself. Its forecasters also write notes about what they expect and how sure they are, which you can open from the Today, Daily and Hourly tabs.'),
     h('h3', null, 'Cities and zip codes'),
     h('p', null, 'The National Weather Service forecasts in squares about 1.5 miles wide. A zip code picks the square nearest that zip, which helps most in big cities, hills and near the coast. Current conditions still come from the nearest weather station, and air quality covers a much wider area.'),
     h('h3', null, 'Your privacy'),
