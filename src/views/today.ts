@@ -3,6 +3,7 @@ import { h, svg } from '../dom';
 import { UI, condition, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Weather } from '../nws';
 import { placeName, type City } from '../store';
+import { sceneFor, showSky } from '../sky';
 import { rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
@@ -30,14 +31,15 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const lo = today?.night?.temp;
   const falling = soon ? soonBox(soon, now, tz) : null;
   const summary = falling ? '' : rainSummary(wx.hourly, t, tz, !!soon);
-  const sky = `sky-${condition(icon, text)}-${isDay ? 'day' : 'night'}`;
+  const kind = condition(icon, text);
+  const sky = `sky-${kind}-${isDay ? 'day' : 'night'}`;
 
   const hero = h('header', { cls: 'hero' },
     h('div', { cls: 'hero-row' },
-      h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
+      h('div', { cls: now && deg(now.temp).length > 3 ? 'temp long' : 'temp' }, now ? deg(now.temp) : '--'),
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text))),
       h('div', { cls: 'hero-text' },
-        h('div', { cls: 'phrase' }, text || 'Conditions unavailable'),
+        h('div', { cls: /\S{12}/.test(text) ? 'phrase tight' : 'phrase' }, text || 'Conditions unavailable'),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
       )),
@@ -76,10 +78,13 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
     now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null;
 
   return h('div', { cls: `view today ${sky}` },
-    hero,
-    // One line for warnings keeps the coming hours on the first screen. Tapping it lists them all.
-    alerts.length ? h('div', { cls: 'alerts' }, alertRow(alerts[0]!, tz, alerts)) : null,
-    hours.length ? card('Next 24 hours', strip) : null,
+    showSky(sceneFor(kind, text, isDay, now?.wind ?? null, now?.dir ?? '')),
+    // Fills the first screen, with the coming hours along the bottom and open sky around the current weather.
+    h('div', { cls: 'first' },
+      hero,
+      // One line for warnings keeps the coming hours on the first screen. Tapping it lists them all.
+      alerts.length ? h('div', { cls: 'alerts' }, alertRow(alerts[0]!, tz, alerts)) : null,
+      hours.length ? card('Next 24 hours', strip) : null),
     place,
     preview,
     stormCard(wx.amounts, t, tz),

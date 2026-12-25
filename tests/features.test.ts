@@ -11,6 +11,7 @@ import { hourlyTimeline } from '../src/radar/steps';
 import { gridFor } from '../src/radar/timeline';
 import { outlookStart, riskDayName, threatLine, type RiskDay } from '../src/risk';
 import { HOUR, MIN } from '../src/time';
+import { moonPhase, sceneFor } from '../src/sky';
 import { rainSummary } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { summarize, yearDays, type YearDay } from '../src/year';
@@ -194,5 +195,31 @@ describe('wording at the edges', () => {
     const list = (text: string) => Array.from({ length: 12 }, (_, i) => hour(i, i === 3 ? text : 'Rain', 80));
     expect(rainSummary(list('Areas Of Freezing Fog'), NOW, TZ)).toMatch(/^Rain likely/);
     expect(rainSummary(list('Freezing Rain'), NOW, TZ)).toMatch(/^Wintry mix likely/);
+  });
+});
+
+describe('moving sky', () => {
+  const sky = (kind: Parameters<typeof sceneFor>[0], text = '', day = true, mph: number | null = 10, dir = 'W') => sceneFor(kind, text, day, mph, dir);
+  it('shows the sun by day and the moon and stars by night', () => {
+    expect(sky('clear')).toMatchObject({ sun: true, moon: false, stars: 0, clouds: 0, rain: 0, snow: 0 });
+    expect(sky('few', 'Partly Cloudy', false)).toMatchObject({ sun: false, moon: true });
+    expect(sky('few', 'Partly Cloudy', false).clouds).toBeGreaterThan(0);
+    expect(sky('cloudy')).toMatchObject({ sun: false, moon: false });
+  });
+  it('matches how hard it is raining or snowing', () => {
+    expect(sky('rain', 'Heavy Rain').rain).toBeGreaterThan(sky('rain', 'Rain').rain);
+    expect(sky('rain', 'Rain').rain).toBeGreaterThan(sky('rain', 'Light Rain').rain);
+    expect(sky('snow', 'Light Snow')).toMatchObject({ rain: 0, bolts: false });
+    expect(sky('storm', 'Thunderstorms')).toMatchObject({ bolts: true });
+  });
+  it('blows the way the wind blows', () => {
+    expect(sky('rain', '', true, 20, 'W').wind).toBeCloseTo(20);
+    expect(sky('rain', '', true, 20, 'E').wind).toBeCloseTo(-20);
+    expect(Math.abs(sky('rain', '', true, 20, 'N').wind)).toBeLessThan(0.01);
+    expect(sky('rain', '', true, null, '').wind).toBe(0);
+  });
+  it('knows the phase of the moon', () => {
+    expect(Math.abs(moonPhase(Date.UTC(2024, 3, 8, 18, 21)) - 1) % 1).toBeLessThan(0.03); // solar eclipse, so a new moon
+    expect(moonPhase(Date.UTC(2025, 2, 14, 6, 59))).toBeCloseTo(0.5, 1); // lunar eclipse, so a full moon
   });
 });

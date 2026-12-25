@@ -60,6 +60,8 @@ const cityBtn = h('button', { cls: 'city-btn', onclick: () => openCities(store) 
 const status = h('button', { cls: 'status', onclick: () => void refresh(true) });
 const banner = h('div', { cls: 'banner', role: 'status' });
 const main = h('main', { id: 'main' });
+// Lets Today fill exactly one screen, whatever the phone or browser bars leave free.
+new ResizeObserver(() => main.style.setProperty('--view-h', `${main.clientHeight}px`)).observe(main);
 const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
   h('button', { 'data-tab': t, onclick: () => go(t) }, svg(UI[t]), h('span', null, NAMES[t]))));
 

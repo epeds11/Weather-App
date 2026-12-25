@@ -14,7 +14,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports, and this year's rain compared with normal and snowfall by month
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
-- **Today:** current conditions, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
+- **Today:** current conditions over a moving sky that matches the weather, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
 - **Daily:** 7-day forecast
 - **Hourly:** about 6 days, hour by hour
 - **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours
