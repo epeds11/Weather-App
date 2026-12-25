@@ -6,7 +6,7 @@ import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, typ
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
 import { parseDiscussion } from '../src/discussion';
-import { afterSeven, dayOfReport, inches, measuredRain, type Daily, type Report, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
+import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, type Daily, type Report, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
@@ -189,6 +189,19 @@ describe('past weather', () => {
   it('moves morning reports to the day before, and leaves out a day whose report is not in', () => {
     const r = measuredRain([gauge('dawn', 1, 'm', { '2026-12-13': 0.4 }, KEYS)], KEYS, calm, est());
     expect([r.get('2026-12-12')?.v, r.get('2026-12-13')?.v, r.has('2026-12-19')]).toEqual([0.4, 0, false]);
+  });
+  const snow = (name: string, miles: number, fell: Record<string, number | null>): Report => ({
+    s: { name, miles, flags: 'm', net: 'X', id: name }, m: new Map(NEXT.map((date) => [date, { date, precip: null, snow: date in fell ? fell[date] : 0 } as Daily])),
+  });
+  it('takes snow from observers within 10 miles only', () => {
+    const r = measuredSnow([snow('near', 6, { '2026-12-13': 4 })], KEYS, calm), far = measuredSnow([snow('far', 14, { '2026-12-13': 4 })], KEYS, calm);
+    expect([r.get('2026-12-12'), far.size]).toEqual([{ v: 4, from: { name: 'near', miles: 6 } }, 0]);
+  });
+  it('ignores snow observers and readings that do not fit the neighbors', () => {
+    const b = snow('b', 3, { '2026-12-13': 5 }), c = snow('c', 5, { '2026-12-13': 6 });
+    expect(measuredSnow([snow('zeros', 1, {}), b, c], KEYS, calm).get('2026-12-12')).toEqual({ v: 5, from: { name: 'b', miles: 3 } });
+    expect(measuredSnow([snow('typo', 1, { '2026-12-13': 55 }), b, c], KEYS, calm).get('2026-12-12')?.v).toBe(5);
+    expect(measuredSnow([snow('zeros', 1, {}), b], KEYS, calm).get('2026-12-12')?.v).toBe(0); // one neighbor is not enough to overrule it
   });
   it('sorts stations by distance', () => {
     const s = parseStations('CCO|CO-X-1|40.50|-105.00|Far|m\nACO|DEN|40.01|-105.00|Near|na', { lat: 40, lon: -105 });

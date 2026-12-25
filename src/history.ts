@@ -16,7 +16,10 @@ export interface HistDay {
   gauge: Place | null;
   /** Worked out for the exact spot from radar and gauges. */
   estimate: number | null;
-  snow: number | null; ice: number | null;
+  snow: number | null;
+  /** Who measured `snow`. Null when it is NOAA's estimate, or nothing at all. */
+  snowBy: Place | null;
+  ice: number | null; iceAt: Place | null;
   seen: string[];
 }
 export interface Place { name: string; miles: number }
@@ -85,10 +88,11 @@ export const GAUGE_MILES = 3;
 /** Alaska and Hawaii have no estimate to fall back on, only the nearest airport. */
 const GAUGE_MILES_NO_RADAR = 10;
 
-/** One gauge's rain by calendar day. Days its reports do not fully cover are left out. */
-function gaugeDays({ s, m }: Report, keys: string[], hours: Map<string, AirportDay> | undefined): Map<string, number> {
+type Kind = 'wet' | 'snow';
+/** One observer's rain or snow by calendar day. Days the reports do not fully cover are left out. */
+function dayTotals({ s, m }: Report, kind: Kind, keys: string[], hours: Map<string, AirportDay> | undefined): Map<string, number> {
   const out = new Map<string, number>();
-  const read = (k: string): number | null => m.get(k)?.precip ?? null;
+  const read = (k: string): number | null => m.get(k)?.[kind === 'wet' ? 'precip' : 'snow'] ?? null;
   if (s.flags.includes('n')) { // counts midnight to midnight, like the calendar
     for (const k of keys) { const v = read(k); if (v !== null) out.set(k, v); }
     return out;
@@ -96,11 +100,11 @@ function gaugeDays({ s, m }: Report, keys: string[], hours: Map<string, AirportD
   const sum = new Map<string, number>();
   for (const k of [...keys, shift(keys[keys.length - 1]!, 1)]) {
     const v = read(k);
-    if (v) { const day = dayOfReport(k, 'wet', hours); sum.set(day, (sum.get(day) ?? 0) + v); }
+    if (v) { const day = dayOfReport(k, kind, hours); sum.set(day, (sum.get(day) ?? 0) + v); }
   }
   for (const k of keys) {
-    const early = !hours || (hours.get(k)?.wet[0] ?? 0) > 0; // rain before 7 AM is in that same morning's report
-    if (read(shift(k, 1)) !== null && (!early || read(k) !== null)) out.set(k, sum.get(k) ?? 0);
+    const early = !hours || (hours.get(k)?.[kind][0] ?? 0) > 0; // what fell before 7 AM is in that same morning's report
+    if (read(shift(k, 1)) !== null && (!early || read(k) !== null)) out.set(k, Math.round((sum.get(k) ?? 0) * 10000) / 10000);
   }
   return out;
 }
@@ -116,7 +120,7 @@ export function measuredRain(reports: Report[], keys: string[], hours: Map<strin
     return around[1] === null || v <= around.reduce<number>((a, e) => a + (e ?? 0), 0) * 5 + 2;
   };
   const near = reports.filter((r) => r.s.miles <= reach).sort((a, b) => a.s.miles - b.s.miles)
-    .map((r) => ({ from: { name: r.s.name, miles: r.s.miles }, days: new Map([...gaugeDays(r, keys, hours)].filter(([k, v]) => believable(k, v))) }))
+    .map((r) => ({ from: { name: r.s.name, miles: r.s.miles }, days: new Map([...dayTotals(r, 'wet', keys, hours)].filter(([k, v]) => believable(k, v))) }))
     .filter(({ days }) => {
       let caught = 0, expected = 0;
       for (const [k, v] of days) { const e = estimate.get(k); if (e != null) { caught += v; expected += e; } }
@@ -129,6 +133,35 @@ export function measuredRain(reports: Report[], keys: string[], hours: Map<strin
     const g = order.find((x) => x.days.has(k));
     if (g) out.set(k, { v: Math.round(g.days.get(k)! * 10000) / 10000, from: g.from });
   }
+  return out;
+}
+
+/**
+ * How far away a snow observer can be and still beat NOAA's estimate. Checked against last winter's volunteer reports in snowy
+ * parts of the US: observers held up well to about 10 miles, and past that even a rough estimate came closer to the truth.
+ */
+export const SNOW_MILES = 10;
+
+/**
+ * Measured snow for each day, from the nearest observer who reports steadily, with others filling the gaps. An observer whose
+ * total is far below several neighbors is ignored, and so is a single reading far above all of them.
+ */
+export function measuredSnow(reports: Report[], keys: string[], hours: Map<string, AirportDay> | undefined, reach = SNOW_MILES): Map<string, { v: number; from: Place }> {
+  const all = reports.map((r) => ({ from: { name: r.s.name, miles: r.s.miles }, days: dayTotals(r, 'snow', keys, hours) })).sort((a, b) => a.from.miles - b.from.miles);
+  const around = (g: typeof all[number], k: string): number[] => all.filter((o) => o !== g && o.from.miles <= 25).flatMap((o) => { const v = [-1, 0, 1].flatMap((n) => o.days.get(shift(k, n)) ?? []); return v.length ? [v.reduce((a, x) => a + x, 0)] : []; });
+  const near = all.filter((g) => g.from.miles <= reach).map((g) => ({ from: g.from, days: new Map([...g.days].filter(([k, v]) => { const o = around(g, k); return o.length < 2 || v <= Math.max(...o) * 4 + 6; })) }))
+    .filter((g) => {
+      const ratios = all.filter((o) => o.from.name !== g.from.name && o.from.miles <= 15).flatMap((o) => {
+        let mine = 0, theirs = 0;
+        for (const [k, v] of g.days) { const t = o.days.get(k); if (t !== undefined) { mine += v; theirs += t; } }
+        return theirs >= 2 ? [mine / theirs] : [];
+      });
+      return ratios.length < 2 || ratios.some((r) => r >= 0.25);
+    });
+  const steady = (g: { days: Map<string, number> }): boolean => g.days.size >= keys.length * 0.9;
+  const order = [...near.filter(steady), ...near.filter((g) => !steady(g))];
+  const out = new Map<string, { v: number; from: Place }>();
+  for (const k of keys) { const g = order.find((x) => x.days.has(k)); if (g) out.set(k, { v: g.days.get(k)!, from: g.from }); }
   return out;
 }
 
@@ -153,7 +186,7 @@ async function stationDays(s: Station, dates: string[]): Promise<Map<string, Dai
 interface Grid { date: string; mrms_precip_in: number | null; daily_precip_in: number | null; daily_high_f: number | null; daily_low_f: number | null; climate_daily_high_f: number | null; climate_daily_low_f: number | null; climate_daily_precip_in: number | null }
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
-const FORM = 2;
+const FORM = 3;
 export const cachedHistory = (city: City): History | null => {
   const x = readCache<History>(`hist.${city.id}`);
   return x?.v === FORM ? x : null;
@@ -161,12 +194,12 @@ export const cachedHistory = (city: City): History | null => {
 export const isCurrent = (x: History, city: City, now = Date.now()): boolean =>
   !x.partial && x.end === pastDays(now, city.tz, 1)[0] && !x.failed.length && now - x.at < 3 * HOUR;
 
-/** The past month for one place: rain from a close gauge or radar, snow from observers, ice from airport sensors. */
+/** The past month for one place: rain from a close gauge or radar, snow from observers or NOAA, ice from airport sensors. */
 export async function loadHistory(city: City, onPartial: (x: History) => void = () => {}): Promise<History> {
   const keys = pastDays(Date.now(), city.tz);
   const first = keys[0]!, last = keys[keys.length - 1]!;
   const failed: string[] = [];
-  const blank = (key: string): HistDay => ({ key, high: null, low: null, usualHigh: null, usualLow: null, water: null, usualWater: null, snow: null, ice: null, gauge: null, estimate: null, seen: [] });
+  const blank = (key: string): HistDay => ({ key, high: null, low: null, usualHigh: null, usualLow: null, water: null, usualWater: null, snow: null, snowBy: null, ice: null, iceAt: null, gauge: null, estimate: null, seen: [] });
   const days = new Map(keys.map((k) => [k, blank(k)]));
 
   const near = getJson<string>(`../stations/${stationFile(city.lat, city.lon)}`, { text: true }).then((t) => parseStations(t, city));
@@ -205,8 +238,8 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
     }
     if (obs.length && !reports.length) throw new Error('no observer reports');
   };
-  /** Fills in snow from the nearest observers, once the airport reports can say when it fell. */
-  const assignSnow = (hours: Map<string, AirportDay> | undefined): void => {
+  /** Fills in snow from the nearest observers at any distance, for places without an estimate. */
+  const assignAnySnow = (hours: Map<string, AirportDay> | undefined): void => {
     const pick = (flag: string, k: string): { s: Station; v: number } | null => {
       for (const { s, m } of reports) { const v = m.get(k)?.snow; if (s.flags.includes(flag) && v != null) return { s, v }; }
       return null;
@@ -222,9 +255,36 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
       const a = pick('n', k), b = dawn.get(k) ?? null;
       const best = a && b ? (a.s.miles <= b.s.miles ? a : b) : a ?? b;
       if (!best) continue;
-      days.get(k)!.snow = Math.round(best.v * 10000) / 10000;
+      const d = days.get(k)!;
+      if (d.snow !== null) continue;
+      d.snow = Math.round(best.v * 10000) / 10000;
+      d.snowBy = { name: best.s.name, miles: best.s.miles };
       used.set(best.s.id, { name: best.s.name, miles: best.s.miles });
     }
+  };
+
+  /** NOAA's snowfall analysis comes one morning at a time, so only mornings when snow was possible are requested. */
+  const noaaSnow = async (hours: Map<string, AirportDay> | undefined, need: string[]): Promise<Report> => {
+    const m = new Map<string, Daily>();
+    const possible = (k: string): boolean => {
+      if (reports.some((r) => (r.m.get(k)?.snow ?? 0) > 0)) return true;
+      return [shift(k, -1), k].some((x) => { const h = hours?.get(x), d = days.get(x); return h ? h.snow[0] + h.snow[1] > 0 : d?.low == null || (d.low <= 38 && (d.estimate ?? 1) > 0); });
+    };
+    await Promise.all([...new Set(need.flatMap((k) => [k, shift(k, 1)]))].map(async (k) => {
+      const v = possible(k) ? (await turn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${k}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null : 0;
+      m.set(k, { date: k, max_tmpf: null, min_tmpf: null, precip: null, snow: v });
+    }));
+    return { s: { name: 'NOAA', miles: 0, net: '', id: '', flags: 'm' }, m };
+  };
+  const assignSnow = async (hours: Map<string, AirportDay> | undefined): Promise<void> => {
+    if (!gridded) return assignAnySnow(hours);
+    for (const [k, g] of measuredSnow(reports, keys, hours)) { const d = days.get(k)!; d.snow = g.v; d.snowBy = g.from; used.set(g.from.name, g.from); }
+    const need = keys.filter((k) => days.get(k)!.snow === null);
+    if (!need.length) return;
+    try {
+      const est = dayTotals(await noaaSnow(hours, need), 'snow', keys, hours);
+      for (const k of need) days.get(k)!.snow = est.get(k) ?? null;
+    } catch (e) { console.warn('snow estimate', e); failed.push('snow estimate'); } // a distant observer would be a worse answer than none
   };
 
   /** The part of a day's estimate that the gauge used for the day before has not already counted in its 7 AM report. */
@@ -260,7 +320,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
         if (!d) continue;
         if (!d.seen.length) d.seen = [...r.seen];
         // Not every airport has an ice sensor, so a farther one can fill in.
-        if (!d.ice) d.ice = Math.round(r.ice * 100) / 100;
+        if (!d.ice) { d.ice = Math.round(r.ice * 100) / 100; if (d.ice || !d.iceAt) d.iceAt = { name: s.name, miles: s.miles }; }
       }
     }
   };
@@ -269,9 +329,9 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
   const byDistance = (m: Map<string, Place>): Place[] => [...m.values()].sort((a, b) => a.miles - b.miles);
   const result = (partial?: boolean): History => ({ v: FORM, at: Date.now(), end: last, days: [...days.values()], gridded, waterFrom, rainFrom: byDistance(rainUsed), snowFrom: byDistance(used), airport, failed, partial });
   await Promise.all([part('temperatures and rain', water().then(() => { if (gridded) onPartial(structuredClone(result(true))); })), part('ice', ice()), part('rain gauge and snow', observers())]);
-  assignSnow(hours);
-  assignRain(hours);
   if (failed.length === 3) throw new Error('weather history is not responding');
+  await assignSnow(hours);
+  assignRain(hours);
   const out = result();
   // A partial answer must not replace a complete one saved earlier the same day.
   const old = cachedHistory(city);
