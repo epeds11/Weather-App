@@ -271,7 +271,11 @@ describe('zip codes', () => {
 
 describe('plain-English summary', () => {
   const s = (p: number[], text?: string, temp?: number) => rainSummary(hours(p, text, temp), NOW, TZ);
-  it('dry', () => expect(s(pops(30, { 3: 20 }))).toBe('No rain or snow expected in the next 24 hours.'));
+  it('says nothing when it will be dry', () => expect(s(pops(30, { 3: 20 }))).toBe(''));
+  it('never says now when radar is clear', () => {
+    expect(rainSummary(hours(pops(30, { 0: 90, 1: 80 })), NOW, TZ, true)).toBe('Rain likely at times, ending by 2 PM.');
+    expect(rainSummary(hours(Array(30).fill(90)), NOW, TZ, true)).toBe('Rain likely at times through the next 24 hours.');
+  });
   it('rain later today', () => expect(s(pops(30, { 4: 60, 5: 80, 6: 80, 7: 55 }))).toBe('Rain likely around 4 PM, ending by 8 PM.'));
   it('rain now', () => expect(s(pops(30, { 0: 90, 1: 80 }))).toBe('Rain likely now, ending by 2 PM.'));
   it('ignores a one-hour lull', () => expect(s(pops(30, { 4: 60, 6: 80 }))).toBe('Rain likely around 4 PM, ending by 7 PM.'));

@@ -17,31 +17,28 @@ import { summarize, yearDays, type YearDay } from '../src/year';
 
 const TZ = 'America/Chicago';
 const NOW = Date.UTC(2026, 11, 25, 16); // Friday 10 AM
-const hour = (i: number, pop: number, text = 'Cloudy'): Hourly => ({ t: NOW + i * HOUR, end: NOW + (i + 1) * HOUR, temp: 50, pop, wind: '5 mph', dir: 'N', icon: '', text, day: true, hum: null, dew: null });
-const dryDay = Array.from({ length: 60 }, (_, i) => hour(i, 0));
 const bars = (dbz: number[], type = 1): Bar[] => Array.from({ length: 13 }, (_, i) => ({ t: NOW + i * 15 * MIN, dbz: dbz[i] ?? 0, type, color: '' }));
-const say = (dbz: number[], type = 1, hourly = dryDay, now: Now | null = null) => headline({ at: NOW, bars: bars(dbz, type) }, hourly, now, TZ);
+const say = (dbz: number[], type = 1, now: Now | null = null) => headline({ at: NOW, bars: bars(dbz, type) }, now, TZ);
 
 describe('rain timing', () => {
   it('says when rain starts, peaks and ends', () => {
     expect(say([0, 0, 25, 28, 45, 30])).toEqual({ title: 'Rain starting in about 30 min', detail: 'Light at first, heaviest around 11 AM, ending near 11:30 AM.', chart: true });
-    expect(say([0, 0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30]).title).toBe('Rain starting in about 1 hr 15 min');
+    expect(say([0, 0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30])?.title).toBe('Rain starting in about 1 hr 15 min');
   });
   it('is less sure past two hours and about single blips', () => {
-    expect(say([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 30]).title).toBe('Rain possible in about 2 hr 30 min');
+    expect(say([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 30])?.title).toBe('Rain possible in about 2 hr 30 min');
     expect(say([0, 25])).toMatchObject({ title: 'Rain possible in about 15 min', detail: 'Brief and light, if it holds together.' });
   });
   it('says when it stops, ignoring a short lull', () => {
     expect(say([35, 35, 0, 25])).toMatchObject({ title: 'Rain ending in about 1 hr', detail: 'Moderate rain now. Dry by about 11 AM.' });
-    expect(say(Array(13).fill(28), 2).title).toBe('Snow for at least 3 hours');
+    expect(say(Array(13).fill(28), 2)?.title).toBe('Snow for at least 3 hours');
     expect(say([30, 0, 0, 0, 30])).toMatchObject({ title: 'Rain on and off', detail: 'Light rain now. Expect breaks until about 11:15 AM.' });
     expect(say([0, 25, 0, 0, 25, 25])).toMatchObject({ title: 'Rain starting in about 15 min', detail: 'Light, on and off until about 11:30 AM.' });
   });
-  it('does not promise dry weather when the forecast disagrees', () => {
-    expect(say([]).title).toBe('Dry for the next 3 hours');
-    expect(say([], 1, [hour(0, 0), hour(1, 0), hour(2, 60), ...dryDay.slice(3)])).toMatchObject({ title: 'Dry on radar for now', chart: false });
-    expect(say([], 1, [...dryDay.slice(0, 30), hour(30, 55), ...dryDay.slice(31)]).detail).toBe('Next chance: tomorrow afternoon, 55%.');
-    expect(say([], 1, dryDay, { t: NOW - 20 * MIN, text: 'Light Snow', estimated: false } as Now).title).toBe('Light snow reported nearby');
+  it('keeps quiet when nothing is falling', () => {
+    expect(say([])).toBeNull();
+    expect(say([], 1, { t: NOW - 20 * MIN, text: 'Light Snow', estimated: false } as Now)?.title).toBe('Light snow reported nearby');
+    expect(say([], 1, { t: NOW - 20 * MIN, text: 'Cloudy', estimated: false } as Now)).toBeNull();
   });
   it('names waiting times', () => expect([15, 60, 105].map((m) => wait(m * MIN))).toEqual(['15 min', '1 hr', '1 hr 45 min']));
 
@@ -193,7 +190,7 @@ describe('map layers', () => {
 
 describe('wording at the edges', () => {
   it('does not call rain after freezing fog a wintry mix', () => {
-    const hour = (i: number, text: string, pop: number): Hourly => ({ ...dryDay[0]!, t: NOW + i * HOUR, end: NOW + (i + 1) * HOUR, text, pop, temp: 40 });
+    const hour = (i: number, text: string, pop: number): Hourly => ({ t: NOW + i * HOUR, end: NOW + (i + 1) * HOUR, temp: 40, pop, wind: '5 mph', dir: 'N', icon: '', text, day: true, hum: null, dew: null });
     const list = (text: string) => Array.from({ length: 12 }, (_, i) => hour(i, i === 3 ? text : 'Rain', 80));
     expect(rainSummary(list('Areas Of Freezing Fog'), NOW, TZ)).toMatch(/^Rain likely/);
     expect(rainSummary(list('Freezing Rain'), NOW, TZ)).toMatch(/^Wintry mix likely/);

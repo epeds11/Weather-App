@@ -1,5 +1,4 @@
-import { partOfDay } from './amounts';
-import type { Hourly, Now } from './nws';
+import type { Now } from './nws';
 import { HOUR, MIN, clock, hourLabel } from './time';
 
 /** The next three hours at one spot, a quarter hour at a time. type: 0 unknown, 1 rain, 2 snow, 3 sleet, 4 ice. */
@@ -74,11 +73,11 @@ const near = (t: number, tz: string): string => { const r = Math.round(t / (15 *
 export interface Headline { title: string; detail: string; chart: boolean }
 
 /** The headline and the line under it. The hourly forecast has the last word on whether "dry" is safe to say. */
-export function headline(s: Soon, hourly: Hourly[], now: Now | null, tz: string): Headline {
+export function headline(s: Soon, now: Now | null, tz: string): Headline | null {
   const b = s.bars, t0 = s.at;
   const wet = (i: number): boolean => (b[i]?.dbz ?? 0) > 0;
   const first = b.findIndex((_, i) => wet(i));
-  if (first < 0) return dry(s, hourly, now, tz);
+  if (first < 0) return unseen(s, now);
   // It is over at the first dry stretch of half an hour. A single dry quarter hour is just a lull.
   let end = first + 1;
   while (end < b.length && (wet(end) || wet(end + 1))) end++;
@@ -110,18 +109,9 @@ export function headline(s: Soon, hourly: Hourly[], now: Now | null, tz: string)
 }
 const peak = (bars: Bar[]): Bar => bars.reduce((a, x) => (x.dbz > a.dbz ? x : a));
 
-function dry(s: Soon, hourly: Hourly[], now: Now | null, tz: string): Headline {
-  const t = s.at, end = t + 3 * HOUR;
-  const soon = hourly.filter((p) => p.end > t && p.t < end);
-  const best = soon.reduce<Hourly | null>((a, p) => (!a || p.pop > a.pop ? p : a), null);
+/** Nothing on radar. Only worth a mention when a station nearby still reports something falling. */
+function unseen(s: Soon, now: Now | null): Headline | null {
   // Drizzle and light snow can fall from clouds too low or thin for radar to see.
-  const said = now && !now.estimated && t - now.t < 75 * MIN && /rain|snow|drizzle|sleet|ice pellets|shower/i.test(now.text) && !/vicinity/i.test(now.text) ? now.text : '';
-  const chance = best && best.pop >= 25 ? `The forecast still gives a ${best.pop}% chance${best.t <= t ? ' this hour' : ` around ${hourLabel(best.t, tz)}`}.` : '';
-  if (said) return { title: `${said[0]!.toUpperCase()}${said.slice(1).toLowerCase()} reported nearby`, detail: `Too light for radar to show here. ${chance || 'Little more expected in the next 3 hours.'}`, chart: false };
-  if (chance) return { title: 'Dry on radar for now', detail: `${chance} Pop-up showers can form with little notice.`, chart: false };
-  const next = hourly.find((p) => p.t >= end && p.pop >= 30);
-  if (!next) return { title: 'Dry for the next 3 hours', detail: 'No good chance of rain or snow in the hourly forecast.', chart: false };
-  const part = partOfDay(next.t, t, tz);
-  const pop = Math.max(...hourly.filter((p) => p.t >= next.t && p.t < next.t + 6 * HOUR && partOfDay(p.t, t, tz) === part).map((p) => p.pop));
-  return { title: 'Dry for the next 3 hours', detail: `Next chance: ${part}, ${pop}%.`, chart: false };
+  if (!now || now.estimated || s.at - now.t >= 75 * MIN || !/rain|snow|drizzle|sleet|ice pellets|shower/i.test(now.text) || /vicinity/i.test(now.text)) return null;
+  return { title: `${now.text[0]!.toUpperCase()}${now.text.slice(1).toLowerCase()} reported nearby`, detail: 'Too light for radar to show here.', chart: false };
 }

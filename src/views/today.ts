@@ -28,19 +28,20 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const icon = now?.icon || hours[0]?.icon || '';
   const hi = today?.day?.temp;
   const lo = today?.night?.temp;
-  const summary = soon ? '' : rainSummary(wx.hourly, t, tz);
+  const falling = soon ? soonBox(soon, now, tz) : null;
+  const summary = falling ? '' : rainSummary(wx.hourly, t, tz, !!soon);
   const sky = `sky-${condition(icon, text)}-${isDay ? 'day' : 'night'}`;
 
   const hero = h('header', { cls: 'hero' },
     h('div', { cls: 'hero-row' },
       h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
+      h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text))),
       h('div', { cls: 'hero-text' },
         h('div', { cls: 'phrase' }, text || 'Conditions unavailable'),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
-      ),
-      h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text)))),
-    soon ? soonBox(soon, wx.hourly, now, tz) : summary ? h('p', { cls: 'summary' }, summary) : null);
+      )),
+    falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },

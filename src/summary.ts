@@ -24,12 +24,12 @@ function when(t: number, now: number, tz: string): string {
   return `${hourLabel(t, tz)} tomorrow`;
 }
 
-/** One plain sentence about precipitation over the next 24 hours, from the hourly forecast. */
-export function rainSummary(hourly: Hourly[], now: number, tz: string): string {
+/** One plain sentence about precipitation over the next 24 hours, from the hourly forecast. Empty when it will be dry. With clearNow, radar shows nothing falling yet. */
+export function rainSummary(hourly: Hourly[], now: number, tz: string, clearNow = false): string {
   const hrs = hourly.filter((p) => p.end > now && p.t < now + DAY);
   if (hrs.length < 6) return '';
   const max = Math.max(...hrs.map((p) => p.pop));
-  if (max < POSSIBLE) return 'No rain or snow expected in the next 24 hours.';
+  if (max < POSSIBLE) return '';
   const likely = max >= LIKELY;
   const min = likely ? LIKELY : POSSIBLE;
   const start = hrs.findIndex((p) => p.pop >= min);
@@ -41,7 +41,8 @@ export function rainSummary(hourly: Hourly[], now: number, tz: string): string {
   const open = end >= hrs.length;
   const endT = open ? 0 : hrs[end]!.t;
   const from = hrs[start]!.t;
-  if (start === 0) return open ? `${what} now and through the next 24 hours.` : `${what} now, ending by ${when(endT, now, tz)}.`;
+  const at = clearNow ? 'at times' : 'now';
+  if (start === 0) return open ? `${what} ${at}${clearNow ? '' : ' and'} through the next 24 hours.` : `${what} ${at}, ending by ${when(endT, now, tz)}.`;
   if (open) return `${what} around ${when(from, now, tz)}, continuing after that.`;
   if (endT - from <= HOUR) return `${what} around ${when(from, now, tz)}, but not for long.`;
   let a = when(from, now, tz);

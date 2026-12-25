@@ -1,16 +1,17 @@
 import { nextStorm, stormLine, type Storm } from '../amounts';
 import type { UvHour } from '../air';
 import { h } from '../dom';
-import type { Hourly, Now } from '../nws';
+import type { Now } from '../nws';
 import { headline, type Soon } from '../nowcast';
 import { RISKS, riskDayName, threatLine, type Risk, type RiskDay } from '../risk';
 import { hourLabel, weekday } from '../time';
 import { uvDay, uvLevel } from '../uv';
 import { card } from './common';
 
-/** Rain or snow over the next three hours, at the top of Today. */
-export function soonBox(s: Soon, hourly: Hourly[], now: Now | null, tz: string): HTMLElement {
-  const x = headline(s, hourly, now, tz);
+/** Rain or snow over the next three hours, at the top of Today. Nothing when it is dry. */
+export function soonBox(s: Soon, now: Now | null, tz: string): HTMLElement | null {
+  const x = headline(s, now, tz);
+  if (!x) return null;
   return h('section', { cls: 'soon', 'aria-label': 'Next three hours' }, h('h2', null, x.title), h('p', null, x.detail),
     x.chart ? [
       h('div', { cls: 'soon-bars', 'aria-hidden': 'true' }, s.bars.map((b) => h('i', b.dbz ? { style: `height:${Math.min(100, Math.max(14, ((b.dbz - 8) / 47) * 100)).toFixed(0)}%;background:${b.color}` } : null))),
