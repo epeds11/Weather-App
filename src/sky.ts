@@ -1,6 +1,6 @@
 import { clamp } from './dom';
 import type { condition } from './icons';
-import { moonPhase } from './moon';
+import { moonLit, moonPhase } from './moon';
 import { MIN } from './time';
 
 // The moving sky behind the current weather on Today. Everything is drawn here with simple shapes, so it needs no downloads and works offline.
@@ -90,7 +90,7 @@ class Sky {
   private h = 300;
   /** Where the page starts below the header. The sky itself runs to the top edge of the phone. */
   private top = 0;
-  /** How much bigger to draw the sun and moon when there is more sky to fill. */
+  /** How much bigger to draw the sun when there is more sky to fill. */
   private big = 1;
   private stale = true;
   private last = 0;
@@ -185,7 +185,7 @@ class Sky {
     g.clearRect(0, 0, w, H);
     this.drawClouds(g, w, s, dt);
     if (s.clouds) this.thinBehindWords(g);
-    // The sun, moon and stars go in underneath the clouds already drawn.
+    // Sunlight, moonlight and stars go in underneath the clouds already drawn.
     if (s.sun || s.moon) {
       const back = this.back;
       if (back.width !== this.canvas.width || back.height !== this.canvas.height) { back.width = this.canvas.width; back.height = this.canvas.height; }
@@ -194,7 +194,7 @@ class Sky {
         b.setTransform(k, 0, 0, k, 0, 0);
         b.clearRect(0, 0, w, H);
         if (s.stars) this.drawStars(b, w);
-        if (s.sun) this.drawSun(b, w, s.hot || s.gold > 0); else this.drawMoon(b, w);
+        if (s.sun) this.drawSunlight(b, s.hot || s.gold > 0); else this.drawMoonlight(b);
         g.globalCompositeOperation = 'destination-over';
         g.drawImage(back, 0, 0, w, H);
         g.globalCompositeOperation = 'source-over';
@@ -221,31 +221,25 @@ class Sky {
     g.restore();
   }
 
-  private drawSun(g: CanvasRenderingContext2D, w: number, hot: boolean): void {
-    const q = Math.min(1.25, this.big), x = w - (w < 350 ? 16 : 34 * q), y = this.top + (w < 350 ? 8 : 16 * q), c = hot ? '255,176,96' : '255,226,140';
-    const breath = 1 + 0.05 * Math.sin(this.t * 0.7);
-    glow(g, x, y, 210 * q * breath, [[0, `rgba(${c},.6)`], [0.35, `rgba(${c},.2)`], [1, `rgba(${c},0)`]]);
-    if (this.rayArt) { g.save(); g.translate(x, y); g.rotate(this.t * 0.035); g.drawImage(this.rayArt, -230 * q, -230 * q, 460 * q, 460 * q); g.restore(); }
-    glow(g, x, y, 40 * q, [[0, 'rgba(255,250,228,1)'], [0.62, hot ? 'rgba(255,214,150,1)' : 'rgba(255,238,176,1)'], [0.78, `rgba(${c},.55)`], [1, `rgba(${c},0)`]]);
+  /** The middle and size of the sun or moon in the weather picture. The sky only adds light around it, so there is never a second one. */
+  private orb(): { x: number; y: number; r: number } | null {
+    const a = document.querySelector('.hero-art .orb')?.getBoundingClientRect();
+    if (!a?.width) return null;
+    const c = this.canvas.getBoundingClientRect();
+    return { x: a.left - c.left + a.width / 2, y: a.top - c.top + a.height / 2, r: a.width / 2 };
   }
 
-  private drawMoon(g: CanvasRenderingContext2D, w: number): void {
-    const q = this.big, x = w - 34 * q, y = this.top + 28 * q, r = 19, p = moonPhase(Date.now()), c = Math.cos(p * 6.28318);
-    const lit = (1 - c) / 2;
-    glow(g, x, y, 120 * q, [[0, `rgba(214,226,255,${0.1 + 0.26 * lit})`], [0.4, `rgba(190,208,255,${0.09 * lit})`], [1, 'rgba(190,208,255,0)']]);
-    g.save();
-    g.translate(x, y);
-    g.scale(q, q);
-    g.fillStyle = 'rgba(170,190,230,.14)';
-    g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill();
-    if (p > 0.5) g.scale(-1, 1); // a shrinking moon is lit on the left
-    g.beginPath();
-    g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
-    g.ellipse(0, 0, r * Math.abs(c), r, 0, Math.PI / 2, -Math.PI / 2, c > 0);
-    g.fillStyle = '#f3efdf'; g.fill(); g.clip();
-    g.fillStyle = 'rgba(150,152,165,.26)';
-    for (const [a, b, q] of [[-6, -7, 5.5], [5, -2, 4], [-3, 6, 6.5], [9, 8, 3], [2, -13, 3]] as const) { g.beginPath(); g.arc(a, b, q, 0, 6.2832); g.fill(); }
-    g.restore();
+  private drawSunlight(g: CanvasRenderingContext2D, hot: boolean): void {
+    const o = this.orb();
+    if (!o) return;
+    const c = hot ? '255,176,96' : '255,226,140', wide = 150 * Math.min(1.25, this.big), breath = 1 + 0.05 * Math.sin(this.t * 0.7);
+    glow(g, o.x, o.y, wide * breath, [[0, `rgba(${c},.5)`], [0.35, `rgba(${c},.2)`], [1, `rgba(${c},0)`]]);
+    if (this.rayArt) { g.save(); g.translate(o.x, o.y); g.rotate(this.t * 0.035); g.drawImage(this.rayArt, -wide * 1.5, -wide * 1.5, wide * 3, wide * 3); g.restore(); }
+  }
+
+  private drawMoonlight(g: CanvasRenderingContext2D): void {
+    const o = this.orb(), lit = moonLit(moonPhase(Date.now()));
+    if (o) glow(g, o.x, o.y, 60 + 2.2 * o.r, [[0, `rgba(214,226,255,${0.06 + 0.3 * lit})`], [0.4, `rgba(190,208,255,${0.11 * lit})`], [1, 'rgba(190,208,255,0)']]);
   }
 
   private drawStars(g: CanvasRenderingContext2D, w: number): void {

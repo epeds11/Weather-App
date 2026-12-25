@@ -19,7 +19,9 @@ import { HOUR, MIN, dayKey } from '../src/time';
 import { sceneFor } from '../src/sky';
 import { falls } from '../src/amounts';
 import { goldenLight, topColor } from '../src/sky';
-import { moonLit, moonName, moonPhase, nextPhase } from '../src/moon';
+import { weatherIcon } from '../src/icons';
+import { byTheSun } from '../src/nws';
+import { moonLit, moonName, moonPhase, moonShape, nextPhase } from '../src/moon';
 import { compared, comingUp } from '../src/coming';
 import { firstWords, rainSummary, brief } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
@@ -450,6 +452,23 @@ describe('what is changing', () => {
     expect(topColor('rgb(37, 133, 216)', 0, true)).toBe('rgb(23, 76, 126)');
     expect(topColor('color(srgb 0.2 0.4 0.6)', 0, false)).toBe('rgb(51, 102, 153)');
     expect(topColor('rgb(37, 133, 216)', 1, false)).toBe('rgb(56, 64, 124)');
+  });
+  it('draws the moon in its real shape for the night in question', () => {
+    const at = (p: number): string => moonShape(p, 0, 0, 10, 'gold', '');
+    expect(at(0.1)).not.toContain('scale(-1 1)'); // growing: lit on the right
+    expect(at(0.9)).toContain('scale(-1 1)');
+    expect(at(0.5)).toContain('A10.00 10 0 0 1 0 -10Z'); // full
+    expect(at(0)).toContain('A10.00 10 0 0 0 0 -10Z'); // new: both edges are the same, so nothing is lit
+    const url = 'https://api.weather.gov/icons/land/night/skc', full = nextPhase(Date.UTC(2026, 0, 1), 0.5);
+    expect(weatherIcon(url, false, '', full)).not.toBe(weatherIcon(url, false, '', full + 7 * 864e5));
+    expect(weatherIcon(url, true, '', full)).toBe(weatherIcon(url, true, '', full + 7 * 864e5));
+  });
+  it('goes by the real sunset for each hour, not by 6 PM', () => {
+    const at = { lat: 41.88, lon: -87.63 }, hour = (z: string, day: boolean, text: string) => byTheSun({ t: Date.parse(z), end: Date.parse(z) + 36e5, day, text }, at);
+    expect(hour('2026-12-25T23:00Z', true, 'Mostly Sunny')).toMatchObject({ day: false, text: 'Mostly Clear' }); // 5 PM in Chicago, after a 4:24 sunset
+    expect(hour('2026-12-25T23:00Z', true, 'Partly Sunny')).toMatchObject({ day: false, text: 'Partly Cloudy' });
+    expect(hour('2026-06-25T00:00Z', false, 'Clear')).toMatchObject({ day: true, text: 'Sunny' }); // 7 PM in June
+    expect(hour('2026-12-25T18:00Z', true, 'Sunny')).toMatchObject({ day: true, text: 'Sunny' });
   });
   it('knows the moon to within an hour', () => {
     const near = (from: string, p: number, real: string) => expect(Math.abs(nextPhase(Date.parse(from), p) - Date.parse(real))).toBeLessThan(HOUR);

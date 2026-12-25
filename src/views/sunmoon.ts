@@ -1,5 +1,5 @@
 import { h, svg } from '../dom';
-import { moonLit, moonName, moonPhase, nextPhase } from '../moon';
+import { moonLit, moonName, moonPhase, moonShape, nextPhase } from '../moon';
 import type { City } from '../store';
 import { DAY, HOUR, MIN, clock, hourOf, sunTimes } from '../time';
 import { card } from './common';
@@ -8,13 +8,6 @@ const W = 320, BASE = 104, R = 128, TALL = 88;
 
 const span = (ms: number): string => { const m = Math.round(ms / MIN), a = Math.floor(m / 60); return [a ? `${a} hr` : '', m % 60 || !a ? `${m % 60} min` : ''].filter(Boolean).join(' '); };
 
-/** The lit shape of the moon as seen from the northern half of the world. */
-function moonArt(p: number): string {
-  const c = Math.cos(p * 2 * Math.PI), rx = (20 * Math.abs(c)).toFixed(2);
-  const lit = `<path d="M24 4A20 20 0 0 1 24 44A${rx} 20 0 0 ${c > 0 ? 0 : 1} 24 4Z" fill="#f3efdf"/>`;
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="20" fill="#2a3b5a"/><g${p > 0.5 ? ' transform="matrix(-1 0 0 1 48 0)"' : ''}>${lit}</g><g fill="#8b8d9c" fill-opacity=".28"><circle cx="18" cy="17" r="5"/><circle cx="29" cy="22" r="3.6"/><circle cx="21" cy="31" r="5.6"/><circle cx="33" cy="32" r="2.6"/></g></svg>`;
-}
-
 /** Where the sun is on its way across the sky, how the days are changing, and the moon. */
 export function sunMoonCard(city: City, t: number): HTMLElement {
   const tz = city.tz;
@@ -22,7 +15,7 @@ export function sunMoonCard(city: City, t: number): HTMLElement {
   const sun = sunTimes(noon, city.lat, city.lon), before = sunTimes(noon - DAY, city.lat, city.lon);
   const p = moonPhase(t);
   const full = nextPhase(t, 0.5);
-  const moon = h('div', { cls: 'moon-row' }, svg(moonArt(p), 'moon'), h('div', null, h('b', null, moonName(t, tz)),
+  const moon = h('div', { cls: 'moon-row' }, svg(`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">${moonShape(p, 24, 24, 20, '#f3efdf', 'fill="#2a3b5a"')}</svg>`, 'moon'), h('div', null, h('b', null, moonName(t, tz)),
     h('small', null, `${Math.round(moonLit(p) * 100)}% lit. Next full moon ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: tz }).format(full)}.`)));
   if (!sun) {
     const summer = Math.cos(((new Date(t).getUTCMonth() - 5.7) / 12) * 2 * Math.PI) * city.lat > 0;

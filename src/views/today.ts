@@ -9,7 +9,7 @@ import { goldenLight, sceneFor, type Scene } from '../sky';
 import { compared, comingUp } from '../coming';
 import { windNote } from '../wind';
 import { brief, firstWords, rainSummary } from '../summary';
-import { HOUR, ago, dayName, hourLabel, sunTimes } from '../time';
+import { HOUR, ago, dayName, hourLabel, sunTimes, sunUp } from '../time';
 import { alertRow, card, deg, more, windArrow } from './common';
 import type { Soon } from '../nowcast';
 import type { Risk } from '../risk';
@@ -26,7 +26,7 @@ export function skyNow(city: City, wx: Weather): { name: string; scene: Scene; g
   const t = Date.now();
   const at = wx.now ?? null, hour = wx.hourly.find((p) => p.end > t);
   const sun = sunTimes(t, city.lat, city.lon);
-  const day = sun ? t > sun.rise && t < sun.set : (hour?.day ?? true);
+  const day = sunUp(t, city, hour?.day ?? true);
   const text = at?.text || hour?.text || '';
   const kind = condition(at?.icon || hour?.icon || '', text);
   const gold = goldenLight(t, sun) * (CLEARNESS[kind] ?? 1);
@@ -69,8 +69,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
   const alerts = wx.alerts.filter((a) => a.ends > t); // saved ones may have run out since
   const days = forecastDays(wx, outlook, t, tz);
   const today = days[0];
-  const sun = sunTimes(t, city.lat, city.lon);
-  const isDay = sun ? t > sun.rise && t < sun.set : (hours[0]?.day ?? true);
+  const isDay = sunUp(t, city, hours[0]?.day ?? true);
   const text = now?.text || hours[0]?.text || '';
   const icon = now?.icon || hours[0]?.icon || '';
   const hi = today?.day?.temp;
@@ -104,13 +103,13 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
-      h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, i === 0 ? isDay : p.day, p.text, p.t), 'w'),
       h('b', null, deg(p.temp)), h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
     const { p, pop } = ahead(d, t);
     return h('div', { cls: 'slot', role: 'listitem' },
-      h('span', { cls: 'dim' }, d.day ? dayName(d.day.t, t, tz).replace('Tomorrow', 'Tmrw') : 'Tonight'), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('span', { cls: 'dim' }, d.day ? dayName(d.day.t, t, tz).replace('Tomorrow', 'Tmrw') : 'Tonight'), svg(weatherIcon(p.icon, p.day, p.text, p.t), 'w'),
       h('b', null, d.day ? deg(d.day.temp) : '--'), h('span', { cls: 'dim' }, d.night ? deg(d.night.temp) : '--'), h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : '\u00a0'));
   }));
 

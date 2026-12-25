@@ -1,7 +1,7 @@
 import { parseAmounts, type Amount, type RawGrid } from './amounts';
 import { parseGusts, type Gust } from './wind';
 import { getJson } from './net';
-import { DAY, HOUR, dayKey } from './time';
+import { DAY, HOUR, dayKey, sunUp } from './time';
 import { readCache, writeCache, type City } from './store';
 
 const API = 'https://api.weather.gov';
@@ -58,8 +58,14 @@ const base = (p: RawPeriod) => ({
   t: Date.parse(p.startTime), end: Date.parse(p.endTime), temp: p.temperature, pop: num(p.probabilityOfPrecipitation) ?? 0,
   wind: p.windSpeed ?? '', dir: p.windDirection ?? '', icon: p.icon ?? '', text: p.shortForecast, day: p.isDaytime,
 });
-const parseHourly = (r: RawForecast): Hourly[] =>
-  r.properties.periods.map((p) => ({ ...base(p), hum: num(p.relativeHumidity), dew: c2f(num(p.dewpoint)) }));
+/** weather.gov calls 6 AM to 6 PM day all year. This goes by the sun halfway through each hour, and words the sky to match. */
+export function byTheSun<T extends { t: number; end: number; day: boolean; text: string }>(p: T, at: { lat: number; lon: number }): T {
+  const day = sunUp((p.t + p.end) / 2, at, p.day);
+  if (day === p.day) return p;
+  return { ...p, day, text: day ? p.text.replace(/\bClear\b/, 'Sunny') : p.text.replace('Partly Sunny', 'Partly Cloudy').replace(/\bSunny\b/, 'Clear') };
+}
+const parseHourly = (r: RawForecast, city: City): Hourly[] =>
+  r.properties.periods.map((p) => ({ ...byTheSun(base(p), city), hum: num(p.relativeHumidity), dew: c2f(num(p.dewpoint)) }));
 const parseDaily = (r: RawForecast): Period[] =>
   r.properties.periods.map((p) => ({ ...base(p), name: p.name, detail: p.detailedForecast }));
 
@@ -172,7 +178,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
     failed.push(label);
     return prev;
   };
-  const hourly = got(hr, parseHourly, old?.hourly ?? [], 'hourly forecast');
+  const hourly = got(hr, (x) => parseHourly(x, city), old?.hourly ?? [], 'hourly forecast');
   const daily = got(dy, parseDaily, old?.daily ?? [], 'daily forecast');
   if (!al) failed.push('warnings');
   if (failed.length === 3) throw new Error('weather.gov is not responding');

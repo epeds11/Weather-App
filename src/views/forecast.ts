@@ -5,7 +5,7 @@ import { ahead, forecastDays, hoursAhead } from '../days';
 import type { Hourly, Period, Weather } from '../nws';
 import type { Outlook } from '../outlook';
 import type { City } from '../store';
-import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
+import { dayKey, dayName, hourLabel, longDate, sunUp, zoneName } from '../time';
 import { brief } from '../summary';
 import { gustIn, topSpeed } from '../wind';
 import { deg, windArrow } from './common';
@@ -46,7 +46,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
     return h('details', { cls: 'row', 'data-t': p.t, open: openHours.has(p.t), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openHours.add(p.t); else openHours.delete(p.t); } },
       h('summary', null,
         h('span', { cls: 'when' }, p === hours[0] ? 'Now' : hourLabel(p.t, city.tz)),
-        svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+        svg(weatherIcon(p.icon, p === hours[0] ? sunUp(Date.now(), city, p.day) : p.day, p.text, p.t), 'w'),
         h('b', { cls: 'num' }, deg(p.temp)),
         h('span', { cls: p.pop >= 5 ? 'chance' : 'chance low' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
         breeze(p),
@@ -74,7 +74,7 @@ export function dailyView(city: City, wx: Weather, outlook: Outlook | null, outl
     if (!p) return null;
     const { words, facts } = brief(p);
     const said = facts.replace(' mph', '\u00a0mph').replace('gusts to ', 'gusts\u00a0to\u00a0'), wind = /^(.*\bWind )([NESW]{1,3})( .*)$/.exec(said);
-    return h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+    return h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text, p.t), 'w'),
       h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, words), facts ? h('p', { cls: 'fine' }, wind ? [wind[1]!, h('span', { cls: 'nowrap' }, windArrow(p.dir), wind[2]!), wind[3]!] : said) : null));
   };
   return h('div', { cls: 'view plain' },
@@ -87,7 +87,7 @@ export function dailyView(city: City, wx: Weather, outlook: Outlook | null, outl
       const row = h('details', { cls: d.rough ? 'row day rough' : 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
         h('summary', null,
           h('span', { cls: 'when' }, i === 0 && !d.day ? 'Tonight' : dayName(d.t, t, city.tz), h('small', null, longDate(Math.max(d.t, i === 0 ? t : 0), city.tz).replace(/^\w+, /, ''))),
-          h('span', { cls: 'day-art' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'), pop >= 5 ? h('span', { cls: 'pop' }, `${pop}%`) : null),
+          h('span', { cls: 'day-art' }, svg(weatherIcon(p.icon, p.day, p.text, p.t), 'w'), pop >= 5 ? h('span', { cls: 'pop' }, `${pop}%`) : null),
           h('b', { cls: 'num', 'aria-label': d.day ? `High ${deg(d.day.temp)}` : '' }, d.day ? deg(d.day.temp) : '--'),
           h('span', { cls: 'num dim', 'aria-label': d.night ? `Low that night ${deg(d.night.temp)}` : '' }, d.night ? deg(d.night.temp) : '--'),
           h('span', { cls: 'range' }, h('i', { style: `left:${((l - lo) / span) * 100}%;right:${100 - ((r - lo) / span) * 100}%;background:linear-gradient(90deg,${tempStops(l, r).map(([at, c]) => `${c} ${Math.round(at * 100)}%`).join(',')})` })),

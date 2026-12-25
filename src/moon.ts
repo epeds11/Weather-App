@@ -21,6 +21,14 @@ export function nextPhase(t: number, target: number): number {
 /** How much of the face is lit, 0 to 1. */
 export const moonLit = (p: number): number => (1 - Math.cos(p * 2 * Math.PI)) / 2;
 
+/** The moon's real shape as seen from the northern half of the world, as SVG shapes. `dim` is the part in shadow. */
+export function moonShape(p: number, x: number, y: number, r: number, lit: string, dim: string): string {
+  const c = Math.cos(p * 2 * Math.PI), n = (v: number): string => v.toFixed(2);
+  const face = `<path d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${n(r * Math.abs(c))} ${r} 0 0 ${c > 0 ? 0 : 1} 0 ${-r}Z" fill="${lit}"${p > 0.5 ? ' transform="scale(-1 1)"' : ''}/>`; // a shrinking moon is lit on the left
+  const marks = [[-6, -7, 5], [5, -2, 3.6], [-3, 7, 5.6], [9, 8, 2.6]].map(([a, b, q]) => `<circle cx="${n(a! * r / 20)}" cy="${n(b! * r / 20)}" r="${n(q! * r / 20)}"/>`).join('');
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" ${dim}/>${face}<g fill="#8b8d9c" fill-opacity=".28">${marks}</g></g>`;
+}
+
 const POINTS: [number, string][] = [[0, 'New moon'], [0.25, 'First quarter'], [0.5, 'Full moon'], [0.75, 'Last quarter']];
 /** "Full moon" on the day it happens, and names such as "Waxing gibbous" in between. */
 export function moonName(t: number, tz: string): string {

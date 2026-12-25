@@ -59,3 +59,8 @@ export function sunTimes(t: number, lat: number, lon: number): { rise: number; s
   const H = Math.acos(cosH) / rad / 360;
   return { rise: J2000 + (transit - H) * DAY, set: J2000 + (transit + H) * DAY };
 }
+/** Whether the sun is up. Where it does not rise or set that day, `otherwise` decides. */
+export function sunUp(t: number, at: { lat: number; lon: number }, otherwise: boolean): boolean {
+  const s = sunTimes(t, at.lat, at.lon);
+  return s ? t > s.rise && t < s.set : otherwise;
+}
