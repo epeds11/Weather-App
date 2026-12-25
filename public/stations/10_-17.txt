@@ -1,0 +1,4 @@
+CME|ME-HN-2|44.49|-68.46|East Surry|m
+CME|ME-HN-68|44.25|-68.30|Southwest Harbor 2.2 SE|m
+OME|DHMM1|44.68|-68.64|Dedham 2SE|m
+OME|ESUM1|44.49|-68.46|East Surry|n

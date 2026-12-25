@@ -2,10 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { airDays, levelOf } from '../src/air';
 import { condition } from '../src/icons';
-import { isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
+import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
 import { parseDiscussion } from '../src/discussion';
+import { dayOfReport, inches, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
@@ -131,6 +132,60 @@ describe("forecasters' notes", () => {
   it("leaves out the header codes and the forecasters' names", () => expect(JSON.stringify(s)).not.toMatch(/SMITH|FXUS|&&|\$\$/));
   it('still shows a bulletin with no sections', () => expect(parseDiscussion('000\nArea Forecast Discussion\n\nQuiet weather.')[0]!.blocks).toEqual([{ kind: 'p', text: 'Quiet weather.' }]));
 });
+
+describe('past weather', () => {
+  it('lists complete days only, in the place\'s own time zone', () => {
+    const t = Date.UTC(2026, 11, 25, 6); // still Dec 24 in Denver
+    expect(pastDays(t, 'America/Denver', 2)).toEqual(['2026-12-22', '2026-12-23']);
+    expect(pastDays(t, 'America/New_York', 2)).toEqual(['2026-12-23', '2026-12-24']);
+    expect(new Set(pastDays(Date.UTC(2026, 10, 10), 'America/New_York')).size).toBe(30); // across a clock change
+  });
+  it('adds up ice and names what fell', () => {
+    const d = parseAirport('station,valid,wxcodes,ice_accretion_1hr\nAAA,2026-12-20 01:54,-FZRA BR,0.05\nAAA,2026-12-20 02:54,-FZRA PL,0.10\nAAA,2026-12-20 03:54,-RA,T\nAAA,2026-12-21 03:54,,\n').get('AAA')!;
+    expect(d.get('2026-12-20')!.ice).toBeCloseTo(0.15);
+    expect([...d.get('2026-12-20')!.seen]).toEqual(['Freezing rain', 'Sleet', 'Rain']);
+    expect(d.get('2026-12-21')).toEqual({ ice: 0, seen: new Set(), snow: [0, 0], wet: [0, 0] });
+    expect(() => parseAirport('Too many requests')).toThrow();
+  });
+  it('ignores the ice sensor on days without freezing rain', () =>
+    expect(parseAirport('station,valid,wxcodes,ice_accretion_1hr\nA,2026-12-20 03:00,,6.32\nA,2026-12-20 04:00,-SN,0.02').get('A')!.get('2026-12-20')!.ice).toBe(0));
+  it('matches a morning report to the day most of it fell', () => {
+    const a = parseAirport('station,valid,wxcodes,ice_accretion_1hr\nA,2026-12-22 01:00,-SN,\nA,2026-12-22 02:00,SN,\nA,2026-12-21 23:00,-SN,').get('A');
+    expect(dayOfReport('2026-12-22', 'snow', a)).toBe('2026-12-22');
+    expect(dayOfReport('2026-12-23', 'snow', a)).toBe('2026-12-22');
+    expect(dayOfReport('2026-12-22', 'snow', undefined)).toBe('2026-12-21');
+  });
+  it('does not call freezing rain plain rain', () => expect([...parseAirport('station,valid,wxcodes,ice_accretion_1hr\nA,2026-01-01 01:00,-FZRA,').get('A')!.get('2026-01-01')!.seen]).toEqual(['Freezing rain']));
+  it('totals amounts, traces and gaps', () => {
+    const day = (snow: number | null) => ({ snow }) as HistDay;
+    expect(total([day(1.2), day(null), day(0.0001), day(2)], 'snow')).toEqual({ sum: 3.2, missing: 1, trace: false });
+    expect(total([day(0), day(0.0001)], 'snow').trace).toBe(true);
+    expect([inches(null, 1), inches(0, 1), inches(0.0001, 2), inches(0.81, 2), inches(5.7, 1)]).toEqual(['No report', 'None', 'Trace', '0.81 in', '5.7 in']);
+  });
+  it('sorts stations by distance', () => {
+    const s = parseStations('CCO|CO-X-1|40.50|-105.00|Far|m\nACO|DEN|40.01|-105.00|Near|na', { lat: 40, lon: -105 });
+    expect(s.map((x) => [x.id, x.net, Math.round(x.miles)])).toEqual([['DEN', 'CO_ASOS', 1], ['CO-X-1', 'CO_COCORAHS', 35]]);
+  });
+});
+
+describe('nearby alerts', () => {
+  const box = { type: 'Polygon' as const, coordinates: [[[-105, 40], [-104, 40], [-104, 41], [-105, 41], [-105, 40]]] };
+  it('measures the distance to an alert area', () => {
+    expect(milesTo(40.5, -104.5, box)).toBe(0);
+    expect(milesTo(39.95, -104.5, box)).toBeCloseTo(3.45, 1);
+    expect(milesTo(41.1, -103.9, box)).toBeGreaterThan(8);
+  });
+  it('lists alerts for the spot first, without repeats or expired ones', () => {
+    const a = (id: string, severity: string, ends = 100) => ({ id, severity, ends }) as Alert;
+    expect(mergeAlerts([a('x', 'Minor')], [a('x', 'Minor'), a('old', 'Extreme', 1), a('m', 'Minor'), a('s', 'Severe')], 50).map((v) => v.id)).toEqual(['x', 's', 'm']);
+  });
+});
+
+describe('feels like', () => it('matches the official tables', () => {
+  expect(Math.round(feelsLike(20, 15, 50))).toBe(6);
+  expect(Math.round(feelsLike(90, 5, 70))).toBe(106);
+  expect(feelsLike(65, 20, 50)).toBe(65);
+}));
 
 describe('zip codes', () => {
   const file = (d: number) => readFileSync(`public/zips/${d}.txt`, 'utf8');

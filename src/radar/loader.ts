@@ -1,3 +1,4 @@
+import { tilesAllowed } from '../gate';
 import { getJson } from '../net';
 import { HOUR } from '../time';
 import { assemble } from './decode';
@@ -178,9 +179,10 @@ export class RadarLoader {
     const hit = this.tiles.get(url);
     if (hit) { this.tiles.delete(url); this.tiles.set(url, hit); return hit; }
     if (this.active >= MAX_REQUESTS) await new Promise<void>((r) => this.queue.push(r));
-    signal.throwIfAborted();
     this.active++;
     try {
+      await tilesAllowed();
+      signal.throwIfAborted();
       const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : signal };
       let r: Response;
       try { r = await fetch(url, opts); } catch (e) {

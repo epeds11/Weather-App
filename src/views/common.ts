@@ -18,9 +18,12 @@ export function problem(msg: string, retry: () => void): HTMLElement {
 
 const until = (a: Alert, tz: string): string => `Until ${clock(a.ends, tz)} ${dayName(a.ends, Date.now(), tz).replace('Today', 'today').replace('Tomorrow', 'tomorrow')}`;
 
+/** Says so when an alert is for somewhere close by and not for the saved place itself. */
+const where = (a: Alert): string => (!a.near ? '' : a.near < 1 ? 'Nearby, under a mile away' : `Nearby, about ${Math.round(a.near)} ${Math.round(a.near) === 1 ? 'mile' : 'miles'} away`);
+
 export function alertRow(a: Alert, tz: string, list: Alert[]): HTMLElement {
   return h('button', { cls: 'alert-row', style: `--c:${alertColor(a.event)}`, onclick: () => showAlerts(list, tz, a.id) },
-    svg(UI.warn), h('span', null, h('b', null, a.event), h('small', null, until(a, tz))), svg(UI.right));
+    svg(UI.warn), h('span', null, h('b', null, a.event), where(a) ? h('small', null, where(a)) : null, h('small', null, until(a, tz))), svg(UI.right));
 }
 
 /** weather.gov hard-wraps its text at 69 columns. Joining those lines lets it flow on a phone. */
@@ -37,6 +40,7 @@ export function showAlerts(list: Alert[], tz: string, first?: string): void {
     h('details', { cls: 'alert-card', style: `--c:${alertColor(a.event)}`, open: i === 0 },
       h('summary', null, svg(UI.warn), h('span', null, h('b', null, a.event), h('small', null, until(a, tz)))),
       h('div', { cls: 'alert-text' },
+        a.near ? h('p', { cls: 'fine warn' }, `${where(a)}. Your saved place is outside this alert area, but part of its county is in it.`) : null,
         paragraphs(a.desc),
         a.instruction ? h('div', { cls: 'todo' }, h('h3', null, 'What to do'), paragraphs(a.instruction)) : null,
         h('p', { cls: 'fine' }, `Areas: ${a.area}`),

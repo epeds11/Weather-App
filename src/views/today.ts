@@ -31,6 +31,7 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
     h('div', { cls: 'hero-row' },
       h('div', null,
         h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
+        now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'phrase' }, text || 'Conditions unavailable'),
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
       ),
@@ -52,7 +53,6 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
 
   const facts: [string, string][] = [];
   if (now) {
-    facts.push(['Feels like', deg(now.feels)]);
     if (now.wind !== null) facts.push(['Wind', now.wind < 1 ? 'Calm' : `${now.dir} ${Math.round(now.wind)} mph`.trim()]);
     if (now.gust !== null) facts.push(['Gusts', `${Math.round(now.gust)} mph`]);
     if (now.hum !== null) facts.push(['Humidity', `${Math.round(now.hum)}%`]);

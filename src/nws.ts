@@ -8,7 +8,7 @@ type Q = { value: number | null } | null | undefined;
 export interface Hourly { t: number; end: number; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; day: boolean; hum: number | null; dew: number | null }
 export interface Period { name: string; t: number; end: number; day: boolean; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; detail: string }
 export interface Now { t: number; station: string; text: string; icon: string; temp: number; feels: number; hum: number | null; dew: number | null; wind: number | null; gust: number | null; dir: string; pressure: number | null; vis: number | null; estimated: boolean }
-export interface Alert { id: string; event: string; headline: string; area: string; severity: string; desc: string; instruction: string; onset: number; ends: number; sender: string }
+export interface Alert { id: string; event: string; headline: string; area: string; severity: string; desc: string; instruction: string; onset: number; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
 /** The local forecast office responsible for a place. */
 export interface Office { id: string; name: string }
 export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office }
@@ -19,13 +19,13 @@ const scale = (v: number | null, k: number): number | null => (v === null ? null
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 export const compass = (deg: number | null): string => (deg === null ? '' : COMPASS[Math.round(deg / 22.5) % 16]!);
 
-interface Points { properties: { cwa: string; forecast: string; forecastHourly: string; observationStations: string } }
-interface PointInfo { at: number; office?: Office; forecast: string; hourly: string; stations: { id: string; name: string }[] }
+interface Points { properties: { cwa: string; county?: string | null; forecastZone?: string | null; forecast: string; forecastHourly: string; observationStations: string } }
+interface PointInfo { at: number; office?: Office; zones?: string[]; forecast: string; hourly: string; stations: { id: string; name: string }[] }
 
 async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
   const key = `pt.${city.id}`;
   const hit = readCache<PointInfo>(key);
-  if (!fresh && hit?.office?.name && Date.now() - hit.at < 3 * DAY) return hit;
+  if (!fresh && hit?.office?.name && hit.zones && Date.now() - hit.at < 3 * DAY) return hit;
   const p = (await getJson<Points>(`${API}/points/${+city.lat.toFixed(4)},${+city.lon.toFixed(4)}`)).properties;
   const [st, name] = await Promise.all([
     getJson<{ features: { properties: { stationIdentifier: string; name: string } }[] }>(p.observationStations),
@@ -33,7 +33,9 @@ async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
     getJson<{ name?: string }>(`${API}/offices/${p.cwa}`, { timeout: 4000, tries: 1 }).then((o) => o.name ?? '', () => ''),
   ]);
   const info: PointInfo = {
-    at: Date.now(), office: { id: p.cwa, name: name.replace(/\s*\/\s*/g, '/') }, forecast: p.forecast, hourly: p.forecastHourly,
+    at: Date.now(), office: { id: p.cwa, name: name.replace(/\s*\/\s*/g, '/') },
+    zones: [p.county, p.forecastZone].flatMap((u) => (u ? [u.split('/').pop()!] : [])),
+    forecast: p.forecast, hourly: p.forecastHourly,
     stations: st.features.slice(0, 4).map((f) => ({ id: f.properties.stationIdentifier, name: f.properties.name })),
   };
   writeCache(key, info);
@@ -68,7 +70,7 @@ async function observe(info: PointInfo): Promise<Now | null> {
       if (temp === null || Date.now() - t > 2 * HOUR) continue;
       return {
         t, station: s.name, text: o.textDescription ?? '', icon: o.icon ?? '', temp,
-        feels: c2f(num(o.windChill)) ?? c2f(num(o.heatIndex)) ?? temp,
+        feels: c2f(num(o.windChill)) ?? c2f(num(o.heatIndex)) ?? feelsLike(temp, scale(num(o.windSpeed), 0.621371) ?? 0, num(o.relativeHumidity)),
         hum: num(o.relativeHumidity), dew: c2f(num(o.dewpoint)),
         wind: scale(num(o.windSpeed), 0.621371), gust: scale(num(o.windGust), 0.621371), dir: compass(num(o.windDirection)),
         pressure: scale(num(o.seaLevelPressure) ?? num(o.barometricPressure), 0.0002953), vis: scale(num(o.visibility), 0.000621371), estimated: false,
@@ -78,9 +80,19 @@ async function observe(info: PointInfo): Promise<Now | null> {
   return null;
 }
 
+/** How warm it feels, from the National Weather Service wind chill and heat index formulas. */
+export function feelsLike(f: number, mph: number, hum: number | null): number {
+  if (f <= 50 && mph >= 3) { const w = mph ** 0.16; return Math.min(f, 35.74 + 0.6215 * f - 35.75 * w + 0.4275 * f * w); }
+  if (f >= 80 && hum !== null && hum >= 40) {
+    const h = -42.379 + 2.04901523 * f + 10.14333127 * hum - 0.22475541 * f * hum - 0.00683783 * f * f - 0.05481717 * hum * hum + 0.00122874 * f * f * hum + 0.00085282 * f * hum * hum - 0.00000199 * f * f * hum * hum;
+    return Math.max(f, h);
+  }
+  return f;
+}
+
 function fromHourly(p: Hourly | undefined): Now | null {
   if (!p) return null;
-  return { t: p.t, station: '', text: p.text, icon: p.icon, temp: p.temp, feels: p.temp, hum: p.hum, dew: p.dew, wind: parseInt(p.wind, 10) || 0, gust: null, dir: p.dir, pressure: null, vis: null, estimated: true };
+  return { t: p.t, station: '', text: p.text, icon: p.icon, temp: p.temp, feels: feelsLike(p.temp, parseInt(p.wind, 10) || 0, p.hum), hum: p.hum, dew: p.dew, wind: parseInt(p.wind, 10) || 0, gust: null, dir: p.dir, pressure: null, vis: null, estimated: true };
 }
 
 export interface RawAlert { properties: { id: string; event: string; headline: string | null; areaDesc: string; severity: string; description: string | null; instruction: string | null; onset: string | null; effective: string; ends: string | null; expires: string; senderName: string; affectedZones: string[] }; geometry: GeoJSON.Geometry | null }
@@ -91,7 +103,41 @@ export const parseAlert = ({ properties: p }: RawAlert): Alert => ({
 const RANK: Record<string, number> = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 };
 export const bySeverity = (a: { severity: string }, b: { severity: string }): number => (RANK[a.severity] ?? 4) - (RANK[b.severity] ?? 4);
 
-export async function cityAlerts(city: City): Promise<Alert[]> {
+/** Miles from a spot to the edge of an alert area, or 0 inside it. */
+export function milesTo(lat: number, lon: number, g: GeoJSON.Geometry): number {
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  const kx = 69.17 * Math.cos((lat * Math.PI) / 180), ky = 69.05;
+  let best = Infinity;
+  for (const [outer = []] of polys) {
+    let inside = false;
+    for (let i = 0, j = outer.length - 1; i < outer.length; j = i++) {
+      const ax = (outer[i]![0]! - lon) * kx, ay = (outer[i]![1]! - lat) * ky, bx = (outer[j]![0]! - lon) * kx, by = (outer[j]![1]! - lat) * ky;
+      if (ay > 0 !== by > 0 && 0 < ((bx - ax) * -ay) / (by - ay) + ax) inside = !inside;
+      const dx = bx - ax, dy = by - ay;
+      const k = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(ax + k * dx, ay + k * dy));
+    }
+    if (inside) return 0;
+  }
+  return best;
+}
+
+/** Alerts elsewhere in the same county. Flood areas often follow a river and can miss a saved spot by a mile or two. */
+async function nearbyAlerts(city: City, zones: string[]): Promise<Alert[]> {
+  if (!zones.length) return [];
+  const j = await getJson<{ features: RawAlert[] }>(`${API}/alerts/active?status=actual&zone=${zones.join(',')}`);
+  return j.features.flatMap((f) => {
+    const near = f.geometry ? milesTo(city.lat, city.lon, f.geometry) : Infinity;
+    return Number.isFinite(near) ? [{ ...parseAlert(f), near }] : [parseAlert(f)];
+  });
+}
+/** Alerts for the spot itself come first, then the rest of its county. */
+export function mergeAlerts(here: Alert[], county: Alert[], now = Date.now()): Alert[] {
+  const ids = new Set(here.map((a) => a.id));
+  return [...here, ...county.filter((a) => !ids.has(a.id) && a.ends > now).sort(bySeverity)];
+}
+
+async function cityAlerts(city: City): Promise<Alert[]> {
   const j = await getJson<{ features: RawAlert[] }>(`${API}/alerts/active?status=actual&point=${+city.lat.toFixed(4)},${+city.lon.toFixed(4)}`);
   return j.features.map(parseAlert).filter((a) => a.ends > Date.now()).sort(bySeverity);
 }
@@ -105,7 +151,8 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   const old = cachedWeather(city);
   let info = await pointInfo(city);
   const both = (i: PointInfo) => Promise.allSettled([getJson<RawForecast>(i.hourly), getJson<RawForecast>(i.forecast)]);
-  const [first, obs, al] = await Promise.all([both(info), observe(info), cityAlerts(city).catch(() => null)]);
+  const [first, obs, here, county] = await Promise.all([both(info), observe(info), cityAlerts(city).catch(() => null), nearbyAlerts(city, info.zones ?? []).catch(() => null)]);
+  const al = here && mergeAlerts(here, county ?? (old?.alerts ?? []).filter((a) => a.near !== undefined));
   let [hr, dy] = first;
   if (hr.status === 'rejected' && dy.status === 'rejected' && navigator.onLine) {
     // Forecast grids are occasionally redrawn, which leaves the saved addresses pointing nowhere.
@@ -122,6 +169,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   const daily = got(dy, parseDaily, old?.daily ?? [], '7-day forecast');
   if (!al) failed.push('warnings');
   if (failed.length === 3) throw new Error('weather.gov is not responding');
+  if (al && !county) failed.push('nearby warnings');
   const t = Date.now();
   const data: Weather = {
     office: info.office, updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,

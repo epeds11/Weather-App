@@ -1,0 +1,525 @@
+ADE|GED|38.69|-75.36|GEORGETOWN/SUSSEX|a
+ADE|ILG|39.67|-75.60|WILMINGTON AIRPORT|na
+AMD|2W6|38.32|-76.55|Leonardtown|a
+AMD|APG|39.47|-76.17|PHILLIPS AAF/ABERDN|a
+AMD|BWI|39.17|-76.68|Baltimore - Wash Intl|na
+AMD|DMH|39.28|-76.61|Baltimore - Inner Harbor|a
+AMD|NAK|38.99|-76.49|Annapolis|a
+AMD|OXB|38.31|-75.12|OCEAN CITY MUNI|a
+AMD|SBY|38.34|-75.51|SALISBURY REGIONAL|na
+ANC|2DP|35.67|-75.90|Dare County Gunnery Range|a
+ANC|ECG|36.26|-76.17|Elizabeth City|na
+ANJ|ACY|39.46|-74.58|ATLANTIC CITY INTL|na
+ANJ|EWR|40.68|-74.17|Newark Intl|na
+ANJ|MIV|39.37|-75.08|MILLVILLE MUNICIPAL|a
+ANJ|MJX|39.93|-74.29|Toms River|a
+ANJ|SMQ|40.62|-74.67|Somerville|a
+ANJ|TTN|40.28|-74.82|TRENTON/MERCER CO.|na
+ANJ|VAY|39.94|-74.85|SOUTH JERSEY REGIONAL AIRPORT|a
+ANY|JFK|40.64|-73.76|NEW YORK/JF KENNEDY|na
+APA|ABE|40.65|-75.45|ALLENTOWN-BETHLEHEM|na
+APA|LNS|40.12|-76.29|LANCASTER|a
+APA|PHL|39.87|-75.23|Philadelphia Intl|na
+APA|PTW|40.24|-75.56|POTTSTOWN LIMERICK AIRPORT|a
+APA|RDG|40.38|-75.97|READING/SPAATZ FLD|na
+AVA|NFE|36.70|-76.14|Fentress|a
+AVA|NGU|36.94|-76.29|NORFOLK NAS/CHAMBER|a
+AVA|NTU|36.82|-76.03|OCEANA NAS/SOUCEK|a
+AVA|ORF|36.90|-76.19|NORFOLK INTL ARPT|na
+AVA|PHF|37.13|-76.49|NEWPORT NEWS|a
+AVA|PVG|36.78|-76.45|Norfolk/Hampton Roads|a
+AVA|WAL|37.94|-75.46|WALLOPS ISLAND STN|na
+CDE|DE-KN-12|39.08|-75.49|Camden 3.7 ESE|m
+CDE|DE-KN-16|38.93|-75.53|Harrington 2.1 ENE|m
+CDE|DE-KN-20|39.28|-75.66|Clayton 1.5 SW|m
+CDE|DE-KN-24|39.01|-75.57|Felton 0.4 E|m
+CDE|DE-KN-28|39.05|-75.47|Magnolia 1.4 SSE|m
+CDE|DE-KN-33|39.25|-75.62|Smyrna 3.5 SSW|m
+CDE|DE-NC-10|39.73|-75.65|Newport 2.4 WNW|m
+CDE|DE-NC-13|39.66|-75.76|Newark 1.5 S|m
+CDE|DE-NC-2|39.62|-75.79|Newark 3.9 SSW|m
+CDE|DE-NC-40|39.82|-75.52|Wilmington 5.6 N|m
+CDE|DE-NC-4|39.44|-75.71|Middletown 0.9 SSE|m
+CDE|DE-NC-74|39.72|-75.62|Newport 1.0 WNW|m
+CDE|DE-SS-15|38.46|-75.09|Selbyville 7.1 E|m
+CDE|DE-SS-16|38.64|-75.63|Seaford 0.8 SW|m
+CDE|DE-SS-3|38.47|-75.49|Delmar 4.3 E|m
+CDE|DE-SS-44|38.74|-75.20|Lewes 3.9 SW|m
+CDE|DE-SS-46|38.65|-75.63|Seaford 0.6 WSW|m
+CDE|DE-SS-48|38.83|-75.37|Ellendale 3.4 ENE|m
+CDE|DE-SS-62|38.46|-75.57|Delmar 0.1 WSW|m
+CDE|DE-SS-66|38.75|-75.20|Lewes 3.6 SW|m
+CDE|DE-SS-6|38.62|-75.60|Seaford 2.3 SSE|m
+CDE|DE-SS-73|38.53|-75.47|Laurel 5.6 ESE|m
+CDE|DE-SS-76|38.68|-75.24|Long Neck 6.5 NW|m
+CDE|DE-SS-79|38.52|-75.12|Frankford 6.2 E|m
+CDE|DE-SS-80|38.72|-75.55|Bridgeville 3.0 ESE|m
+CDE|DE-SS-84|38.63|-75.21|Millsboro 5.6 ENE|m
+CDE|DE-SS-85|38.84|-75.67|Greenwood 4.6 WNW|m
+CDE|DE-SS-86|38.58|-75.32|Millsboro 1.3 W|m
+CDE|DE-SS-87|38.74|-75.35|Milton 3.7 SW|m
+CDE|DE-SS-91|38.76|-75.25|Milton 3.7 ESE|m
+CDE|DE-SS-92|38.56|-75.13|Dagsboro 6.3 E|m
+CDE|DE-SS-94|38.75|-75.65|Bridgeville 2.6 W|m
+CDE|DE-SS-95|38.60|-75.33|Millsboro 2.2 WNW|m
+CMD|MD-AA-100|39.15|-76.55|Pasadena 2.3 N|m
+CMD|MD-AA-35|39.21|-76.66|Linthicum 0.4 ENE|m
+CMD|MD-AA-43|38.78|-76.54|Deale 0.9 SE|m
+CMD|MD-AA-65|39.08|-76.69|Odenton 1.0 N|m
+CMD|MD-AA-71|39.00|-76.68|Crofton 1.1 SSE|m
+CMD|MD-AA-84|38.96|-76.59|Riva 0.8 NNW|m
+CMD|MD-AA-91|39.07|-76.50|Arnold 1.6 N|m
+CMD|MD-AA-94|38.88|-76.66|Harwood 2.5 WNW|m
+CMD|MD-AA-98|38.94|-76.50|Annapolis 2.4 S|m
+CMD|MD-BC-1|39.36|-76.55|Hamilton 0.3 NE|m
+CMD|MD-BC-8|39.32|-76.61|Baltimore 1.1 N|m
+CMD|MD-BL-16|39.40|-76.62|Towson 0.8 SW|m
+CMD|MD-BL-25|39.37|-76.42|White Marsh 2.3 ESE|m
+CMD|MD-BL-28|39.45|-76.39|Kingsville 1.2 E|m
+CMD|MD-BL-52|39.44|-76.62|Timonium 0.2 NE|m
+CMD|MD-BL-69|39.41|-76.47|Perry Hall 0.3 ENE|m
+CMD|MD-BL-9|39.47|-76.53|Long Green 0.6 SW|m
+CMD|MD-CC-15|39.57|-75.99|Charlestown 0.4 WSW|m
+CMD|MD-CC-16|39.65|-75.89|Elkton 4.8 NW|m
+CMD|MD-CC-18|39.70|-75.84|Elkton 6.8 N|m
+CMD|MD-CC-21|39.49|-75.92|Chesapeake City 6.5 WSW|m
+CMD|MD-CC-23|39.38|-75.93|Cecilton 3.5 WSW|m
+CMD|MD-CL-10|38.86|-75.93|Denton 5.8 WSW|m
+CMD|MD-CV-17|38.65|-76.64|Huntingtown 2.9 NNW|m
+CMD|MD-CV-21|38.72|-76.57|North Beach 1.8 WNW|m
+CMD|MD-CV-28|38.57|-76.63|Prince Frederick 2.6 NW|m
+CMD|MD-CV-36|38.66|-76.68|Academy Hill 1.1 WSW|m
+CMD|MD-CV-7|38.55|-76.62|Prince Frederick 1.4 W|m
+CMD|MD-DR-10|38.60|-75.92|East New Market 0.0 WNW|m
+CMD|MD-DR-15|38.61|-75.89|Hurlock 1.9 SW|m
+CMD|MD-DR-7|38.57|-76.10|Cambridge 1.4 WNW|m
+CMD|MD-HR-11|39.54|-76.38|Bel Air 1.7 W|m
+CMD|MD-HR-23|39.70|-76.54|Norrisville 0.6 WSW|m
+CMD|MD-HR-28|39.59|-76.44|Jarrettsville 1.9 ESE|m
+CMD|MD-HR-41|39.61|-76.54|Jarrettsville 3.7 WNW|m
+CMD|MD-KN-12|39.23|-76.07|Chestertown 0.7 NNW|m
+CMD|MD-KN-13|39.21|-76.07|Chestertown 0.5 S|m
+CMD|MD-KN-4|39.32|-76.13|Worton 3.9 NW|m
+CMD|MD-PG-101|38.90|-76.68|Upper Marlboro 7.0 NE|m
+CMD|MD-QA-6|38.95|-76.16|Queenstown 2.6 S|m
+CMD|MD-SM-1|38.12|-76.37|Ridge 1.0 N|m
+CMD|MD-SM-22|38.21|-76.48|Great Mills 4.0 S|m
+CMD|MD-SM-27|38.30|-76.53|California 2.1 W|m
+CMD|MD-SS-18|37.98|-75.84|Crisfield 0.9 ENE|m
+CMD|MD-WC-26|38.45|-75.57|Delmar 0.3 ESE|m
+CMD|MD-WC-28|38.35|-75.48|Parsonsburg 2.7 S|m
+CMD|MD-WC-31|38.47|-75.71|Delmar 7.2 W|m
+CMD|MD-WC-9|38.39|-75.50|Parsonsburg 1.6 WNW|m
+CMD|MD-WR-14|38.17|-75.39|Snow Hill 0.4 S|m
+CMD|MD-WR-28|38.44|-75.06|Ocean City 4.6 NNW|m
+CMD|MD-WR-31|38.29|-75.16|Berlin 3.9 SE|m
+CMD|MD-WR-4|38.45|-75.13|Bishopville 3.1 E|m
+CNC|NC-BF-37|35.59|-76.67|Pantego 0.4 WSW|m
+CNC|NC-BF-43|35.41|-76.66|Belhaven 9.5 S|m
+CNC|NC-CC-10|36.08|-75.80|Point Harbor 0.2 WSW|m
+CNC|NC-CC-15|36.24|-75.87|Grandy 0.6 E|m
+CNC|NC-CW-20|36.01|-76.55|Edenton 4.3 SE|m
+CNC|NC-CW-57|36.06|-76.60|Edenton 0.5 NE|m
+CNC|NC-DR-102|36.05|-75.69|Kill Devil Hills 2.6 NNW|m
+CNC|NC-DR-103|35.84|-75.62|Wanchese 1.0 ENE|m
+CNC|NC-DR-106|35.89|-75.76|Manns Harbor 0.2 NW|m
+CNC|NC-DR-51|35.58|-75.46|Rodanthe 1.0 SSE|m
+CNC|NC-DR-62|35.93|-75.70|Manteo 2.8 NW|m
+CNC|NC-DR-69|36.13|-75.73|Southern Shores 0.5 NNE|m
+CNC|NC-DR-81|36.16|-75.75|Duck 0.7 SSE|m
+CNC|NC-DR-88|36.10|-75.74|Kitty Hawk 2.4 NW|m
+CNC|NC-DR-94|35.57|-75.46|Waves 0.3 E|m
+CNC|NC-DR-96|36.17|-75.75|Duck 0.3 ENE|m
+CNC|NC-GT-7|36.44|-76.70|Gatesville 3.7 ENE|m
+CNC|NC-HD-13|35.52|-76.00|Engelhard 0.8 NW|m
+CNC|NC-HD-15|35.41|-76.33|SQ Tower|m
+CNC|NC-PR-15|36.11|-76.42|Hertford 6.0 SSE|m
+CNC|NC-PR-19|36.24|-76.48|Hertford 4.2 N|m
+CNC|NC-PR-5|36.12|-76.43|Hertford 5.2 SSE|m
+CNC|NC-PS-1|36.30|-76.27|Elizabeth City 2.6 W|m
+CNC|NC-PS-22|36.34|-76.25|Elizabeth City 3.5 NNW|m
+CNC|NC-PS-27|36.22|-76.20|Elizabeth City 5.1 SSE|m
+CNC|NC-PS-30|36.30|-76.23|Elizabeth City 0.8 NW|m
+CNC|NC-TY-7|35.91|-76.34|Columbia 4.9 W|m
+CNJ|NJ-AT-11|39.37|-74.85|Estell Manor 4.0 WNW|m
+CNJ|NJ-AT-17|39.53|-74.65|Egg Harbor City 3.6 SW|m
+CNJ|NJ-AT-22|39.49|-74.46|Galloway Twp 0.9 E|m
+CNJ|NJ-AT-2|39.56|-74.80|Hamilton Twp 5.5 NW|m
+CNJ|NJ-AT-39|39.53|-74.64|Egg Harbor City 3.5 SW|m
+CNJ|NJ-AT-46|39.46|-74.51|Galloway Twp 2.9 SW|m
+CNJ|NJ-AT-49|39.34|-74.49|Ventnor City 0.5 SSW|m
+CNJ|NJ-AT-5|39.64|-74.83|Hammonton 3.3 WSW|m
+CNJ|NJ-AT-62|39.50|-74.45|Galloway Twp 1.5 ENE|m
+CNJ|NJ-AT-65|39.63|-74.80|Hammonton 2.8 SW|m
+CNJ|NJ-AT-67|39.57|-74.83|Folsom 1.9 SSE|m
+CNJ|NJ-AT-69|39.35|-74.57|Linwood 0.7 NNE|m
+CNJ|NJ-AT-9|39.33|-74.58|Linwood 0.7 SSW|m
+CNJ|NJ-BT-108|39.98|-74.68|Pemberton 1.0 NNE|m
+CNJ|NJ-BT-28|39.86|-74.82|Medford Lakes 0.6 W|m
+CNJ|NJ-BT-3|40.08|-74.82|Burlington 1.7 E|m
+CNJ|NJ-BT-4|39.97|-74.86|Mount Laurel Twp 2.5 ENE|m
+CNJ|NJ-BT-58|39.80|-74.90|Evesham Twp 4.2 S|m
+CNJ|NJ-BT-6|39.97|-74.93|Moorestown Twp 0.6 SE|m
+CNJ|NJ-BT-82|39.87|-74.83|Medford Twp 0.6 NNW|m
+CNJ|NJ-BT-83|40.15|-74.69|Bordentown 1.1 E|m
+CNJ|NJ-BT-85|40.03|-74.96|Riverside Twp 0.6 S|m
+CNJ|NJ-BT-89|39.91|-74.81|Medford Twp 3.3 N|m
+CNJ|NJ-BT-90|39.90|-74.91|Evesham Twp 2.6 NNW|m
+CNJ|NJ-BT-91|39.91|-74.67|Southampton Twp 2.3 E|m
+CNJ|NJ-BT-94|40.02|-74.86|Willingboro Twp 1.3 ESE|m
+CNJ|NJ-BT-98|39.98|-74.98|Cinnaminson Twp 1.4 SSE|m
+CNJ|NJ-CD-16|39.41|-75.04|Millville 1.5 NNE|m
+CNJ|NJ-CD-18|39.47|-75.10|Deerfield Twp 2.0 E|m
+CNJ|NJ-CD-1|39.48|-75.24|Upper Deerfield Twp 1.7 SW|m
+CNJ|NJ-CD-21|39.39|-75.08|Millville 1.1 W|m
+CNJ|NJ-CD-22|39.42|-75.13|Millville 4.4 WNW|m
+CNJ|NJ-CM-29|39.13|-74.85|Middle Twp 3.3 NNW|m
+CNJ|NJ-CM-30|39.17|-74.83|Dennis Twp 2.5 S|m
+CNJ|NJ-CM-34|39.14|-74.85|Middle Twp 4.2 NNW|m
+CNJ|NJ-CM-40|38.98|-74.95|Lower Twp 2.4 W|m
+CNJ|NJ-CM-43|38.99|-74.89|Lower Twp 1.3 ENE|m
+CNJ|NJ-CM-44|39.00|-74.89|Lower Twp 1.5 NNE|m
+CNJ|NJ-CM-46|39.24|-74.82|Woodbine 0.8 NW|m
+CNJ|NJ-CM-67|39.09|-74.87|Middle Twp 2.1 WNW|m
+CNJ|NJ-CM-69|39.18|-74.75|Dennis Twp 3.8 ESE|m
+CNJ|NJ-CM-70|39.10|-74.87|Middle Twp 2.1 WNW|m
+CNJ|NJ-CM-7|39.24|-74.82|Woodbine 0.8 NNW|m
+CNJ|NJ-CN-24|39.88|-75.09|Mount Ephraim 0.2 NNE|m
+CNJ|NJ-CN-34|39.88|-75.04|Barrington 0.8 NE|m
+CNJ|NJ-CN-39|39.91|-75.02|Cherry Hill Twp 1.6 WNW|m
+CNJ|NJ-CN-45|39.88|-74.98|Cherry Hill Twp 1.6 SSE|m
+CNJ|NJ-CN-49|39.91|-75.09|Collingswood 0.7 W|m
+CNJ|NJ-GL-1|39.73|-75.13|Pitman 0.1 W|m
+CNJ|NJ-GL-33|39.74|-75.12|Pitman 0.7 ENE|n
+CNJ|NJ-GL-41|39.64|-74.95|Monroe Twp 1.8 SE|m
+CNJ|NJ-GL-45|39.79|-75.15|Wenonah 0.2 SW|m
+CNJ|NJ-GL-50|39.71|-75.14|Glassboro 1.6 WNW|m
+CNJ|NJ-GL-53|39.82|-75.17|West Deptford Twp 1.9 SSE|m
+CNJ|NJ-GL-56|39.66|-74.98|Monroe Twp 0.6 WNW|m
+CNJ|NJ-GL-58|39.82|-75.25|Greenwich Twp 2.2 ESE|m
+CNJ|NJ-GL-62|39.68|-74.96|Monroe Twp 1.4 NNE|m
+CNJ|NJ-GL-65|39.81|-75.10|Deptford Twp 0.9 E|m
+CNJ|NJ-GL-6|39.59|-75.07|Franklin Twp 2.7 W|m
+CNJ|NJ-HN-10|40.51|-74.82|Raritan Twp 2.7 E|m
+CNJ|NJ-HN-12|40.63|-75.10|Holland Twp 2.6 NNE|m
+CNJ|NJ-HN-18|40.69|-74.86|Clinton Twp 3.9 N|m
+CNJ|NJ-HN-21|40.68|-74.84|Lebanon 2.8 N|m
+CNJ|NJ-HN-31|40.53|-75.06|Frenchtown 0.5 N|m
+CNJ|NJ-HN-32|40.62|-74.98|Union Twp 1.2 SW|m
+CNJ|NJ-HN-42|40.36|-74.94|Lambertville 0.6 SSE|m
+CNJ|NJ-HN-47|40.67|-74.93|Clinton 2.4 NNW|m
+CNJ|NJ-HN-48|40.49|-74.83|Raritan Twp 2.1 ESE|m
+CNJ|NJ-HN-62|40.55|-74.99|Franklin Twp 3.1 WSW|m
+CNJ|NJ-HN-75|40.64|-74.90|Clinton Twp 2.2 W|m
+CNJ|NJ-HN-80|40.60|-74.88|Lebanon 3.9 SW|m
+CNJ|NJ-HN-9|40.57|-74.94|Franklin Twp 0.4 W|m
+CNJ|NJ-MC-11|40.25|-74.78|Ewing Twp 1.6 SE|m
+CNJ|NJ-MC-17|40.26|-74.79|Ewing Twp 0.8 ESE|n
+CNJ|NJ-MC-29|40.28|-74.79|Ewing Twp 1.2 N|m
+CNJ|NJ-MC-2|40.23|-74.65|Hamilton Twp 2.3 NE|m
+CNJ|NJ-MC-44|40.36|-74.63|Princeton 2.3 E|m
+CNJ|NJ-MC-46|40.38|-74.77|Hopewell 0.4 SSW|m
+CNJ|NJ-MC-49|40.31|-74.77|Pennington 1.7 SE|m
+CNJ|NJ-MC-56|40.33|-74.63|West Windsor Twp 2.6 N|m
+CNJ|NJ-MC-62|40.32|-74.78|Pennington 0.5 ESE|m
+CNJ|NJ-MC-65|40.24|-74.65|Hamilton Twp 2.6 NNE|m
+CNJ|NJ-MC-70|40.29|-74.84|Ewing Twp 2.6 WNW|n
+CNJ|NJ-MD-103|40.33|-74.53|Cranbury Twp 1.7 NNW|m
+CNJ|NJ-MD-104|40.50|-74.42|Highland Park 0.4 NE|m
+CNJ|NJ-MD-110|40.32|-74.47|Monroe Twp 2.3 W|m
+CNJ|NJ-MD-111|40.33|-74.45|Monroe Twp 1.3 NW|m
+CNJ|NJ-MD-115|40.54|-74.38|Metuchen 0.9 W|m
+CNJ|NJ-MD-2|40.45|-74.51|North Brunswick Twp 1.5 W|m
+CNJ|NJ-MD-38|40.56|-74.37|Edison Twp 1.9 N|m
+CNJ|NJ-MD-43|40.56|-74.27|Woodbridge Twp 1.1 ESE|m
+CNJ|NJ-MD-45|40.58|-74.28|Woodbridge Twp 1.1 NNE|m
+CNJ|NJ-MD-63|40.44|-74.38|South River 0.3 WSW|m
+CNJ|NJ-MD-69|40.33|-74.55|Plainsboro Twp 1.8 ESE|m
+CNJ|NJ-MD-70|40.48|-74.41|New Brunswick 1.8 E|m
+CNJ|NJ-MD-78|40.44|-74.41|East Brunswick Twp 0.8 NNE|m
+CNJ|NJ-MD-93|40.47|-74.30|Sayreville 0.9 ENE|m
+CNJ|NJ-MD-94|40.38|-74.42|Helmetta 0.1 NE|m
+CNJ|NJ-MD-9|40.41|-74.57|South Brunswick Twp 3.1 NW|m
+CNJ|NJ-MN-105|40.21|-74.45|Millstone Twp 1.0 WSW|m
+CNJ|NJ-MN-10|40.30|-74.04|Eatontown 1.2 NE|m
+CNJ|NJ-MN-112|40.22|-74.27|Freehold Twp 1.4 E|m
+CNJ|NJ-MN-116|40.20|-74.03|Neptune City 0.1 E|m
+CNJ|NJ-MN-121|40.19|-74.05|Neptune Twp 1.4 S|m
+CNJ|NJ-MN-127|40.19|-74.52|Upper Freehold Twp 2.4 N|m
+CNJ|NJ-MN-12|40.32|-74.19|Colts Neck Twp 2.4 NW|m
+CNJ|NJ-MN-48|40.30|-74.00|Long Branch 0.5 W|m
+CNJ|NJ-MN-70|40.12|-74.52|Upper Freehold Twp 2.3 S|m
+CNJ|NJ-MS-114|40.67|-74.52|Long Hill Twp 1.9 WSW|m
+CNJ|NJ-OC-106|39.76|-74.11|Barnegat Light 0.6 N|m
+CNJ|NJ-OC-107|39.92|-74.20|Beachwood 0.7 S|m
+CNJ|NJ-OC-109|39.59|-74.35|Little Egg Harbor 0.5 WSW|m
+CNJ|NJ-OC-116|39.96|-74.24|Toms River Twp 4.2 WSW|m
+CNJ|NJ-OC-117|39.83|-74.19|Lacey Twp 4.1 ESE|m
+CNJ|NJ-OC-12|39.73|-74.29|Stafford Twp 2.1 NW|m
+CNJ|NJ-OC-13|40.09|-74.05|Point Pleasant Beach 0.5 SW|m
+CNJ|NJ-OC-56|39.88|-74.17|Berkeley Twp 2.7 SSE|m
+CNJ|NJ-OC-71|40.02|-74.30|Manchester Twp 5.6 NE|m
+CNJ|NJ-OC-74|39.65|-74.18|Surf City 0.8 SSW|m
+CNJ|NJ-SL-11|39.57|-75.46|Salem 0.6 ENE|m
+CNJ|NJ-SL-2|39.66|-75.33|Woodstown 0.6 NW|m
+CNJ|NJ-SM-105|40.63|-74.61|Bridgewater Twp 2.4 N|m
+CNJ|NJ-SM-11|40.66|-74.63|Bedminster Twp 2.9 ESE|m
+CNJ|NJ-SM-12|40.50|-74.49|Franklin Twp 3.8 ENE|m
+CNJ|NJ-SM-2|40.68|-74.55|Bernards Twp 0.9 ENE|m
+CNJ|NJ-SM-4|40.68|-74.57|Bernards Twp 0.6 NNW|m
+CNJ|NJ-SM-56|40.41|-74.62|Franklin Twp 5.9 SW|m
+CNJ|NJ-SM-63|40.50|-74.51|Franklin Twp 2.7 NE|m
+CNJ|NJ-SM-64|40.53|-74.58|Franklin Twp 3.9 NNW|m
+CNJ|NJ-SM-67|40.49|-74.51|Franklin Twp 2.4 ENE|m
+CNJ|NJ-SM-68|40.54|-74.60|Manville 0.6 W|m
+CNJ|NJ-SM-92|40.52|-74.57|Franklin Twp 3.4 NNW|m
+CNJ|NJ-SM-94|40.59|-74.48|Green Brook Twp 0.9 S|m
+CNJ|NJ-UN-10|40.69|-74.39|New Providence 0.8 ESE|m
+CNJ|NJ-UN-14|40.66|-74.34|Westfield 0.6 NE|m
+CNJ|NJ-UN-17|40.67|-74.31|Cranford Twp 1.1 NNW|m
+CNJ|NJ-UN-35|40.65|-74.28|Cranford Twp 1.1 ESE|m
+CNJ|NJ-UN-36|40.63|-74.29|Clark Twp 1.3 ENE|m
+CNJ|NJ-UN-39|40.61|-74.32|Clark Twp 0.7 SSW|m
+CNJ|NJ-UN-3|40.64|-74.27|Linden 2.2 NW|m
+CNJ|NJ-UN-47|40.66|-74.40|Scotch Plains Twp 2.3 NW|m
+CNJ|NJ-UN-49|40.61|-74.31|Clark Twp 0.9 S|m
+CNJ|NJ-UN-50|40.68|-74.42|Berkeley Heights Twp 0.5 NE|m
+CNJ|NJ-WR-1|40.66|-75.12|Greenwich Twp 1.6 S|m
+CNY|NY-KN-59|40.66|-73.98|Brooklyn 2.4 WSW|m
+CNY|NY-NS-34|40.67|-73.51|Wantagh 0.3 ESE|m
+CNY|NY-NS-46|40.70|-73.45|Massapequa Park 1.2 N|m
+CNY|NY-NS-65|40.66|-73.46|Massapequa 1.1 SE|m
+CNY|NY-NS-70|40.65|-73.52|Bellmore 0.9 SSE|m
+CNY|NY-QN-33|40.66|-73.84|Howard Beach 0.4 NNW|m
+CNY|NY-RC-18|40.54|-74.22|Staten Island 7.1 SW|m
+CNY|NY-RC-2|40.57|-74.13|Staten Island 1.4 SE|m
+CNY|NY-SF-62|40.67|-73.38|Copiague 0.4 ENE|m
+CNY|NY-SF-92|40.68|-73.41|Amityville 0.6 NNE|m
+CPA|PA-BK-26|40.31|-75.20|Doylestown 3.7 W|m
+CPA|PA-BK-33|40.46|-75.33|Quakertown 1.9 NNE|m
+CPA|PA-BK-35|40.22|-74.89|Langhorne 3.4 NNE|m
+CPA|PA-BK-39|40.38|-75.28|Perkasie 0.8 NE|m
+CPA|PA-BK-44|40.28|-75.18|Doylestown 3.4 SW|m
+CPA|PA-BK-52|40.31|-75.24|Hilltown 1.4 SW|m
+CPA|PA-BK-54|40.22|-74.80|Yardley 2.5 SE|m
+CPA|PA-BK-55|40.32|-75.30|Souderton 1.4 ENE|m
+CPA|PA-BK-58|40.09|-74.90|Croydon 0.4 SW|m
+CPA|PA-BK-63|40.20|-75.00|Churchville 0.3 SSW|m
+CPA|PA-BK-73|40.21|-74.99|Richboro 1.3 SSE|m
+CPA|PA-BK-76|40.21|-74.94|Newtown 1.6 S|m
+CPA|PA-BK-81|40.19|-75.06|Warminster 2.1 ESE|m
+CPA|PA-BK-85|40.29|-75.09|Furlong 0.9 SW|m
+CPA|PA-BR-21|40.47|-75.67|Alburtis 4.7 SW|m
+CPA|PA-BR-25|40.57|-75.99|Hamburg 0.7 NNW|m
+CPA|PA-BR-28|40.45|-76.01|Mohrsville 2.2 SW|m
+CPA|PA-BR-29|40.31|-76.01|Reading 4.7 WSW|m
+CPA|PA-BR-2|40.32|-75.99|Reading 3.5 SW|m
+CPA|PA-BR-31|40.36|-75.96|Reading 2.3 NW|m
+CPA|PA-BR-35|40.18|-75.92|New Morgan 1.8 WNW|m
+CPA|PA-BR-36|40.32|-75.88|Reading 2.9 ESE|m
+CPA|PA-BR-37|40.30|-75.96|Shillington 0.5 E|m
+CPA|PA-BR-41|40.42|-75.74|Fleetwood 4.8 ESE|m
+CPA|PA-BR-47|40.18|-75.81|Elverson 2.1 NE|m
+CPA|PA-BR-49|40.47|-75.98|Mohrsville 0.1 W|m
+CPA|PA-BR-50|40.41|-75.79|Fleetwood 3.6 SSE|m
+CPA|PA-BR-52|40.46|-75.72|Lyons 2.6 SE|m
+CPA|PA-BR-54|40.38|-75.80|Oley 0.9 SSW|m
+CPA|PA-BR-56|40.51|-76.19|Strausstown 1.5 N|m
+CPA|PA-BR-59|40.29|-75.88|Birdsboro 3.9 WNW|m
+CPA|PA-BR-8|40.33|-75.94|Reading 1.2 SW|m
+CPA|PA-CH-27|39.84|-75.64|Chadds Ford 3.1 SW|m
+CPA|PA-CH-29|40.11|-75.73|East Nantmeal 1.0 SSW|n
+CPA|PA-CH-35|40.14|-75.57|Phoenixville 2.9 W|m
+CPA|PA-CH-38|39.95|-75.98|Atglen 0.2 W|m
+CPA|PA-CH-41|39.80|-75.83|Wickerton 0.4 NW|m
+CPA|PA-CH-48|39.79|-75.94|Oxford 2.1 ENE|m
+CPA|PA-CH-49|40.01|-75.60|Exton 2.1 SE|m
+CPA|PA-CH-61|40.13|-75.54|Phoenixville 1.0 WSW|m
+CPA|PA-CH-63|39.92|-75.71|Unionville 2.2 NNE|m
+CPA|PA-CH-66|40.17|-75.64|Spring City 4.9 W|m
+CPA|PA-CH-70|39.75|-76.02|Oxford 2.9 SW|m
+CPA|PA-CH-78|39.82|-75.88|West Grove 2.9 W|m
+CPA|PA-CH-79|40.09|-75.59|Chester Springs 2.6 ENE|m
+CPA|PA-CH-9|39.93|-75.60|West Chester 2.4 SSE|m
+CPA|PA-DL-20|39.94|-75.44|Media 3.1 WNW|m
+CPA|PA-DL-24|39.93|-75.34|Springfield 0.1 NNW|m
+CPA|PA-DL-25|40.03|-75.36|Villanova 0.9 SW|m
+CPA|PA-DP-33|40.30|-76.67|Hershey 2.1 NW|m
+CPA|PA-DP-43|40.21|-76.66|Middletown 3.5 E|m
+CPA|PA-LB-17|40.33|-76.44|Lebanon 1.3 SW|m
+CPA|PA-LB-19|40.28|-76.60|Palmyra 2.1 S|m
+CPA|PA-LB-21|40.30|-76.39|Lebanon 3.1 SSE|m
+CPA|PA-LB-22|40.41|-76.42|Lebanon 4.8 N|m
+CPA|PA-LB-25|40.30|-76.61|Palmyra 0.9 SW|m
+CPA|PA-LB-28|40.40|-76.43|Lebanon 4.0 N|m
+CPA|PA-LB-30|40.32|-76.60|Palmyra 0.6 NW|m
+CPA|PA-LH-17|40.68|-75.59|Schnecksville 1.7 ENE|m
+CPA|PA-LH-19|40.63|-75.41|Bethlehem 2.5 W|m
+CPA|PA-LH-24|40.60|-75.53|Allentown 2.6 WNW|m
+CPA|PA-LH-39|40.67|-75.61|Schnecksville 0.8 ESE|m
+CPA|PA-LH-5|40.65|-75.65|Schnecksville 2.7 SW|m
+CPA|PA-LN-13|40.08|-76.41|Salunga-Landisville 1.1 SSE|m
+CPA|PA-LN-22|40.16|-76.31|Lititz 0.3 WNW|m
+CPA|PA-LN-25|40.08|-76.40|Landisville 1.2 ESE|m
+CPA|PA-LN-27|40.10|-76.31|Lancaster 3.9 N|m
+CPA|PA-LN-28|40.19|-76.19|Ephrata 0.6 NW|m
+CPA|PA-LN-32|40.18|-76.17|Ephrata 0.9 E|m
+CPA|PA-LN-40|39.80|-76.22|Peach Bottom 3.4 N|m
+CPA|PA-LN-51|40.15|-76.59|Elizabethtown 0.8 ESE|m
+CPA|PA-LN-7|40.06|-76.41|Lancaster 5.8 WNW|m
+CPA|PA-MT-108|40.35|-75.52|Red Hill 2.7 SW|m
+CPA|PA-MT-111|40.36|-75.52|Pennsburg 2.4 SSW|m
+CPA|PA-MT-117|40.09|-75.13|Jenkintown 0.2 SSE|m
+CPA|PA-MT-123|40.12|-75.17|Glenside 1.1 NW|m
+CPA|PA-MT-133|40.14|-75.10|Willow Grove 0.9 ESE|m
+CPA|PA-MT-135|40.26|-75.63|Pottstown 0.8 NE|m
+CPA|PA-MT-13|40.17|-75.30|Blue Bell 2.3 NW|m
+CPA|PA-MT-143|39.99|-75.28|Penn Wynne 0.5 NNW|m
+CPA|PA-MT-146|40.10|-75.13|Jenkintown 0.3 NNE|m
+CPA|PA-MT-150|40.27|-75.28|Hatfield 1.3 ESE|m
+CPA|PA-MT-151|40.12|-75.19|Oreland 0.5 NW|m
+CPA|PA-MT-154|40.20|-75.48|Trappe 0.6 N|m
+CPA|PA-MT-155|40.13|-75.11|Willow Grove 1.1 SSE|m
+CPA|PA-MT-156|40.00|-75.27|Wynnewood 0.4 E|m
+CPA|PA-MT-159|40.09|-75.10|Rydal 1.0 SSE|m
+CPA|PA-MT-160|40.33|-75.51|Green Lane 2.2 WSW|m
+CPA|PA-MT-163|40.10|-75.09|Rockledge 1.1 N|m
+CPA|PA-MT-166|40.14|-75.13|Willow Grove 0.6 SW|m
+CPA|PA-MT-167|40.00|-75.26|Narberth 0.7 S|m
+CPA|PA-MT-16|40.21|-75.30|North Wales 1.3 WSW|m
+CPA|PA-MT-170|40.14|-75.29|Plymouth Meeting 1.9 NNW|m
+CPA|PA-MT-171|40.28|-75.32|Hatfield 0.9 W|m
+CPA|PA-MT-172|40.17|-75.19|Ambler 1.7 ENE|m
+CPA|PA-MT-20|40.20|-75.41|Skippack 1.4 SSW|m
+CPA|PA-MT-48|40.01|-75.30|Ardmore 0.5 NW|m
+CPA|PA-MT-51|40.24|-75.38|Harleysville 2.9 S|m
+CPA|PA-MT-56|40.27|-75.33|Hatfield 2.0 WSW|m
+CPA|PA-MT-67|40.15|-75.20|Fort Washington 0.8 NW|m
+CPA|PA-MT-6|40.28|-75.30|Hatfield 0.1 SSW|m
+CPA|PA-MT-72|40.20|-75.29|North Wales 1.3 SW|m
+CPA|PA-MT-7|40.26|-75.41|Harleysville 2.1 SW|m
+CPA|PA-MT-85|40.20|-75.36|Skippack 2.6 ESE|m
+CPA|PA-MT-87|40.31|-75.45|Harleysville 3.9 WNW|m
+CPA|PA-MT-91|40.20|-75.45|Collegeville 0.8 NNE|m
+CPA|PA-NH-12|40.65|-75.39|Bethlehem 1.8 NW|m
+CPA|PA-PH-12|40.03|-75.11|Philadelphia 2.1 NE|m
+CPA|PA-PH-2|40.07|-75.07|Rockledge 1.3 SE|m
+CPA|PA-PH-34|39.96|-75.15|Philadelphia 3.6 SSW|m
+CPA|PA-PH-6|40.05|-75.22|Wyndmoor 3.0 SSW|m
+CPA|PA-PH-8|40.02|-75.18|Philadelphia 2.7 WNW|m
+CPA|PA-SC-10|40.60|-76.10|Auburn 0.1 WNW|m
+CPA|PA-SC-12|40.58|-76.20|Schuylkill Haven 3.6 SSW|m
+CPA|PA-SC-13|40.69|-76.21|Pottsville 0.6 NNE|m
+CPA|PA-SC-4|40.63|-76.40|Tremont 0.4 NNW|m
+CPA|PA-SC-8|40.64|-76.55|Valley View 0.5 W|m
+CPA|PA-YR-20|40.05|-76.69|Mount Wolf 1.0 SE|m
+CPA|PA-YR-35|39.96|-76.57|Yorkana 1.4 SE|m
+CPA|PA-YR-38|39.75|-76.59|Stewartstown 0.5 S|m
+CVA|VA-AC-16|37.76|-75.59|Metompkin 0.9 SE|m
+CVA|VA-AC-20|37.71|-75.71|Tasley 0.5 SW|m
+CVA|VA-AC-23|37.94|-75.35|Chincoteague 0.6 SE|m
+CVA|VA-AC-8|38.01|-75.40|Greenbackville 0.4 WNW|m
+CVA|VA-CSC-15|36.69|-76.28|Chesapeake 1.8 NE|m
+CVA|VA-CSC-17|36.75|-76.21|Chesapeake 7.3 NE|m
+CVA|VA-CSC-26|36.72|-76.33|Chesapeake 3.1 NNW|m
+CVA|VA-CSC-32|36.68|-76.24|Chesapeake 3.9 E|m
+CVA|VA-CSC-38|36.56|-76.27|Chesapeake 8.5 SSE|m
+CVA|VA-CSC-40|36.74|-76.22|Chesapeake 6.7 NE|m
+CVA|VA-GC-11|37.53|-76.61|Gloucester Courthouse 9.3 NNW|m
+CVA|VA-GC-12|37.26|-76.50|Gloucester Point 0.6 S|m
+CVA|VA-GC-15|37.41|-76.65|Gloucester Courthouse 6.6 W|m
+CVA|VA-GC-16|37.31|-76.56|Gloucester Point 4.7 NW|m
+CVA|VA-GC-23|37.38|-76.52|Gloucester Courthouse 2.1 S|m
+CVA|VA-GC-24|37.38|-76.45|Ware Neck 1.6 SSE|m
+CVA|VA-GC-25|37.50|-76.47|Gloucester Courthouse 7.1 NNE|m
+CVA|VA-GC-27|37.42|-76.46|Gloucester Courthouse 3.8 ENE|m
+CVA|VA-GC-28|37.33|-76.45|Gloucester Point 5.3 NNE|m
+CVA|VA-GC-30|37.33|-76.45|Gloucester Point 5.1 NNE|m
+CVA|VA-GC-34|37.39|-76.46|Gloucester 3.9 ESE|m
+CVA|VA-GC-4|37.46|-76.54|Gloucester Courthouse 3.5 NNW|m
+CVA|VA-GC-8|37.37|-76.55|Gloucester Courthouse 3.3 SSW|m
+CVA|VA-HMC-18|37.05|-76.36|Hampton 3.4 W|m
+CVA|VA-HMC-21|36.99|-76.39|Hampton 6.3 SW|m
+CVA|VA-HMC-25|37.04|-76.44|Hampton 8.2 W|m
+CVA|VA-HMC-29|37.07|-76.31|Hampton 1.8 NNW|m
+CVA|VA-HMC-7|37.06|-76.44|Hampton 8.1 W|m
+CVA|VA-IW-10|36.93|-76.60|Smithfield 3.6 SSE|m
+CVA|VA-IW-22|37.09|-76.66|Smithfield 7.7 NNW|m
+CVA|VA-IW-24|36.98|-76.63|Smithfield 0.5 WSW|m
+CVA|VA-IW-27|36.99|-76.60|Smithfield 0.9 NE|m
+CVA|VA-LN-1|37.72|-76.52|Urbanna 6.2 NNE|m
+CVA|VA-LN-4|37.79|-76.63|Lancaster 9.0 W|m
+CVA|VA-LN-5|37.72|-76.42|Kilmarnock 2.0 WNW|m
+CVA|VA-LN-6|37.67|-76.40|Irvington 1.4 NE|m
+CVA|VA-LN-7|37.72|-76.46|Kilmarnock 4.1 W|m
+CVA|VA-MT-1|37.37|-76.31|Port Haywood 1.0 SE|m
+CVA|VA-MT-8|37.33|-76.29|Bavon 0.1 W|m
+CVA|VA-MX-11|37.61|-76.50|Locust Hill 1.0 NE|m
+CVA|VA-MX-13|37.55|-76.35|Deltaville 0.8 W|m
+CVA|VA-MX-4|37.61|-76.49|Locust Hill 1.1 ENE|m
+CVA|VA-MX-7|37.54|-76.50|Hartfield 2.9 W|m
+CVA|VA-ND-10|37.79|-76.33|Kilmarnock 5.9 NNE|m
+CVA|VA-ND-12|37.85|-76.38|Burgess 2.9 SW|m
+CVA|VA-ND-2|37.99|-76.51|Lottsburg 2.3 NNE|m
+CVA|VA-ND-5|37.87|-76.42|Heathsville 4.6 SE|m
+CVA|VA-NH-2|37.46|-75.92|Franktown 2.6 WSW|m
+CVA|VA-NH-3|37.42|-75.98|Eastville 5.0 NNW|m
+CVA|VA-NNC-22|37.05|-76.49|Newport News 1.8 SE|m
+CVA|VA-NNC-34|37.06|-76.51|Newport News 1.0 S|m
+CVA|VA-NNC-4|37.08|-76.45|Newport News 3.3 E|m
+CVA|VA-NNC-7|37.06|-76.47|Newport News 2.7 ESE|m
+CVA|VA-NRC-17|36.94|-76.26|Norfolk 1.6 NNW|m
+CVA|VA-PQC-3|37.12|-76.39|Poquoson 6.1 WSW|m
+CVA|VA-PRC-13|36.84|-76.35|Portsmouth 1.4 S|m
+CVA|VA-PRC-2|36.80|-76.33|Portsmouth 4.1 SSE|m
+CVA|VA-SFC-12|36.74|-76.66|Suffolk 2.9 NNW|m
+CVA|VA-SFC-22|36.88|-76.44|Portsmouth 5.1 WNW|m
+CVA|VA-SFC-33|36.84|-76.51|Suffolk 11.6 NE|m
+CVA|VA-SFC-34|36.82|-76.64|Suffolk 8.1 N|m
+CVA|VA-SFC-7|36.89|-76.53|Suffolk 13.9 NNE|m
+CVA|VA-VBC-13|36.77|-76.04|Virginia Beach 2.4 N|m
+CVA|VA-VBC-21|36.75|-75.99|Virginia Beach 3.1 ENE|m
+CVA|VA-VBC-30|36.78|-76.14|Virginia Beach 6.0 WNW|m
+CVA|VA-VBC-57|36.74|-75.99|Virginia Beach 3.2 E|m
+CVA|VA-VBC-58|36.86|-76.12|Virginia Beach 9.1 NNW|m
+CVA|VA-VBC-60|36.86|-76.03|Virginia Beach 8.5 N|m
+CVA|VA-VBC-68|36.85|-76.08|Virginia Beach 8.2 NNW|m
+CVA|VA-VBC-80|36.87|-75.98|Virginia Beach 9.8 NNE|m
+CVA|VA-VBC-81|36.89|-76.03|Virginia Beach 10.4 N|m
+CVA|VA-VBC-83|36.77|-76.06|Virginia Beach 2.5 NNW|m
+CVA|VA-VBC-91|36.83|-76.00|Virginia Beach 7.0 NNE|m
+CVA|VA-VBC-95|36.77|-76.00|Virginia Beach 3.1 NE|m
+CVA|VA-WLC-19|37.27|-76.63|Williamsburg 4.3 E|m
+CVA|VA-WLC-2|37.28|-76.68|Williamsburg 1.4 ENE|m
+CVA|VA-WM-6|38.11|-76.62|Hague 3.5 NE|m
+CVA|VA-YR-14|37.15|-76.45|Yorktown 6.8 SE|m
+CVA|VA-YR-16|37.17|-76.42|Yorktown 6.9 SE|m
+CVA|VA-YR-1|37.14|-76.45|Newport News 5.8 NE|m
+CVA|VA-YR-27|37.17|-76.45|Grafton 1.3 ENE|m
+ODE|BRDD1|38.72|-75.55|Bridgeville 3ESE|m
+OMD|CYLM2|39.35|-76.65|CYLBUR|m
+OMD|SALM2|38.33|-75.52|Salisbury 5SE|n
+OMD|STVM2|38.97|-76.34|STEVENSVILLE|m
+ONJ|CPMN4|38.95|-74.93|CAPE MAY|m
+ONJ|ESMN4|39.40|-74.73|ESTELL MANOR|m
+ONJ|EWEN4|40.26|-74.79|Ewing 1ESE|n
+ONJ|HGTN4|40.27|-74.57|HIGHTSTOWN|m
+ONJ|HMTN4|39.63|-74.75|Hammonton|m
+ONJ|LBRN4|40.27|-74.00|Oakhurst|m
+ONJ|MORN4|39.97|-74.97|MOORESTOWN|m
+ONJ|MSQN4|40.13|-74.05|MANASQUAN|m
+ONJ|NBRN4|40.47|-74.43|NEW BRUNSWICK|m
+ONJ|PENN4|39.93|-75.00|PENNSAUKEN|n
+ONJ|PNTN4|40.31|-74.77|Pennington 2SE|m
+ONJ|RGLN4|40.59|-75.19|RIEGELSVILLE|m
+ONJ|TSCN4|40.28|-74.84|Ewing 3WNW|n
+OPA|CSHP1|40.07|-75.32|CONSHOHOCKEN|m
+OPA|LEVP1|40.15|-74.83|Levittown|m
+OPA|NHDP1|40.08|-76.07|NEW HOLLAND|n
+OPA|NRSP1|40.11|-75.34|NORRISTOWN|m
+OPA|OAKP1|40.15|-74.93|OAKFORD|n
+OPA|PLVP1|40.38|-76.03|BLUE MARSH LAKE|m
+OPA|SRVP1|40.38|-75.33|SEWAGE PLANT OUTSIDE AND .25MI AT PA|m
+OPA|WGVP1|40.14|-75.13|Willow Grove|m
+OVA|NFKV2|36.87|-76.23|NORFOLK|n
+OVA|SUFV2|36.73|-76.60|SUFFOLK|n

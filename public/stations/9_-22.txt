@@ -1,0 +1,1005 @@
+AIL|1H2|39.07|-88.53|EFFINGHAM|a
+AIL|AJG|38.61|-87.73|Mount Carmel|a
+AIL|CMI|40.03|-88.28|Champaign - Willard|a
+AIL|LWV|38.76|-87.61|LAWRENCEVILLE|a
+AIL|MTO|39.48|-88.28|MATTOON/CHARLEST|a
+AIN|2R2|39.75|-86.48|Henricks County|a
+AIN|BMG|39.15|-86.62|Bloomington|a
+AIN|EVV|38.04|-87.52|EVANSVILLE|na
+AIN|EYE|39.83|-86.30|INDIANAPOLIS|a
+AIN|GEZ|39.58|-85.80|SHELBYVILLE|a
+AIN|HNB|38.25|-86.95|HUNTINGBURG|a
+AIN|HUF|39.45|-87.31|TERRE HAUTE|a
+AIN|IMS|38.76|-85.47|Madison|a
+AIN|IND|39.71|-86.30|INDIANAPOLIS|na
+AIN|JVY|38.37|-85.74|Jefferson|a
+AIN|LAF|40.41|-86.93|LAFAYETTE|a
+AIN|MIE|40.24|-85.40|MUNCIE|a
+AIN|MQJ|39.84|-85.90|Indianapolis Mount Comfort|a
+AIN|OKK|40.53|-86.06|KOKOMO|a
+AKY|27K|38.23|-84.43|Georgetown|a
+AKY|BWG|36.96|-86.42|BOWLING GREEN|na
+AKY|BYL|36.80|-84.20|Williamsburg|a
+AKY|CVG|39.04|-84.67|Cincinnati / N Kentucky Intl|na
+AKY|EKQ|36.86|-84.86|Monticello|a
+AKY|FFT|38.18|-84.90|CAPITAL CITY AIRPORT/FRANKFORT|a
+AKY|FTK|37.91|-85.97|FORT KNOX/GODMAN|a
+AKY|IOB|38.06|-83.98|Mount Sterling|a
+AKY|JKL|37.59|-83.31|JACKSON/J. CARROLL|na
+AKY|LEX|38.04|-84.61|LEXINGTON/BLUEGRASS|na
+AKY|LOU|38.23|-85.66|LOUISVILLE/BOWMAN|a
+AKY|LOZ|37.09|-84.08|LONDON-CORBIN ARPT|a
+AKY|OWB|37.74|-87.17|OWENSBORO/DAVIESS|a
+AKY|SDF|38.18|-85.73|Louisville Intl|na
+AOH|DAY|39.91|-84.22|DAYTON|na
+AOH|ILN|39.42|-83.82|WILMINGTON|na
+AOH|LUK|39.10|-84.42|CINCINNAT/LUNKEN|a
+AOH|MGY|39.59|-84.22|DAYTON|a
+AOH|SGH|39.84|-83.84|Springfield|a
+ATN|BNA|36.12|-86.69|NASHVILLE METRO|na
+ATN|CKV|36.62|-87.42|CLARKSVILLE/OUTLAW|a
+ATN|CSV|35.95|-85.08|CROSSVILLE MEMORIAL|a
+ATN|OQT|36.02|-84.23|OAK RIDGE|a
+ATN|TYS|35.82|-83.99|KNOXVILLE MUNICIPAL|na
+CIL|IL-CE-13|39.49|-88.19|Charleston 0.8 NW|m
+CIL|IL-CE-17|39.48|-88.41|Mattoon 2.1 W|m
+CIL|IL-CP-109|40.06|-88.25|Savoy 0.6 SSE|m
+CIL|IL-CP-111|40.12|-88.26|Champaign 0.6 NNE|m
+CIL|IL-CP-112|40.26|-88.34|Mahomet 5.5 NE|m
+CIL|IL-CP-118|39.97|-88.35|Sadorus 0.2 WSW|m
+CIL|IL-CP-122|40.09|-88.29|Champaign 2.2 SW|m
+CIL|IL-CP-126|40.12|-88.16|Urbana 2.6 ENE|m
+CIL|IL-CP-132|40.08|-88.19|Urbana 2.4 SSE|m
+CIL|IL-CP-135|40.09|-88.17|Urbana 2.2 SE|m
+CIL|IL-CP-136|40.23|-88.36|Mahomet 3.0 NE|m
+CIL|IL-CP-137|40.12|-88.02|St. Joseph 1.1 ENE|m
+CIL|IL-CP-138|40.20|-88.42|Mahomet 1.0 NW|m
+CIL|IL-CP-139|40.20|-88.37|Mahomet 1.6 E|m
+CIL|IL-CP-140|40.24|-88.46|Mansfield 3.2 NE|m
+CIL|IL-CP-143|40.12|-88.26|Champaign 0.3 NNE|m
+CIL|IL-CP-147|40.12|-88.31|Champaign 2.6 WNW|m
+CIL|IL-CP-148|40.08|-88.26|Champaign 2.2 SSE|m
+CIL|IL-CP-14|40.01|-88.15|Philo 0.3 NE|m
+CIL|IL-CP-150|40.12|-88.17|Urbana 1.9 ENE|m
+CIL|IL-CP-151|40.11|-88.22|Urbana 0.5 W|m
+CIL|IL-CP-153|40.35|-88.31|Dewey 2.70 NW|m
+CIL|IL-CP-159|40.32|-88.14|Rantoul 1.2 NE|m
+CIL|IL-CP-163|40.20|-88.41|Mahomet 0.5 NNW|m
+CIL|IL-CP-165|40.08|-88.25|Champaign 2.3 SSE|m
+CIL|IL-CP-173|40.11|-88.26|Champaign 0.4 SSE|m
+CIL|IL-CP-174|40.09|-88.20|Urbana 1.5 S|m
+CIL|IL-CP-175|40.10|-88.21|Urbana 0.9 S|m
+CIL|IL-CP-177|40.15|-88.12|Urbana 5.4 ENE|m
+CIL|IL-CP-178|40.06|-88.25|Savoy 0.5 SE|m
+CIL|IL-CP-181|40.04|-87.96|Homer 0.5 NNE|m
+CIL|IL-CP-182|40.11|-88.20|Urbana 0.5 ESE|m
+CIL|IL-CP-1|40.06|-87.96|Homer 2.0 N|m
+CIL|IL-CP-28|40.09|-88.27|Champaign 1.3 SSW|m
+CIL|IL-CP-37|40.04|-88.07|Sidney 0.9 N|m
+CIL|IL-CP-49|40.06|-88.24|Champaign 3.5 SSE|m
+CIL|IL-CP-50|40.04|-88.29|Savoy 2.6 WSW|m
+CIL|IL-CP-59|40.22|-88.39|Mahomet 1.7 NNE|m
+CIL|IL-CP-62|40.08|-88.27|Champaign 2.5 S|m
+CIL|IL-CP-64|40.08|-88.24|Champaign 2.4 SSE|m
+CIL|IL-CP-72|40.06|-87.95|Homer 2.1 NNE|m
+CIL|IL-CP-80|40.02|-88.00|Homer 2.0 WSW|m
+CIL|IL-CP-82|40.08|-88.25|Savoy 0.9 N|m
+CIL|IL-CP-89|40.11|-88.26|Champaign 0.3 ESE|m
+CIL|IL-CP-93|40.08|-88.26|Champaign 2.2 S|m
+CIL|IL-CW-3|39.11|-87.67|Hutsonville 0.3 WNW|m
+CIL|IL-DG-11|39.81|-88.28|Tuscola 0.6 NNE|m
+CIL|IL-DG-15|39.79|-87.98|Newman 0.3 SE|m
+CIL|IL-DW-8|40.23|-88.69|Farmer City 2.6 WSW|m
+CIL|IL-ED-15|39.52|-87.67|Paris 6.7 S|m
+CIL|IL-EF-10|39.03|-88.57|Watson 0.3 NE|m
+CIL|IL-EF-32|39.15|-88.62|Effingham 4.2 WNW|m
+CIL|IL-EF-35|39.21|-88.68|Shumway 2.1 NW|m
+CIL|IL-EF-6|39.13|-88.59|Effingham 2.3 WNW|m
+CIL|IL-EW-3|38.37|-88.06|Albion 0.2 SW|m
+CIL|IL-EW-4|38.38|-88.03|Albion 1.4 E|m
+CIL|IL-EW-5|38.52|-88.01|West Salem 0.2 E|m
+CIL|IL-FD-9|40.48|-88.43|Gibson City 3.0 WNW|m
+CIL|IL-GL-4|37.70|-88.23|Junction 1.7 SSE|m
+CIL|IL-GL-7|37.87|-88.34|Omaha 2.6 SW|m
+CIL|IL-HM-3|38.08|-88.62|McLeansboro 4.9 W|m
+CIL|IL-HM-4|38.02|-88.42|McLeansboro 7.8 SE|m
+CIL|IL-HM-5|38.25|-88.52|Wayne City 8.0 SSE|m
+CIL|IL-HR-4|37.60|-88.37|Herod 4.1 ENE|m
+CIL|IL-IR-26|40.62|-87.96|Buckley 4.0 ENE|m
+CIL|IL-JS-5|39.12|-88.03|Yale 0.1 SSW|m
+CIL|IL-LW-3|38.72|-87.71|Lawrenceville 1.4 W|m
+CIL|IL-LW-6|38.71|-87.88|Sumner 1.0 SW|m
+CIL|IL-MC-3|37.16|-88.50|Brookport 7.3 ENE|m
+CIL|IL-MC-4|37.19|-88.69|Metropolis 2.9 NNE|m
+CIL|IL-MCL-2|40.47|-88.62|Arrowsmith 1.7 NNE|m
+CIL|IL-MCL-30|40.37|-88.49|Saybrook 4.3 SSE|m
+CIL|IL-MU-8|39.77|-88.65|Lovington 4.1 NNW|m
+CIL|IL-PT-15|40.17|-88.47|Mahomet 3.6 WSW|m
+CIL|IL-PT-1|40.07|-88.54|Monticello 3.5 NNE|m
+CIL|IL-PT-25|40.08|-88.65|De Land 2.7 S|m
+CIL|IL-PT-26|39.91|-88.56|Bement 1.5 SE|m
+CIL|IL-PT-6|39.99|-88.69|Monticello 6.5 WSW|m
+CIL|IL-PT-8|40.14|-88.48|White Heath 3.7 NNE|m
+CIL|IL-RC-6|38.75|-88.07|Olney 1.5 NE|m
+CIL|IL-RC-7|38.83|-88.06|Dundas 1.4 E|m
+CIL|IL-SL-1|37.80|-88.53|Harrisburg 4.6 NNE|m
+CIL|IL-SL-4|37.80|-88.39|Eldorado 2.9 ESE|m
+CIL|IL-SL-7|37.78|-88.52|Harrisburg 3.5 NNE|m
+CIL|IL-VR-14|40.15|-87.63|Danville 0.6 NW|m
+CIL|IL-VR-25|40.46|-87.66|Hoopeston 0.6 E|m
+CIL|IL-VR-30|40.15|-87.62|Danville 0.7 NNW|m
+CIL|IL-VR-33|40.19|-87.67|Danville 4.2 NW|m
+CIL|IL-VR-35|39.98|-87.64|Georgetown 0.5 NNW|m
+CIL|IL-VR-38|40.18|-87.65|Danville 3.1 NNW|m
+CIL|IL-VR-42|40.12|-87.88|Fithian 0.6 NNW|m
+CIL|IL-VR-45|40.10|-87.83|Fithian 2.6 ESE|m
+CIL|IL-VR-46|40.21|-87.78|Collison 2.0 SE|m
+CIL|IL-VR-49|40.10|-87.77|Oakwood 0.5 SSE|m
+CIL|IL-VR-4|40.26|-87.67|Henning 3.4 SSE|m
+CIL|IL-WB-3|38.45|-87.83|Mount Carmel 4.2 NW|m
+CIL|IL-WH-4|38.17|-88.01|Crossville 3.0 E|m
+CIN|IN-BL-7|40.51|-85.43|Hartford City 4.8 NW|m
+CIN|IN-BN-10|40.12|-86.46|Lebanon 4.5 NNE|m
+CIN|IN-BN-33|40.10|-86.47|Lebanon 3.7 N|m
+CIN|IN-BN-35|40.05|-86.56|Lebanon 4.4 W|m
+CIN|IN-BN-53|40.01|-86.29|Zionsville 4.3 NNW|m
+CIN|IN-BN-55|39.95|-86.27|Zionsville 0.5 ESE|m
+CIN|IN-BN-65|39.96|-86.28|Zionsville 0.5 NNW|m
+CIN|IN-BN-66|39.92|-86.43|Lebanon 9.1 SSE|m
+CIN|IN-BN-68|39.93|-86.63|Jamestown 0.2 NNE|m
+CIN|IN-BR-5|39.28|-86.22|(W9DBA) Morgantown 6.7 SSE|m
+CIN|IN-BR-6|39.14|-86.12|Nashville 7.8 SE|m
+CIN|IN-BR-7|39.32|-86.12|Princes Lakes 2.2 SSW|m
+CIN|IN-BR-8|39.21|-86.29|Nashville 3.0 WNW|m
+CIN|IN-BW-16|39.24|-85.90|Columbus 1.9 NNE|m
+CIN|IN-BW-22|39.17|-85.96|Columbus 3.6 SW|m
+CIN|IN-BW-24|39.35|-85.84|Hope 5.2 NW|m
+CIN|IN-BW-27|39.22|-85.87|Columbus 2.1 ENE|m
+CIN|IN-BW-31|39.11|-85.94|Columbus 7.2 SSW|m
+CIN|IN-BW-32|39.24|-85.91|Columbus 1.7 N|m
+CIN|IN-BW-35|39.05|-86.06|Seymour 11.1 NW|m
+CIN|IN-CK-18|38.31|-85.74|Jeffersonville 0.8 NW|m
+CIN|IN-CK-35|38.54|-85.72|Henryville 2.6 E|m
+CIN|IN-CK-38|38.29|-85.70|Jeffersonville 1.6 ESE|m
+CIN|IN-CK-41|38.30|-85.69|Jeffersonville 2.7 ENE|m
+CIN|IN-CK-6|38.49|-85.67|Charlestown 2.6 N|m
+CIN|IN-CL-14|40.35|-86.49|Frankfort 4.9 NNE|m
+CIN|IN-CL-18|40.34|-86.66|Mulberry 0.6 SSE|m
+CIN|IN-CL-19|40.27|-86.50|Frankfort 0.9 SSE|m
+CIN|IN-CL-21|40.19|-86.43|Kirklin 3.7 W|m
+CIN|IN-CW-14|38.29|-86.28|Milltown 3.6 S|m
+CIN|IN-CW-3|38.32|-86.34|Milltown 3.7 WSW|m
+CIN|IN-CW-9|38.23|-86.53|English 7.9 SSW|m
+CIN|IN-CY-13|39.51|-87.13|Brazil 1.2 SSW|m
+CIN|IN-CY-4|39.18|-87.14|Jasonville 4.0 ENE|m
+CIN|IN-CY-5|39.27|-87.11|Clay City 0.4 SE|m
+CIN|IN-DB-11|38.38|-86.78|(KA9GDW)Celestine 0.3 WSW|m
+CIN|IN-DB-17|38.25|-87.04|(KC9KAS)Holland 0.2 W|m
+CIN|IN-DB-18|38.31|-86.73|Birdseye 1.6 W|m
+CIN|IN-DB-19|38.48|-87.02|Otwell 4.4 ENE|m
+CIN|IN-DB-1|38.30|-86.95|Huntingburg 0.4 ESE|m
+CIN|IN-DB-22|38.22|-86.85|Ferdinand 0.5 ESE|m
+CIN|IN-DB-7|38.49|-87.04|Jasper 8.8 NW|m
+CIN|IN-DC-6|39.29|-85.57|(KB9CIY)Greensburg 6.0 SW|m
+CIN|IN-DL-12|40.19|-85.49|Yorktown 1.1 NNW|m
+CIN|IN-DL-19|40.19|-85.49|(KC9RVL) Yorktown 1.2 NNW|m
+CIN|IN-DL-1|40.31|-85.42|Eaton 4.0 SW|m
+CIN|IN-DL-25|40.09|-85.35|(K9CJC) Springport 3.5 NE|m
+CIN|IN-DL-26|40.08|-85.34|(K9TKO) Springport 3.6 NE|m
+CIN|IN-DL-43|40.22|-85.40|(KD9GQA)Muncie 1.7 N|m
+CIN|IN-DL-47|40.19|-85.45|Muncie 3.2 W|m
+CIN|IN-DL-57|40.17|-85.42|(KA9KAI) Muncie 2.5 SSW|m
+CIN|IN-DL-64|40.17|-85.38|Muncie 2.2 SSE|m
+CIN|IN-DL-66|40.21|-85.35|Muncie 2.6 ENE|m
+CIN|IN-DL-67|40.19|-85.48|Muncie 4.8 W|m
+CIN|IN-DR-13|39.25|-84.89|(WD8NMZ)Bright 3.5 NNW|m
+CIN|IN-DR-15|39.12|-84.92|Lawrenceburg 3.1 WNW|m
+CIN|IN-DR-17|39.10|-85.00|Moores Hill 5.1 E|m
+CIN|IN-DR-25|39.03|-84.97|Aurora 4.6 SW|m
+CIN|IN-DR-3|39.07|-84.98|Aurora 3.9 W|m
+CIN|IN-DV-12|38.78|-87.16|Plainville 1.3 S|m
+CIN|IN-DV-17|38.62|-87.14|Washington 3.3 SE|m
+CIN|IN-DV-1|38.68|-87.19|Washington 1.5 NW|m
+CIN|IN-DV-25|38.84|-86.97|Odon 0.8 E|m
+CIN|IN-FD-22|38.32|-85.90|Galena 3.0 SE|m
+CIN|IN-FD-2|38.38|-85.87|Galena 4.3 ENE|m
+CIN|IN-FD-30|38.34|-86.01|Greenville 2.6 SSW|m
+CIN|IN-FD-34|38.35|-85.77|New Albany 4.6 NE|m
+CIN|IN-FD-38|38.32|-85.87|Floyds Knobs 0.3 E|m
+CIN|IN-FD-39|38.37|-85.80|New Albany 4.8 NNE|m
+CIN|IN-FN-3|40.14|-87.40|Covington 0.4 WNW|m
+CIN|IN-FY-11|39.57|-85.23|Connersville 7.7 SW|m
+CIN|IN-GB-21|38.35|-87.59|Princeton 1.3 WSW|m
+CIN|IN-GB-9|38.33|-87.45|Francisco 0.1 SE|m
+CIN|IN-GN-11|38.99|-86.85|Bloomfield 5.3 ESE|m
+CIN|IN-GN-12|39.07|-86.68|Solsberry 4.0 ESE|m
+CIN|IN-GN-9|38.94|-86.73|Springville 6.0 W|m
+CIN|IN-GR-12|40.60|-85.59|Marion 5.6 NE|m
+CIN|IN-GR-18|40.43|-85.50|Upland 2.4 SSE|m
+CIN|IN-GR-24|40.45|-85.45|(KC9QCJ) Shamrock Lakes 3.0 NNW|m
+CIN|IN-GR-26|40.49|-85.61|(KB9CRA)Gas City 0.3 N|m
+CIN|IN-GR-32|40.64|-85.69|Marion 6.5 N|m
+CIN|IN-HM-10|39.94|-85.91|Mccordsville 2.2 NNE|m
+CIN|IN-HM-110|39.98|-86.17|Carmel 3.3 W|m
+CIN|IN-HM-112|39.94|-86.00|Fishers 1.3 SE|m
+CIN|IN-HM-115|39.95|-86.11|Carmel 1.2 S|m
+CIN|IN-HM-121|39.95|-86.08|Carmel 2.1 SE|m
+CIN|IN-HM-127|40.04|-86.06|Noblesville 2.1 SW|m
+CIN|IN-HM-128|39.95|-85.87|Fortville 1.5 NW|m
+CIN|IN-HM-19|40.12|-85.90|Lapel 4.7 NW|m
+CIN|IN-HM-48|39.97|-86.03|Fishers 1.1 N|m
+CIN|IN-HM-5|39.97|-86.14|Carmel 1.5 W|m
+CIN|IN-HM-67|39.97|-85.94|Fishers 4.3 ENE|m
+CIN|IN-HM-74|39.95|-86.04|Fishers 0.7 WSW|m
+CIN|IN-HM-79|40.02|-86.06|Noblesville 2.8 SSW|m
+CIN|IN-HM-82|40.00|-86.14|Carmel 2.8 NNW|m
+CIN|IN-HM-83|40.04|-86.11|Westfield 1.4 ESE|m
+CIN|IN-HM-95|40.02|-85.96|Noblesville 4.4 ESE|m
+CIN|IN-HM-97|40.14|-86.21|Sheridan 0.3 ENE|m
+CIN|IN-HN-12|39.79|-85.78|Greenfield 0.4 SW|m
+CIN|IN-HN-26|39.77|-85.77|Greenfield 1.5 S|m
+CIN|IN-HN-37|39.73|-85.91|New Palestine 1.2 NW|m
+CIN|IN-HN-43|39.77|-85.77|Greenfield 1.6 S|m
+CIN|IN-HR-17|38.32|-86.12|New Salisbury 1.2 WNW|m
+CIN|IN-HR-5|38.26|-86.25|Milltown 5.7 SSE|m
+CIN|IN-HS-33|39.69|-86.53|Clayton 0.4 WNW|m
+CIN|IN-HS-43|39.78|-86.50|Danville 1.6 NE|m
+CIN|IN-HS-47|39.85|-86.40|Brownsburg 0.8 NNW|m
+CIN|IN-HS-4|39.77|-86.40|Brownsburg 4.6 S|m
+CIN|IN-HS-55|39.76|-86.52|Danville 0.2 WNW|m
+CIN|IN-HS-68|39.79|-86.39|Avon 1.6 N|m
+CIN|IN-HS-70|39.83|-86.38|Brownsburg 0.8 SE|m
+CIN|IN-HS-8|39.70|-86.41|Plainfield 1.1 W|m
+CIN|IN-HW-3|40.45|-86.05|Kokomo 4.6 ESE|m
+CIN|IN-HW-40|40.42|-86.24|Russiaville 1.8 E|m
+CIN|IN-HW-42|40.46|-86.15|Kokomo 1.2 SW|m
+CIN|IN-HW-43|40.45|-86.09|Kokomo 3.2 SE|m
+CIN|IN-HY-16|39.92|-85.42|New Castle 3.2 W|m
+CIN|IN-HY-1|39.82|-85.32|Lewisville 1.8 ENE|m
+CIN|IN-HY-32|39.88|-85.41|New Castle 3.9 SW|m
+CIN|IN-HY-37|39.83|-85.31|Straughn 2.0 NW|m
+CIN|IN-HY-7|39.89|-85.40|New Castle 2.4 SW|m
+CIN|IN-JF-10|38.77|-85.37|Madison 2.4 N|m
+CIN|IN-JF-13|38.79|-85.56|Deputy 5.1 E|m
+CIN|IN-JF-15|38.83|-85.37|Madison 5.5 NNE|m
+CIN|IN-JH-22|39.57|-86.17|Greenwood 4.6 SW|m
+CIN|IN-JH-23|39.36|-85.95|Edinburgh 0.8 ENE|m
+CIN|IN-JH-25|39.61|-86.10|Greenwood 0.6 ESE|m
+CIN|IN-JH-27|39.60|-86.08|Greenwood 2.1 ESE|m
+CIN|IN-JH-37|39.57|-86.19|Greenwood 4.9 SW|m
+CIN|IN-JH-41|39.43|-86.06|Franklin 4.4 S|m
+CIN|IN-JH-47|39.45|-86.02|Franklin 3.2 SE|m
+CIN|IN-JK-24|38.88|-86.04|Brownstown 0.4 ENE|m
+CIN|IN-JK-25|38.97|-85.92|Seymour 1.6 WNW|m
+CIN|IN-JN-14|39.00|-85.78|North Vernon 7.8 W|m
+CIN|IN-JN-20|39.15|-85.46|Millhousen 4.2 SSW|m
+CIN|IN-JY-12|40.40|-84.98|Portland 2.3 S|m
+CIN|IN-JY-28|40.54|-85.05|Bryant 4.8 W (KE9GOP)|m
+CIN|IN-KN-16|38.86|-87.31|Freelandville 0.2 SW|m
+CIN|IN-KN-4|38.77|-87.31|Bicknell 0.3 W|m
+CIN|IN-LW-36|38.89|-86.52|Oolitic 0.2 NNE|m
+CIN|IN-LW-4|38.73|-86.40|Mitchell 4.1 E|m
+CIN|IN-LW-8|38.97|-86.56|Bedford 8.6 NNW|m
+CIN|IN-MD-25|40.06|-85.69|Anderson 2.0 S|m
+CIN|IN-MD-29|40.12|-85.67|Anderson 2.2 NNE|m
+CIN|IN-MD-38|39.98|-85.85|Pendleton 5.9 WSW|m
+CIN|IN-MD-40|40.15|-85.69|Anderson 4.0 N|m
+CIN|IN-MD-47|40.08|-85.66|Anderson 1.9 ESE|m
+CIN|IN-MD-49|40.27|-85.67|Alexandria 0.8 NNE|m
+CIN|IN-MG-11|39.54|-86.36|Brooklyn 0.5 ENE|m
+CIN|IN-MG-14|39.35|-86.59|Gosport 4.2 E|m
+CIN|IN-MG-18|39.62|-86.35|Mooresville 1.7 ENE|m
+CIN|IN-MG-24|39.41|-86.50|(N9JPX)Paragon 3.2 ENE|m
+CIN|IN-MG-31|39.39|-86.36|Martinsville 3.9 ESE|m
+CIN|IN-MG-33|39.60|-86.40|Mooresville 2.1 WSW|m
+CIN|IN-MG-34|39.57|-86.31|Mooresville 4.4 SE|m
+CIN|IN-MG-38|39.51|-86.49|Martinsville 7.1 NNW|m
+CIN|IN-MG-42|39.59|-86.48|Monrovia 0.6 N|m
+CIN|IN-MN-31|39.19|-86.39|Bloomington 7.1 E|m
+CIN|IN-MN-34|39.27|-86.44|Unionville 3.2 NNW|m
+CIN|IN-MN-39|39.17|-86.47|Bloomington 2.7 E|m
+CIN|IN-MN-3|39.26|-86.59|Ellettsville 2.7 NE|m
+CIN|IN-MN-40|39.11|-86.55|Bloomington 4.1 SSW|m
+CIN|IN-MN-51|39.22|-86.42|Bloomington 7.0 NE|m
+CIN|IN-MN-52|39.17|-86.40|Bloomington 6.3 E|m
+CIN|IN-MN-54|39.33|-86.46|Martinsville 6.4 SSW|m
+CIN|IN-MR-139|39.89|-86.17|Indianapolis 7.8 N|m
+CIN|IN-MR-13|39.71|-86.28|Speedway 6.2 SSW|m
+CIN|IN-MR-153|39.89|-86.13|Indianapolis 8.2 N|m
+CIN|IN-MR-168|39.78|-86.03|Indianapolis 6.2 E|m
+CIN|IN-MR-16|39.73|-86.16|Indianapolis 3.2 S|m
+CIN|IN-MR-173|39.90|-86.03|Indianapolis 10.4 NE|m
+CIN|IN-MR-174|39.91|-85.96|McCordsville 1.3 W|m
+CIN|IN-MR-177|39.85|-86.09|Indianapolis 5.8 NNE|m
+CIN|IN-MR-190|39.83|-86.32|Indianapolis 9.8 WNW|m
+CIN|IN-MR-198|39.79|-86.25|Speedway 0.3 W|m
+CIN|IN-MR-200|39.90|-85.95|McCordsville 1.4 WSW|m
+CIN|IN-MR-214|39.89|-86.23|Indianapolis 9.1 NNW|m
+CIN|IN-MR-217|39.68|-86.07|Indianapolis 7.9 SSE|m
+CIN|IN-MR-221|39.86|-86.15|Indianapolis 5.7 N|m
+CIN|IN-MR-228|39.78|-86.07|Indianapolis 4.2 E|m
+CIN|IN-MR-237|39.66|-86.05|Indianapolis 9.5 SSE|m
+CIN|IN-MR-239|39.88|-86.09|Indianapolis 8.0 NNE|m
+CIN|IN-MR-2|39.88|-85.95|Lawrence 2.0 ENE|m
+CIN|IN-MR-3|39.88|-86.05|Castleton 1.7 S|n
+CIN|IN-MR-48|39.87|-86.14|Indianapolis 6.7 N|m
+CIN|IN-MR-52|39.90|-86.13|Indianapolis 9.2 NNE|m
+CIN|IN-MR-80|39.91|-86.31|Indianapolis 12.6 NW|m
+CIN|IN-MT-3|38.66|-86.72|Shoals 4.0 E|m
+CIN|IN-MY-18|39.91|-86.74|Ladoga 3.4 E|m
+CIN|IN-MY-20|39.96|-86.97|New Market 2.6 WNW|m
+CIN|IN-MY-22|40.05|-86.94|Crawfordsville 2.3 WNW|m
+CIN|IN-OH-1|39.02|-84.89|Aurora 3.6 SSE|m
+CIN|IN-OR-38|38.41|-86.54|English 6.8 NW|m
+CIN|IN-OW-18|39.23|-86.70|Spencer 5.7 SE|m
+CIN|IN-OW-21|39.36|-86.69|(KD9LES) Gosport 1.2 WNW|m
+CIN|IN-OW-25|39.29|-86.76|Spencer 0.6 E|m
+CIN|IN-OW-26|39.29|-86.76|(K9CBB)Spencer 0.6 E|m
+CIN|IN-OW-28|39.23|-86.94|Freedom 4.1 WNW|m
+CIN|IN-OW-6|39.32|-86.73|Gosport 4.0 WSW|m
+CIN|IN-OW-9|39.19|-86.78|Spencer 7.0 S|m
+CIN|IN-PK-1|38.50|-87.26|Petersburg 1.4 ENE|m
+CIN|IN-PK-4|38.31|-87.13|Holland 6.3 NW|m
+CIN|IN-PM-17|39.52|-86.86|Cloverdale 3.5 W|m
+CIN|IN-PM-28|39.86|-86.98|Russellville 0.3 NNW|m
+CIN|IN-PR-3|39.79|-87.17|Rockville 3.6 ENE|m
+CIN|IN-PR-5|39.77|-87.22|Rockville 0.6 NNE|m
+CIN|IN-PR-6|39.84|-87.31|Bloomingdale 3.3 W|m
+CIN|IN-PS-1|38.20|-87.82|Poseyville 2.8 NW|m
+CIN|IN-PS-4|38.14|-87.75|Poseyville 2.9 SSE|m
+CIN|IN-PS-6|37.99|-87.72|Mount Vernon 10.6 ENE|m
+CIN|IN-PS-7|37.99|-87.71|Mount Vernon 11.0 ENE|m
+CIN|IN-PY-6|38.09|-86.56|Leopold 1.7 ESE|m
+CIN|IN-RN-13|40.04|-85.13|Modoc 0.1 W|m
+CIN|IN-RN-16|40.19|-84.88|Union City 3.6 WSW|m
+CIN|IN-RN-19|40.18|-85.13|(KD9VOH) Farmland 0.3 S|m
+CIN|IN-RN-26|40.02|-84.98|Lynn 3.0 SW|m
+CIN|IN-RN-6|40.16|-85.02|(KC9FXU) Winchester 2.2 WSW|m
+CIN|IN-RP-11|39.30|-85.22|Batesville 0.5 NNE|m
+CIN|IN-RP-15|39.02|-85.17|Versailles 5.7 ESE|m
+CIN|IN-RP-18|39.00|-85.20|Versailles 5.2 SE|m
+CIN|IN-RP-20|39.24|-85.08|Sunman 0.9 ENE|m
+CIN|IN-RP-22|39.29|-85.23|Batesville 0.9 SSW|m
+CIN|IN-RS-4|39.69|-85.63|Morristown 3.8 ENE|m
+CIN|IN-RS-5|39.58|-85.57|Homer 0.4 NE|m
+CIN|IN-RS-9|39.62|-85.43|Rushville 0.7 ENE|m
+CIN|IN-SH-20|39.59|-85.87|(KB9RBB)Fairland 0.9 SSW|m
+CIN|IN-SH-25|39.50|-85.77|Shelbyville 1.6 SSE|m
+CIN|IN-SH-4|39.49|-85.90|Shelbyville 7.1 WSW|m
+CIN|IN-SL-4|39.19|-87.31|Hymera 0.4 W|m
+CIN|IN-SL-8|39.17|-87.60|Fairbanks 5.3 SW|m
+CIN|IN-SP-7|38.20|-86.85|Ferdinand 2.3 SSE|m
+CIN|IN-SW-5|38.77|-85.13|Vevay 3.7 WNW|m
+CIN|IN-TN-12|40.28|-86.23|Kempton 0.2 SSW|m
+CIN|IN-TN-1|40.22|-86.11|Atlanta 4.4 W|m
+CIN|IN-TP-100|40.46|-86.91|West Lafayette 1.1 N|m
+CIN|IN-TP-104|40.44|-86.81|Lafayette 4.0 ENE|m
+CIN|IN-TP-22|40.38|-86.87|Lafayette 2.2 S|m
+CIN|IN-TP-28|40.44|-86.84|Lafayette 2.2 NE|m
+CIN|IN-TP-86|40.53|-86.93|West Lafayette 5.9 N|m
+CIN|IN-TP-92|40.41|-86.89|Lafayette 1.1 WSW|m
+CIN|IN-TP-94|40.40|-86.89|Lafayette 0.9 WSW|m
+CIN|IN-TP-95|40.49|-86.82|Lafayette 5.9 NNE|m
+CIN|IN-TP-96|40.48|-86.97|West Lafayette 4.2 NW|m
+CIN|IN-TP-98|40.40|-87.09|West Point 4.0 NW|m
+CIN|IN-TP-9|40.47|-87.06|Otterbein 2.3 SE|m
+CIN|IN-UN-3|39.63|-84.93|Liberty 0.2 SW|m
+CIN|IN-VG-19|39.40|-87.50|West Terre Haute 5.0 SW|m
+CIN|IN-VG-24|39.56|-87.37|Terre Haute 6.5 N|m
+CIN|IN-VG-26|39.45|-87.27|Terre Haute 6.1 ESE|m
+CIN|IN-VG-30|39.47|-87.34|Terre Haute 2.4 E|m
+CIN|IN-VG-35|39.45|-87.34|Terre Haute 2.4 ESE|m
+CIN|IN-VG-36|39.40|-87.41|Terre Haute 4.8 SSW|m
+CIN|IN-VG-39|39.35|-87.33|Riley 3.5 SSW|m
+CIN|IN-VN-37|37.93|-87.69|Evansville 8.8 WSW|m
+CIN|IN-VN-40|38.06|-87.62|Evansville 6.7 NW|m
+CIN|IN-VN-41|38.05|-87.50|Evansville 5.4 NNE|m
+CIN|IN-VN-51|38.10|-87.49|Evansville 8.2 NNE|m
+CIN|IN-VR-4|39.88|-87.41|Newport 0.4 WSW|m
+CIN|IN-WB-10|40.68|-85.74|La Fontaine 1.1 NW|m
+CIN|IN-WK-12|38.06|-87.27|Boonville 1.4 N WBNL Radio|m
+CIN|IN-WK-19|37.96|-87.38|Newburgh 1.3 ENE|m
+CIN|IN-WK-22|38.02|-87.35|Boonville 4.5 WSW|m
+CIN|IN-WK-25|37.94|-87.40|Newburgh 0.3 SE|m
+CIN|IN-WK-27|37.96|-87.39|Newburgh 1.1 NNE|m
+CIN|IN-WK-33|37.96|-87.41|Newburgh 1.2 NNW|m
+CIN|IN-WK-34|38.04|-87.39|Chandler 1.2 W|m
+CIN|IN-WK-5|38.08|-87.28|Boonville 2.4 N|m
+CIN|IN-WN-25|39.82|-84.84|Richmond 2.4 E|m
+CIN|IN-WN-26|39.79|-84.89|Richmond 2.9 S|m
+CIN|IN-WR-14|40.27|-87.41|West Lebanon 1.3 WSW|m
+CIN|IN-WR-16|40.38|-87.37|Williamsport 7.9 NNW|m
+CIN|IN-WS-14|38.60|-85.89|New Salem 1.4 SSE|m
+CIN|IN-WS-27|38.76|-86.18|Campbellsburg 8.4 NNE|m
+CIN|IN-WS-31|38.49|-86.02|New Pekin 1.1 S|m
+CIN|IN-WS-8|38.48|-86.17|Fredericksburg 3.6 NNE|m
+CKY|KY-AL-11|36.88|-86.17|Scottsville 4.9 NE|m
+CKY|KY-AL-17|36.83|-86.18|Scottsville 5.5 N|m
+CKY|KY-AL-20|36.76|-86.24|Scottsville 2.3 WNW|m
+CKY|KY-AN-12|38.04|-84.90|Lawrenceburg 0.4 NNW|m
+CKY|KY-AN-16|38.01|-84.94|Lawrenceburg 2.8 WSW|m
+CKY|KY-AN-3|37.96|-84.89|Lawrenceburg 5.2 S|m
+CKY|KY-BE-9|37.53|-83.36|Jackson 1.9 SSE|m
+CKY|KY-BN-12|39.02|-84.73|Burlington 0.4 SW|m
+CKY|KY-BN-24|38.99|-84.67|Florence 1.4 WSW|m
+CKY|KY-BN-32|39.06|-84.83|Petersburg 2.2 ESE|m
+CKY|KY-BT-1|38.05|-85.72|Fox Chase 1.4 W|m
+CKY|KY-BT-20|38.01|-85.66|Shepherdsville 3.2 ENE|m
+CKY|KY-BU-10|37.21|-86.88|Rochester 0.8 E|m
+CKY|KY-BU-3|37.14|-86.68|Woodbury 4.1 SW|m
+CKY|KY-BU-5|37.25|-86.55|Morgantown 8.9 ENE|m
+CKY|KY-BU-9|37.13|-86.87|Lewisburg 11.1 NNE|m
+CKY|KY-CB-10|39.03|-84.48|Wilder 0.2 ESE|m
+CKY|KY-CB-19|39.10|-84.49|Newport 0.7 N|m
+CKY|KY-CH-12|37.05|-87.49|Crofton 0.3 W|m
+CKY|KY-CH-6|36.86|-87.49|Hopkinsville 0.3 NW|m
+CKY|KY-CH-9|36.72|-87.48|Oak Grove 4.6 NW|m
+CKY|KY-CM-1|36.85|-85.55|Dubre 1.0 NE|m
+CKY|KY-CM-3|36.85|-85.55|Dubre 1.1 NNE|m
+CKY|KY-CR-2|38.68|-85.18|Carrollton 0.9 W|n
+CKY|KY-CS-1|37.52|-85.00|Bradfordsville 8.5 ENE|m
+CKY|KY-CS-4|37.31|-84.92|Liberty 1.1 SE|m
+CKY|KY-DV-19|37.70|-86.99|Philpot 2.0 S|m
+CKY|KY-DV-32|37.75|-87.19|Owensboro 4.1 W|m
+CKY|KY-DV-33|37.74|-87.13|Owensboro 1.7 SSW|m
+CKY|KY-DV-38|37.77|-87.18|Owensboro 3.4 WNW|m
+CKY|KY-DV-3|37.69|-87.13|Owensboro 4.9 S|m
+CKY|KY-DV-54|37.74|-87.04|Owensboro 4.4 ESE|m
+CKY|KY-DV-59|37.74|-87.10|Owensboro 1.7 SE|m
+CKY|KY-FM-4|38.42|-83.83|Ewing 1.9 ESE|m
+CKY|KY-FM-6|38.26|-83.59|AD4Y Hillsboro 4.0 ESE|m
+CKY|KY-FR-1|38.22|-84.82|Frankfort 3.3 NE|m
+CKY|KY-FR-23|38.14|-84.93|Frankfort 5.0 SW|m
+CKY|KY-FR-25|38.19|-84.88|Frankfort 0.5 S|m
+CKY|KY-FY-19|38.05|-84.54|Lexington 4.3 W|m
+CKY|KY-FY-3|38.02|-84.52|Lexington 3.7 WSW|m
+CKY|KY-FY-41|37.98|-84.55|Lexington 4.5 SSW|m
+CKY|KY-FY-44|37.95|-84.48|Lexington 6.6 S|m
+CKY|KY-FY-46|38.01|-84.42|Lexington 5.1 ESE|m
+CKY|KY-FY-9|38.02|-84.50|Lexington 1.7 SSE|m
+CKY|KY-GV-7|36.59|-88.54|Sedalia 5.0 SE|m
+CKY|KY-GY-9|37.35|-86.45|Caneyville 5.4 SSE|m
+CKY|KY-HD-20|37.75|-85.74|Elizabethtown 7.9 ENE|m
+CKY|KY-HD-33|37.81|-86.01|Vine Grove 1.7 W|m
+CKY|KY-HD-5|37.69|-85.84|Elizabethtown 1.8 SE|m
+CKY|KY-HP-15|37.36|-87.49|Madisonville 1.6 NE|m
+CKY|KY-HP-1|37.44|-87.44|Hanson 2.2 NE|m
+CKY|KY-HR-10|38.47|-84.38|Berry 3.6 S|m
+CKY|KY-HR-6|38.39|-84.41|Cynthiana 6.2 W|m
+CKY|KY-HR-8|38.45|-84.24|Cynthiana 5.6 NNE|m
+CKY|KY-HS-11|37.74|-87.58|Robards 4.9 NNW|m
+CKY|KY-HS-13|37.84|-87.60|Henderson 0.9 WSW|m
+CKY|KY-HY-10|38.41|-85.22|Eminence 4.0 NW|m
+CKY|KY-HY-19|38.37|-85.19|Eminence 1.1 WNW|m
+CKY|KY-HY-22|38.46|-85.15|New Castle 2.0 NE|m
+CKY|KY-HY-23|38.35|-85.06|Pleasureville 2.6 E|m
+CKY|KY-HY-6|38.38|-85.08|Pleasureville 2.3 NE|m
+CKY|KY-JC-6|37.43|-84.14|McKee 8.3 W|m
+CKY|KY-JF-101|38.25|-85.45|Middletown 3.8 E|m
+CKY|KY-JF-103|38.24|-85.56|Douglass Hills 0.6 WNW|m
+CKY|KY-JF-107|38.19|-85.79|Louisville 3.6 SW|m
+CKY|KY-JF-1|38.30|-85.51|Anchorage 2.8 NE|m
+CKY|KY-JF-2|38.29|-85.61|Old Brownsboro Place 0.3 SW|m
+CKY|KY-JF-32|38.27|-85.44|Middletown 4.9 ENE|m
+CKY|KY-JF-47|38.24|-85.56|Middletown 1.1 WSW|m
+CKY|KY-JF-69|38.21|-85.62|Louisville 8.3 ESE|m
+CKY|KY-JF-72|38.25|-85.66|Bellewood 1.0 SSW|m
+CKY|KY-JF-82|38.26|-85.65|St. Matthews 0.4 N|m
+CKY|KY-JF-83|38.26|-85.59|Lyndon 0.8 E|m
+CKY|KY-JF-87|38.26|-85.65|Louisville 6.0 E|m
+CKY|KY-JF-99|38.24|-85.55|Douglass Hills 0.2 N|m
+CKY|KY-JS-17|37.87|-84.66|Wilmore 0.6 NNE|m
+CKY|KY-JS-18|37.93|-84.49|Nicholasville 6.1 NE|m
+CKY|KY-JS-9|37.87|-84.56|Nicholasville 1.2 SE|m
+CKY|KY-KN-15|39.07|-84.50|Covington 1.3 SSE|m
+CKY|KY-KN-27|38.96|-84.59|Independence 2.2 W|m
+CKY|KY-KN-37|39.05|-84.60|Villa Hills 0.7 S|m
+CKY|KY-KN-42|39.05|-84.50|Covington 2.6 S|m
+CKY|KY-LA-6|37.50|-85.85|Sonora 2.7 SE|m
+CKY|KY-LG-10|36.94|-86.89|Russellville 6.6 N|m
+CKY|KY-LG-11|36.91|-86.83|Russellville 5.8 NE|m
+CKY|KY-LG-13|37.04|-87.02|Lewisburg 5.6 NW|m
+CKY|KY-LG-15|36.79|-87.02|Olmstead 2.9 N|m
+CKY|KY-LG-16|36.72|-86.80|Adairville 4.5 NE|m
+CKY|KY-LG-17|36.69|-86.92|Adairville 3.9 WNW|m
+CKY|KY-LG-20|36.85|-86.91|Russellville 1.4 NW|m
+CKY|KY-LG-4|36.86|-86.72|Auburn 0.3 SW|m
+CKY|KY-LG-9|36.99|-86.95|Lewisburg 0.2 E|m
+CKY|KY-LL-10|37.29|-84.12|Livingston 5.5 E|m
+CKY|KY-LN-8|37.55|-84.80|Stanford 7.6 W|m
+CKY|KY-LS-1|37.10|-83.38|Stinnett 0.9 ENE|m
+CKY|KY-LW-3|38.53|-83.52|Ribolt 3.0 S|m
+CKY|KY-LY-2|37.10|-88.07|Eddyville 2.0 NNE|m
+CKY|KY-LY-3|37.09|-88.16|Kuttawa 3.4 NW|m
+CKY|KY-LY-5|37.01|-88.00|Eddyville 5.9 SE|m
+CKY|KY-LY-6|36.92|-87.99|Eddyville 11.6 SSE|m
+CKY|KY-MD-2|37.91|-86.14|Ekron 2.6 ESE|m
+CKY|KY-ME-8|37.86|-85.01|Harrodsburg 10.8 NW|m
+CKY|KY-MF-1|37.96|-83.74|Means 2.3 ENE|m
+CKY|KY-MH-10|36.95|-88.24|Grand Rivers 3.9 S|m
+CKY|KY-MH-6|37.00|-88.37|Calvert City 2.5 SSW|m
+CKY|KY-MK-12|37.07|-88.66|Paducah 1.3 W|m
+CKY|KY-MK-24|37.01|-88.70|Paducah 5.5 SW|m
+CKY|KY-MM-7|38.05|-83.96|Mount Sterling 1.4 SW|m
+CKY|KY-MN-19|37.66|-84.26|Richmond 5.8 SSE|m
+CKY|KY-MN-22|37.58|-84.35|Berea 3.2 W|m
+CKY|KY-MN-3|37.60|-84.14|Berea 8.5 ENE|m
+CKY|KY-MR-2|37.58|-85.15|Lebanon 5.6 E|m
+CKY|KY-MS-2|38.53|-83.75|Maysville 6.8 SSE|m
+CKY|KY-MS-7|38.65|-83.87|Maysville 4.8 WNW|m
+CKY|KY-MU-14|37.36|-87.24|Sacramento 4.0 SSE|m
+CKY|KY-MU-15|37.10|-86.95|Dunmor 2.8 NE|m
+CKY|KY-MU-1|37.16|-87.27|Greenville 6.2 WSW|m
+CKY|KY-MU-9|37.20|-87.17|Greenville 0.3 ESE|m
+CKY|KY-NC-1|38.42|-84.07|Carlisle 7.6 NNW|m
+CKY|KY-NL-15|37.86|-85.43|Bardstown 3.7 NNE|m
+CKY|KY-NL-4|37.73|-85.52|New Haven 6.4 NE|m
+CKY|KY-OH-13|37.69|-86.77|Reynolds Station 2.5 SSW|m
+CKY|KY-OL-1|38.36|-85.45|Park Lake 1.8 NE|m
+CKY|KY-OL-25|38.36|-85.60|Prospect 1.2 NNE|m
+CKY|KY-OL-6|38.36|-85.42|La Grange 3.9 SW|m
+CKY|KY-OL-8|38.43|-85.36|La Grange 2.2 NNE|m
+CKY|KY-OY-1|37.50|-83.62|Booneville 3.6 ENE|m
+CKY|KY-PL-5|37.02|-84.34|Somerset 15.2 ESE|m
+CKY|KY-RS-6|36.88|-85.15|Jamestown 9.0 SSW|m
+CKY|KY-SC-1|38.23|-84.55|Georgetown 1.7 N|m
+CKY|KY-SC-22|38.43|-84.58|Sadieville 3.8 NW|m
+CKY|KY-SC-23|38.22|-84.56|Georgetown 1.0 NW|m
+CKY|KY-SC-34|38.24|-84.47|Georgetown 5.3 ENE|m
+CKY|KY-SH-15|38.24|-85.23|Shelbyville 2.0 NNW|m
+CKY|KY-SH-19|38.12|-85.13|Waddy 3.3 WSW|m
+CKY|KY-SM-7|36.72|-86.56|Franklin 1.0 ESE|m
+CKY|KY-SM-8|36.67|-86.70|Franklin 7.9 WSW|m
+CKY|KY-SP-8|38.13|-85.41|Simpsonville 6.6 SSW|m
+CKY|KY-TB-5|38.72|-85.40|Milton 1.7 W|m
+CKY|KY-TB-8|38.66|-85.32|Bedford 4.7 N|m
+CKY|KY-TD-2|36.65|-87.18|Guthrie 0.8 WNW|m
+CKY|KY-TG-4|36.83|-87.89|Cadiz 4.5 SW|m
+CKY|KY-UN-1|37.57|-87.89|Sturgis 5.4 ENE|m
+CKY|KY-WF-16|38.14|-84.68|Midway 0.7 SSE|m
+CKY|KY-WR-17|36.92|-86.48|Bowling Green 4.3 S|m
+CKY|KY-WR-34|36.97|-86.45|Bowling Green 0.7 WSW|m
+CKY|KY-WR-53|36.89|-86.40|Alvaton 2.7 WNW|m
+CNC|NC-GH-4|35.31|-83.81|Robbinsville 1.2 S|m
+CNC|NC-JC-28|35.41|-83.33|Whittier 2.5 SE|n
+COH|OH-AD-5|38.94|-83.51|Seaman 3.4 E|m
+COH|OH-AZ-19|40.45|-84.41|New Bremen 1.9 WNW|m
+COH|OH-AZ-1|40.57|-84.20|Wapakoneta 0.3 SW|m
+COH|OH-BR-17|38.87|-83.90|Georgetown 0.5 NE|m
+COH|OH-BR-18|38.90|-83.97|Hamersville 1.2 SE|m
+COH|OH-BR-8|39.19|-83.94|Fayetteville 0.5 W|m
+COH|OH-BT-1|39.39|-84.48|Hamilton 4.7 E|m
+COH|OH-BT-22|39.41|-84.57|Hamilton 1.2 NNW|m
+COH|OH-BT-34|39.54|-84.35|Middletown 2.7 NNE|m
+COH|OH-BT-37|39.33|-84.38|Beckett Ridge 3.3 ESE|m
+COH|OH-BT-39|39.43|-84.48|Hamilton 5.3 ENE|m
+COH|OH-BT-59|39.50|-84.36|Middletown 1.0 SE|m
+COH|OH-BT-60|39.42|-84.39|Monroe 2.8 SW|m
+COH|OH-BT-8|39.48|-84.75|Oxford 1.5 S|m
+COH|OH-CH-21|40.11|-83.75|Urbana 0.3 E|m
+COH|OH-CH-25|40.11|-83.75|Urbana 0.1 ESE|m
+COH|OH-CK-13|39.86|-83.90|Springfield 7.4 SW|m
+COH|OH-CK-20|39.87|-83.89|Springfield 6.4 SW|m
+COH|OH-CK-24|39.88|-83.66|South Charleston 3.8 NNW|m
+COH|OH-CK-28|39.86|-83.70|South Charleston 3.5 NW|m
+COH|OH-CK-35|39.96|-83.80|Springfield 2.1 NNW|m
+COH|OH-CM-21|39.24|-84.27|Loveland 2.1 S|m
+COH|OH-CM-25|39.23|-84.24|Loveland 3.1 SE|m
+COH|OH-CM-31|39.04|-84.03|Williamsburg 1.4 ESE|m
+COH|OH-CM-33|39.22|-84.19|Loveland 5.2 SE|m
+COH|OH-CM-7|39.02|-84.22|Amelia 0.3 SSW|n
+COH|OH-CN-10|39.47|-83.84|Wilmington 2.2 N|m
+COH|OH-CN-14|39.55|-83.87|Wilmington 7.4 NNW|m
+COH|OH-CN-17|39.42|-83.91|Clarksville 3.9 ENE|m
+COH|OH-CN-26|39.49|-83.83|Wilmington 3.3 N|m
+COH|OH-CN-29|39.38|-83.86|Wilmington 5.0 SSW|m
+COH|OH-DR-16|40.27|-84.69|Rossburg 3.0 WSW|m
+COH|OH-DR-18|39.95|-84.58|Arcanum 3.2 SSW|m
+COH|OH-DR-1|40.15|-84.46|Bradford 2.3 NW|m
+COH|OH-DR-25|40.22|-84.51|Versailles 1.6 WSW|m
+COH|OH-DR-29|40.02|-84.49|Arcanum 4.1 ENE|m
+COH|OH-DR-35|39.96|-84.49|Pitsburg 1.7 S|m
+COH|OH-DR-7|40.22|-84.51|Versailles 1.6 WSW|m
+COH|OH-FY-5|39.51|-83.37|Washington 3.9 ESE|m
+COH|OH-FY-8|39.53|-83.43|Washington Court House 0.6 ESE|m
+COH|OH-GR-13|39.71|-83.92|Xenia 2.1 NNE|m
+COH|OH-GR-15|39.74|-84.04|Beavercreek 1.5 ENE|m
+COH|OH-GR-20|39.75|-84.03|Beavercreek 2.0 NE|m
+COH|OH-GR-26|39.66|-83.98|Xenia 2.8 SW|m
+COH|OH-GR-28|39.70|-84.05|Beavercreek 2.3 SSE|m
+COH|OH-GR-37|39.78|-84.04|Fairborn 2.0 SW|m
+COH|OH-GR-44|39.76|-84.07|Beavercreek 2.5 NNW|m
+COH|OH-GR-45|39.72|-84.07|Beavercreek 0.9 SW|m
+COH|OH-GR-54|39.75|-83.99|Xenia 5.4 NNW|m
+COH|OH-GR-56|39.69|-83.95|Xenia 0.5 NW|m
+COH|OH-GR-57|39.58|-83.83|Xenia 9.3 SE|m
+COH|OH-HG-12|39.31|-83.43|Greenfield 3.6 SW|m
+COH|OH-HG-18|39.23|-83.64|Hillsboro 2.3 NW|m
+COH|OH-HG-20|39.32|-83.52|Leesburg 2.7 SE|m
+COH|OH-HG-8|39.20|-83.37|Bainbridge 5.7 WSW|m
+COH|OH-HG-9|39.04|-83.70|Winchester 7.4 NNW|m
+COH|OH-HM-116|39.12|-84.36|Newtown 0.8 W|m
+COH|OH-HM-13|39.25|-84.58|Cincinnati 8.9 NW|m
+COH|OH-HM-24|39.15|-84.68|Cheviot 3.4 W|m
+COH|OH-HM-35|39.28|-84.77|Harrison 2.5 NNE|m
+COH|OH-HM-37|39.08|-84.33|Cherry Grove 0.4 NW|m
+COH|OH-HM-3|39.24|-84.50|Wyoming 1.2 NW|m
+COH|OH-HM-56|39.21|-84.55|Cincinnati 7.4 NNW|m
+COH|OH-HM-64|39.08|-84.38|Cincinnati 7.5 E|m
+COH|OH-HM-69|39.07|-84.37|Sherwood 1.3 SSW|m
+COH|OH-HM-71|39.15|-84.45|Cincinnati 3.0 ENE|m
+COH|OH-HM-75|39.17|-84.74|Cleves 0.7 NNE|m
+COH|OH-HM-80|39.23|-84.49|Wyoming 0.5 WNW|m
+COH|OH-HM-86|39.15|-84.67|Mack South 0.4 N|m
+COH|OH-HM-96|39.25|-84.56|Northbrook 1.1 ENE|m
+COH|OH-HM-99|39.21|-84.41|Dillonvale 0.6 WSW|m
+COH|OH-LG-12|40.49|-83.93|Lakeview 0.2 N|m
+COH|OH-LG-15|40.38|-83.75|Bellefontaine 1.4 NNE|m
+COH|OH-LG-24|40.27|-83.56|East Liberty 4.3 SSE|m
+COH|OH-MA-13|39.95|-83.44|London 3.9 N|m
+COH|OH-MA-9|39.91|-83.44|London 1.2 N|m
+COH|OH-MC-11|40.56|-84.56|Celina 0.7 NE|m
+COH|OH-MC-7|40.37|-84.52|Maria Stein 3.0 SSW|m
+COH|OH-MM-13|40.00|-84.21|Troy 3.1 S|m
+COH|OH-MM-14|39.96|-84.17|Tipp City 0.6 SE|m
+COH|OH-MM-27|39.97|-84.35|West Milton 1.7 NW|m
+COH|OH-MM-29|40.13|-84.26|Piqua 1.4 SSW|m
+COH|OH-MM-34|40.13|-84.33|Covington 1.5 ENE|m
+COH|OH-MY-106|39.90|-84.47|Brookville 5.0 NNW|m
+COH|OH-MY-119|39.90|-84.40|Brookville 4.4 N|m
+COH|OH-MY-17|39.74|-84.40|New Lebanon 0.6 SSE|m
+COH|OH-MY-18|39.88|-84.13|Huber Heights 1.8 NNW|m
+COH|OH-MY-34|39.90|-84.33|Union 1.0 WSW|m
+COH|OH-MY-39|39.59|-84.15|Centerville 3.9 S|m
+COH|OH-MY-46|39.62|-84.25|Miamisburg 1.5 SE|m
+COH|OH-MY-56|39.74|-84.15|Dayton 3.7 SE|m
+COH|OH-MY-5|39.68|-84.40|Farmersville 1.7 E|m
+COH|OH-MY-61|39.86|-84.22|Dayton 5.8 NNW|m
+COH|OH-MY-76|39.86|-84.24|Dayton 6.0 NNW|m
+COH|OH-MY-79|39.86|-84.34|Clayton 0.6 E|m
+COH|OH-MY-91|39.80|-84.15|Riverside 1.9 NW|m
+COH|OH-MY-96|39.64|-84.13|Centerville 0.7 E|m
+COH|OH-MY-99|39.69|-84.19|Kettering 2.0 W|m
+COH|OH-MY-9|39.69|-84.15|Kettering 0.2 ESE|n
+COH|OH-PB-1|39.76|-84.63|Eaton 1.0 N|m
+COH|OH-PB-4|39.74|-84.65|Eaton 1.1 WSW|m
+COH|OH-SH-11|40.27|-84.32|Houston 1.3 NNE|m
+COH|OH-SH-13|40.32|-84.42|Fort Loramie 3.2 SW|m
+COH|OH-SH-14|40.36|-84.41|Fort Loramie 2.1 WNW|m
+COH|OH-SH-15|40.36|-84.37|Fort Loramie 0.8 NNW|m
+COH|OH-SH-20|40.24|-84.24|Sidney 5.4 SW|m
+COH|OH-UN-21|40.24|-83.35|Marysville 1.3 ENE|m
+COH|OH-UN-4|40.35|-83.48|Raymond 3.5 NW|m
+COH|OH-WR-34|39.55|-84.32|Franklin 0.9 WSW|m
+COH|OH-WR-35|39.44|-84.15|Lebanon 3.7 ENE|m
+COH|OH-WR-36|39.53|-84.18|Springboro 3.7 SE|m
+COH|OH-WR-40|39.29|-84.22|Loveland 3.6 ENE|m
+COH|OH-WR-57|39.36|-84.29|Mason 0.9 E|m
+COH|OH-WR-67|39.41|-84.28|Lebanon 3.9 WSW|m
+COH|OH-WR-68|39.32|-84.27|Maineville 2.7 W|m
+COH|OH-WR-70|39.43|-84.15|Lebanon 3.4 E|m
+CTN|TN-AN-12|36.02|-84.13|Clinton 4.9 S|m
+CTN|TN-AN-14|36.02|-84.17|Oak Ridge 8.1 ENE|m
+CTN|TN-AN-3|36.02|-84.22|Oak Ridge 5.7 NE|m
+CTN|TN-AN-8|36.20|-84.08|Norris 0.6 NW|m
+CTN|TN-BF-14|35.42|-86.62|Petersburg 7.3 N|m
+CTN|TN-BF-4|35.57|-86.33|Bell Buckle 2.0 SE|m
+CTN|TN-BF-5|35.47|-86.40|Shelbyville 3.1 ESE|m
+CTN|TN-BL-16|35.75|-85.17|Pikeville 10.3 N|m
+CTN|TN-BL-18|35.47|-85.18|Graysville 5.5 WNW|m
+CTN|TN-BL-21|35.55|-85.33|Pikeville 8.2 WSW|m
+CTN|TN-BN-4|35.90|-88.06|Holladay 4.4 NNE|m
+CTN|TN-BN-6|36.06|-88.09|Camden 0.7 SE|m
+CTN|TN-BT-20|35.74|-84.09|Friendsville 2.3 ESE|m
+CTN|TN-BT-26|35.73|-83.87|Maryville 5.8 ESE|m
+CTN|TN-BT-34|35.68|-83.98|Maryville 4.9 S|m
+CTN|TN-BT-36|35.60|-84.14|Greenback 4.1 SSE|m
+CTN|TN-BT-39|35.67|-84.04|Maryville 6.7 SW|m
+CTN|TN-BT-49|35.83|-83.99|Louisville 3.6 E|m
+CTN|TN-BT-9|35.80|-84.17|Friendsville 3.6 NW|m
+CTN|TN-CF-14|35.48|-86.13|Manchester 2.6 WNW|m
+CTN|TN-CF-32|35.52|-85.98|Manchester 6.5 ENE|m
+CTN|TN-CF-40|35.42|-86.00|Hillsboro 1.7 WNW|m
+CTN|TN-CH-29|36.37|-86.95|Joelton 6.3 NW|m
+CTN|TN-CH-32|36.32|-86.96|Ashland City 6.3 ENE|m
+CTN|TN-CL-14|36.45|-83.51|Tazewell 4.0 ESE|m
+CTN|TN-CM-1|35.87|-85.07|Crossville 5.8 SSW|m
+CTN|TN-CM-32|35.88|-85.05|Crossville 4.7 S|m
+CTN|TN-CM-45|36.00|-84.88|Fairfield Glade 1.2 ENE|m
+CTN|TN-CM-46|36.08|-85.24|Monterey 3.9 S|m
+CTN|TN-CM-49|36.00|-84.91|Crossville 7.7 ENE|m
+CTN|TN-CM-54|36.11|-85.07|Crossville 11.3 N|m
+CTN|TN-CM-9|35.85|-85.05|Crossville 6.9 S|m
+CTN|TN-CN-10|35.79|-86.02|Woodbury 4.0 SE|m
+CTN|TN-CN-16|35.75|-86.01|Woodbury 6.0 SSE|m
+CTN|TN-CN-17|35.86|-86.16|Readyville 2.1 NNE|m
+CTN|TN-CN-18|35.81|-85.97|Woodbury 5.6 ESE|m
+CTN|TN-CN-20|35.96|-86.09|Auburntown 0.5 NNE|m
+CTN|TN-CN-2|35.67|-86.06|Midway 0.5 N|m
+CTN|TN-CR-4|35.88|-88.29|Clarksburg 5.6 E|m
+CTN|TN-CR-6|35.97|-88.68|Atwood 0.8 WSW|m
+CTN|TN-CR-9|36.12|-88.50|McKenzie 1.5 SSE|m
+CTN|TN-CS-7|35.41|-88.64|Henderson 2.2 SSE|m
+CTN|TN-CY-2|36.55|-85.50|Celina 0.3 NNE|m
+CTN|TN-CY-3|36.61|-85.79|Red Boiling Springs 6.7 NNE|m
+CTN|TN-DC-28|36.20|-87.54|Dickson 12.7 NW|m
+CTN|TN-DC-35|36.11|-87.40|Dickson 2.7 NNW|m
+CTN|TN-DC-37|36.22|-87.36|Charlotte 2.9 NNW|m
+CTN|TN-DC-40|36.21|-87.31|Charlotte 2.6 NE|m
+CTN|TN-DK-15|35.98|-85.68|Sparta 12.1 WNW|m
+CTN|TN-DK-1|35.93|-85.90|Smithville 4.9 WSW|m
+CTN|TN-DK-8|36.08|-85.88|Dowelltown 5.8 NE|m
+CTN|TN-DR-2|35.65|-88.13|Parsons 0.5 E|m
+CTN|TN-DV-131|36.34|-86.73|Goodlettsville 1.5 W|m
+CTN|TN-DV-138|36.15|-86.87|Nashville 5.2 WSW|m
+CTN|TN-DV-163|36.09|-86.77|Nashville 5.2 S|m
+CTN|TN-DV-166|36.24|-86.64|Old Hickory 1.6 SSE|m
+CTN|TN-DV-199|36.17|-86.63|Hermitage 1.6 S|m
+CTN|TN-DV-209|36.11|-86.84|Nashville 5.1 SW|m
+CTN|TN-DV-211|36.18|-86.65|Nashville 7.6 E|m
+CTN|TN-DV-213|36.18|-86.74|Nashville 2.3 ENE|m
+CTN|TN-DV-45|36.10|-86.86|Belle Meade 0.4 W|m
+CTN|TN-DV-47|36.13|-86.80|Berry Hill 1.6 WNW|m
+CTN|TN-DV-76|36.12|-86.55|Mount Juliet 6.1 SSW|m
+CTN|TN-DV-79|36.14|-86.57|Mount Juliet 5.2 SSW|m
+CTN|TN-DV-81|36.08|-86.60|Antioch 4.3ENE|m
+CTN|TN-FN-5|36.25|-84.93|Jamestown 12.9 S|m
+CTN|TN-GR-10|36.18|-83.57|Rutledge 7.0 SSW|m
+CTN|TN-GR-12|36.32|-83.66|Washburn 4.1 NW|m
+CTN|TN-GR-8|36.23|-83.45|Rutledge 5.3 SE|m
+CTN|TN-GY-2|35.47|-85.64|Beersheba Springs 2.1 ENE|m
+CTN|TN-GY-8|35.46|-85.79|Altamont 3.9 NW|m
+CTN|TN-HB-3|36.16|-83.46|Jefferson City 2.1 NE|m
+CTN|TN-HC-5|36.49|-83.37|Sneedville 9.5 WSW|m
+CTN|TN-HD-15|35.66|-88.56|Huron 5.3 NNW|m
+CTN|TN-HM-16|35.96|-87.42|Bon Aqua 5.4 W|m
+CTN|TN-HM-22|35.94|-87.30|Lyles 2.9 ENE|m
+CTN|TN-HT-4|36.28|-87.76|Tennessee Ridge 3.0 S|m
+CTN|TN-HT-5|36.29|-87.61|Erin 5.4 ESE|m
+CTN|TN-HY-19|36.29|-88.32|Paris 0.7 SW|m
+CTN|TN-JC-16|36.32|-85.72|Gainesboro 4.6 SW|m
+CTN|TN-KX-34|36.05|-83.99|Knoxville 5.7 NNW|m
+CTN|TN-KX-53|35.94|-84.13|Knoxville 10.6 WSW|m
+CTN|TN-KX-58|35.96|-83.77|Seymour 5.8 N|m
+CTN|TN-KX-5|35.98|-84.04|Knoxville 5.5 W|m
+CTN|TN-KX-63|35.86|-84.15|Farragut 2.0 ESE|m
+CTN|TN-KX-65|35.89|-84.11|Knoxville 11.2 WSW|m
+CTN|TN-KX-71|35.92|-84.06|Karns 5.4 SE|m
+CTN|TN-KX-72|36.10|-83.84|Corryton 4.5 SW|m
+CTN|TN-KX-85|35.88|-84.21|Farragut 1.7 WNW|m
+CTN|TN-LN-11|35.75|-84.27|Loudon 5.3 E|m
+CTN|TN-LN-14|35.66|-84.27|Loudon 7.2 SE|m
+CTN|TN-LN-15|35.66|-84.27|Loudon 7.1 SE|m
+CTN|TN-LN-16|35.86|-84.25|Lenoir City 4.3 NNE|m
+CTN|TN-LN-17|35.82|-84.25|Lenoir City 1.8 NE|m
+CTN|TN-LS-3|35.53|-87.53|Hohenwald 2.2 SE|m
+CTN|TN-MC-13|36.45|-86.02|Lafayette 5.4 S|m
+CTN|TN-MC-16|36.48|-85.98|Lafayette 4.5 SE|m
+CTN|TN-MG-10|36.06|-84.49|Oliver Springs 9.0 W|m
+CTN|TN-ML-10|35.32|-86.79|Cornersville 3.6 SE|m
+CTN|TN-ML-24|35.44|-86.80|Lewisburg 0.8 WSW|m
+CTN|TN-ML-4|35.37|-86.73|Lewisburg 6.2 SSE|m
+CTN|TN-ML-6|35.39|-86.84|Lewisburg 5.1 SW|m
+CTN|TN-MM-12|35.44|-84.64|Athens 2.0 WSW|m
+CTN|TN-MN-3|35.38|-88.55|Finger 4.1 ENE|m
+CTN|TN-MN-8|35.31|-88.52|Bethel Springs 7.5 NE|m
+CTN|TN-MS-1|35.68|-84.71|Ten Mile 2.2 NW|m
+CTN|TN-MS-5|35.53|-84.80|Decatur 0.8 WNW|m
+CTN|TN-MT-100|36.50|-87.17|Adams 8.0 SW|m
+CTN|TN-MT-105|36.43|-87.21|Fredonia 0.5 ESE|m
+CTN|TN-MT-111|36.60|-87.37|Clarksville 3.1 NNW|m
+CTN|TN-MT-42|36.46|-87.48|Clarksville 10.0 SW|m
+CTN|TN-MT-61|36.52|-87.43|Clarksville 5.4 WSW|m
+CTN|TN-MT-63|36.60|-87.38|Clarksville 3.4 NNW|m
+CTN|TN-MT-79|36.56|-87.44|Clarksville 4.9 NW|m
+CTN|TN-MT-85|36.38|-87.25|Clarksville 13.6 SSE|m
+CTN|TN-MT-93|36.50|-87.24|Clarksville 7.1 SE|m
+CTN|TN-MT-95|36.51|-87.17|Adams 7.9 SW|m
+CTN|TN-MY-37|35.73|-87.17|Williamsport 4.0 NE|m
+CTN|TN-MY-41|35.72|-87.10|Columbia 7.5 NNW|m
+CTN|TN-MY-42|35.72|-86.89|Spring Hill 2.4 SE|m
+CTN|TN-MY-44|35.65|-87.33|Hampshire 4.0 NNW|m
+CTN|TN-MY-8|35.61|-87.06|Columbia 1.2 SSW|m
+CTN|TN-OV-8|36.37|-85.39|Livingston 4.1 WSW|m
+CTN|TN-PM-31|36.12|-85.53|Cookeville 3.3 SSW|m
+CTN|TN-PM-43|36.15|-85.52|Cookeville 1.0 SW|m
+CTN|TN-PM-45|36.05|-85.25|Monterey 5.6 S|m
+CTN|TN-PM-48|36.18|-85.48|Cookeville 2.1 NE|m
+CTN|TN-PM-49|36.12|-85.63|Baxter 2.6 S|m
+CTN|TN-PM-52|36.21|-85.46|Algood 0.9 NW|m
+CTN|TN-PM-57|36.25|-85.50|Cookeville 6.4 N|m
+CTN|TN-PM-59|36.19|-85.53|Cookeville 2.6 NW|m
+CTN|TN-PM-67|36.19|-85.40|Cookeville 6.5 ENE|m
+CTN|TN-PM-68|36.18|-85.44|Cookeville 3.9 ENE|m
+CTN|TN-PT-3|36.54|-85.16|Byrdstown 2.8 SSW|m
+CTN|TN-PT-7|36.45|-85.11|Jamestown 9.6 W|m
+CTN|TN-RB-16|36.59|-87.01|Cedar Hill 2.6 N|m
+CTN|TN-RB-1|36.37|-86.83|Ridgetop 3.8 SW|m
+CTN|TN-RB-3|36.49|-86.91|Springfield 1.9 WSW|m
+CTN|TN-RB-47|36.43|-86.74|Greenbrier 3.6 E|m
+CTN|TN-RB-58|36.61|-86.92|Springfield 7.7 NNW|m
+CTN|TN-RB-59|36.40|-86.81|Greenbrier 1.8 SSW|m
+CTN|TN-RB-5|36.51|-86.89|Springfield 1.0 NW|m
+CTN|TN-RD-104|35.81|-86.35|Murfreesboro 4.3 SE|m
+CTN|TN-RD-107|35.81|-86.36|Murfreesboro 3.8 SSE|m
+CTN|TN-RD-139|35.82|-86.50|Rockvale 4.7 NNE|m
+CTN|TN-RD-1|35.92|-86.44|Murfreesboro 5.5 NNW|m
+CTN|TN-RD-55|35.70|-86.53|Rock Vale 4.5S|m
+CTN|TN-RD-70|35.98|-86.60|La Vergne 2.1 SW|m
+CTN|TN-RN-10|35.89|-84.44|Kingston 4.0 ENE|m
+CTN|TN-RN-11|35.90|-84.57|Harriman 2.4 S|m
+CTN|TN-SM-13|36.29|-85.86|Elmwood 4.5 NNE|m
+CTN|TN-SM-17|36.15|-86.04|Brush Creek 2.5 NNW|m
+CTN|TN-SM-19|36.16|-85.93|Gordonsville 1.6 S|m
+CTN|TN-SM-1|36.38|-85.90|Carthage 8.7 NNE|m
+CTN|TN-SM-5|36.19|-85.91|Gordonsville 1.4 ENE|m
+CTN|TN-SQ-1|35.40|-85.43|Dunlap 3.1 NW|m
+CTN|TN-SQ-29|35.37|-85.39|Dunlap 0.1 SSW|m
+CTN|TN-SQ-30|35.37|-85.43|Dunlap 2.6 W|m
+CTN|TN-SQ-33|35.37|-85.27|Dunlap 6.4 E|m
+CTN|TN-SQ-35|35.34|-85.39|Dunlap 2.0 SSW|m
+CTN|TN-SQ-7|35.34|-85.37|Dunlap 2.3 SSE|m
+CTN|TN-SR-101|36.54|-86.36|Bethpage 4.7 NW|m
+CTN|TN-SR-106|36.30|-86.60|Hendersonville 0.3 ENE|m
+CTN|TN-SR-111|36.36|-86.53|Gallatin 4.3 WSW|m
+CTN|TN-SR-11|36.32|-86.56|Hendersonville 2.9 NE|m
+CTN|TN-SR-50|36.53|-86.37|Bethpage 4.5 NW|m
+CTN|TN-SR-86|36.28|-86.62|Hendersonville 1.4 SW|m
+CTN|TN-SR-97|36.35|-86.48|Gallatin 2.8 SW|m
+CTN|TN-ST-10|36.59|-87.80|Dover 7.8 NNE|m
+CTN|TN-SV-25|35.84|-83.77|Seymour 2.3 S|m
+CTN|TN-SV-28|35.77|-83.43|Sevierville 11.8 SE|m
+CTN|TN-UN-3|36.25|-83.80|Maynardville 0.6 E|m
+CTN|TN-VB-5|35.65|-85.46|Spencer 6.6 S|m
+CTN|TN-WL-101|35.76|-86.74|College Grove 3.9 WSW|m
+CTN|TN-WL-103|35.73|-86.72|College Grove 6.0 SW|m
+CTN|TN-WL-107|35.91|-87.02|Franklin 10.0 W|m
+CTN|TN-WL-10|35.96|-86.66|Nolensville 1.0 NNW|m
+CTN|TN-WL-112|35.78|-86.77|Eagleville 7.1 WNW|m
+CTN|TN-WL-117|35.96|-86.70|Nolensville 3.0 WNW|m
+CTN|TN-WL-118|35.87|-87.20|Primm Springs 4.8 NE|m
+CTN|TN-WL-12|36.03|-86.95|Forest Hills 6.7 WSW|m
+CTN|TN-WL-18|35.99|-86.79|Brentwood 0.5 SSW|m
+CTN|TN-WL-38|35.96|-86.77|Brentwood 2.7 SSE|m
+CTN|TN-WL-39|35.97|-86.89|Franklin 3.6 NW|m
+CTN|TN-WL-63|35.99|-87.15|Fairview 1.4 WNW|m
+CTN|TN-WL-75|35.99|-87.10|Fairview 1.9 ENE|m
+CTN|TN-WL-77|35.93|-86.92|Franklin 4.4 W|m
+CTN|TN-WL-83|35.98|-87.16|Fairview 1.8 W|m
+CTN|TN-WL-88|35.99|-87.14|Fairview 1.3 WNW|m
+CTN|TN-WL-89|35.93|-86.83|Franklin 0.5 NE|m
+CTN|TN-WL-98|35.99|-87.16|Fairview 1.9 WNW|m
+CTN|TN-WL-99|35.78|-86.90|Thompson s Station 1.5 SSE|m
+CTN|TN-WN-104|36.19|-86.55|Mount Juliet 2.0 WSW|m
+CTN|TN-WN-105|36.25|-86.43|Lebanon 6.9 WNW|m
+CTN|TN-WN-106|36.22|-86.26|Lebanon 3.7 ENE|m
+CTN|TN-WN-10|36.24|-86.57|Green Hill 0.3 N|m
+CTN|TN-WN-120|36.24|-86.49|Mount Juliet 3.0 NE|m
+CTN|TN-WN-123|36.28|-86.46|Mount Juliet 6.4 NE|m
+CTN|TN-WN-124|36.12|-86.42|Mount Juliet 7.9 SE|m
+CTN|TN-WN-14|36.21|-86.57|Green Hill 1.7 S|m
+CTN|TN-WN-19|36.28|-86.55|Green Hill 3.1 NNE|m
+CTN|TN-WN-36|36.15|-86.31|Lebanon 2.7 SSE|m
+CTN|TN-WN-42|36.19|-86.57|Mount Juliet 2.9 WSW|m
+CTN|TN-WN-48|36.28|-86.15|Lebanon 10.5 ENE|m
+CTN|TN-WN-66|36.10|-86.37|Lebanon 8.4 SSW|m
+CTN|TN-WN-96|36.06|-86.24|Lebanon 11.5 SSE|m
+CTN|TN-WN-98|36.26|-86.33|Lebanon 3.6 N|m
+CTN|TN-WN-99|36.30|-86.23|Lebanon 7.9 NE|m
+CTN|TN-WR-10|35.63|-85.64|Mcminnville 8.5 ESE|m
+CTN|TN-WR-22|35.65|-85.77|McMinnville 2.5 SSE|m
+CTN|TN-WR-4|35.58|-85.93|Morrison 1.9 SSW|m
+CTN|TN-WT-22|35.92|-85.45|Sparta 1.5 SE|m
+CTN|TN-WY-19|35.43|-87.78|Waynesboro 7.3 N|m
+OIL|ARTI2|39.71|-88.49|ARTHUR|m
+OIL|CASI2|39.30|-87.97|CASEY|m
+OIL|CLYI2|38.61|-88.31|Clay City 6SSE|m
+OIL|DNVI2|40.10|-87.60|Danville Sewage Plant|n
+OIL|EFMI2|39.11|-88.53|EFFINGHAM|m
+OIL|FFDI2|38.38|-88.32|FAIRFIELD|m
+OIL|FORI2|38.68|-88.48|FLORA|m
+OIL|FSHI2|40.32|-88.35|Fisher|m
+OIL|HTVI2|39.11|-87.66|Hutsonville|m
+OIL|LOVI2|39.71|-88.63|Lovington|m
+OIL|MOOI2|39.47|-88.35|MATTOON|m
+OIL|NOGI2|39.32|-88.46|NEOGA|m
+OIL|NWTI2|38.99|-88.18|Newton 1W|n
+OIL|OGDI2|40.11|-87.96|OGDEN|m
+OIL|PHLI2|40.00|-88.16|PHILO|m
+OIL|PWWI2|39.64|-87.69|PARIS WATER WORKS|m
+OIL|RANI2|40.31|-88.16|RANTOUL|m
+OIL|RBSI2|39.01|-87.78|ROBINSON|m
+OIL|SIDI2|39.98|-87.88|SIDELL|m
+OIL|SMLI2|37.17|-88.43|HAMLETSBURG|m
+OIL|SWNI2|37.70|-88.23|Shawneetown 3WSW|m
+OIL|TUSI2|39.79|-88.29|TUSCOLA|m
+OIL|WISI2|39.44|-88.59|WINDSOR|m
+OIN|ADNI3|40.11|-85.72|ANDERSON SEWAGE PLANT|m
+OIN|ALPI3|39.57|-85.16|ALPINE 2 NE|m
+OIN|BMCI3|39.88|-86.05|CASTLETON 2S|n
+OIN|BRKI3|39.42|-85.01|BROOKVILLE|m
+OIN|BWLI3|39.41|-86.97|BOWLING GREEN 3NE|m
+OIN|BZLI3|39.51|-87.12|BRAZIL|m
+OIN|CHRI3|40.67|-86.95|CHALMERS 5W|m
+OIN|CLBI3|39.17|-85.92|Columbus|m
+OIN|CWVI3|39.97|-86.93|CRAWFORDSVILLE 5S|m
+OIN|DANI3|39.73|-86.54|DANVILLE 3SW|m
+OIN|FKLI3|39.47|-86.04|FRANKLIN WASTEWATER TREATMENT FACILITY|m
+OIN|FMBI3|39.24|-87.39|FARMERSBURG TV 2|n
+OIN|FRKI3|40.30|-86.51|FRANKFORT DISPOSAL PLANT|m
+OIN|FRMI3|40.25|-85.15|DAVIS PURDUE AGRICULTURAL CENTER|m
+OIN|GCLI3|39.49|-86.02|FRANKLIN 2E|m
+OIN|GRFI3|39.78|-85.75|GREENFIELD|m
+OIN|GYVI3|39.13|-87.64|GRAYSVILLE 5 WNW|m
+OIN|HRRI3|40.44|-85.29|HARTFORD CITY 4ESE|m
+OIN|INXI3|39.71|-86.28|INDIANAPOLIS NWFO|n
+OIN|KKMI3|40.42|-86.05|KOKOMO|m
+OIN|LAFI3|40.42|-86.90|WEST LAFAYETTE|m
+OIN|LBTI3|39.63|-84.93|Liberty|m
+OIN|LEBI3|40.05|-86.48|LEBANON|m
+OIN|MARI3|39.40|-86.45|MARTINSVILLE|m
+OIN|MUNI3|40.18|-85.35|Munice|m
+OIN|MZZI3|40.58|-85.66|MARION 2N|m
+OIN|NCWI3|39.90|-85.43|NEW CASTLE|m
+OIN|NVNI3|39.00|-85.60|NORTH VERNON 2 ESE|m
+OIN|OPDI3|40.35|-86.87|ONEAL PURDUE FARM|m
+OIN|OTCI3|38.88|-86.55|PURDUE EXPERIMENT FARM|m
+OIN|PYVI3|40.07|-87.50|PERRYSVILLE|m
+OIN|RSHI3|39.60|-85.45|Rushville|m
+OIN|SHBI3|39.52|-85.78|SEWAGE PLANT|m
+OIN|SOLI3|38.55|-86.79|Shoals 8S|m
+OIN|TPTI3|40.22|-86.12|TIPTON|m
+OIN|VCSI3|38.73|-87.50|VINCENNES|m
+OIN|WLFI3|40.47|-87.00|HG EXPL FARM|m
+OIN|WLLI3|38.80|-86.65|East Fork White River  AT Williams|m
+OIN|WLMI3|38.77|-86.68|Williams|m
+OIN|YNGI3|40.57|-86.33|YOUNG AMERICA|m
+OKY|BBVK2|36.87|-83.88|WATERPLANT|m
+OKY|BCAK2|37.63|-83.72|BEATTYVILLE 4N|m
+OKY|CADK2|36.88|-87.85|CADIZ|m
+OKY|CALK2|37.53|-87.27|LOCK 2-GREEN RIVER|m
+OKY|CNRK2|37.79|-86.23|CORNERS|m
+OKY|CRFK2|37.09|-87.50|CROFTON 3 N|m
+OKY|CRLK2|38.12|-83.53|CAVE RUN LAKE|m
+OKY|CSYK2|37.83|-84.03|CRESSY|m
+OKY|CYCK2|37.87|-83.93|WATER WORKS-KENTUCKY #4|m
+OKY|HEGK2|36.83|-83.33|HARLAN 1S|m
+OKY|HRNK2|36.70|-87.62|HERNDON|m
+OKY|KBLK2|37.03|-85.70|KNOB LICK|m
+OKY|MRNK2|37.33|-88.07|MARION|m
+OKY|MRYK2|36.60|-88.25|Murray|m
+OKY|MTSK2|38.07|-83.95|MOUNT STERLING|m
+OKY|MYDK2|36.85|-88.67|STATE POLICE POST 1|m
+OKY|ODAK2|37.27|-83.65|South Fork Kentucky River at Oneida|m
+OKY|OSDK2|37.53|-83.37|AG STATION|m
+OKY|OWNK2|37.77|-87.15|Owensboro 3W|m
+OKY|RIBK2|38.53|-83.52|Ribolt 3S|m
+OKY|RVEK2|38.22|-84.83|Ridgeview Estates - Frankfort|m
+OKY|SCTK2|36.73|-86.22|SCOTTSVILLE|m
+OKY|STAK2|37.86|-83.90|STANTON 2W|m
+OKY|TVLK2|38.02|-85.33|LAKE|m
+OOH|CEVO1|39.15|-84.68|Cheviot 3W|m
+OOH|HUNO1|40.48|-83.81|HUNTSVILLE|m
+OOH|ILNO1|39.42|-83.82|Wilmington NWS|n
+OOH|LNDO1|39.88|-83.45|LONDON|m
+OOH|MYVO1|40.24|-83.37|WATER PLANT|m
+OOH|NWCO1|39.93|-84.03|NEW CARLISLE|m
+OOH|STPO1|40.17|-83.97|SAINT PARIS|m
+OOH|TIPO1|39.95|-84.17|TIPP CITY|m
+OOH|WNCO1|39.04|-83.70|Winchester 7NNW|m
+OOH|XEAO1|39.62|-83.90|XENIA 6 SSE|m
+OTN|AHNT1|35.47|-84.59|ATHENS|m
+OTN|BETT1|36.46|-86.33|BETHPAGE 1S|m
+OTN|BFDT1|36.11|-86.68|BERRY FIELD/PERCY PRIEST LK 1W|m
+OTN|CRTT1|36.25|-85.94|CARTHAGE|m
+OTN|DCTT1|35.60|-88.12|DECATURVILLE|m
+OTN|GTLT1|35.69|-83.54|GATLINBURG|m
+OTN|JAMT1|36.43|-84.94|JAMESTOWN|m
+OTN|KGST1|35.88|-84.51|KINGSTON|m
+OTN|MRX|36.17|-83.40|KNOXVILLE/TRI-CITIES  TN|n
+OTN|MTLT1|35.66|-83.44|GATLINBURG|m
+OTN|NSHT1|36.25|-86.56|OLD HICKORY|m
+OTN|PART1|36.33|-88.35|PARIS|m
+OTN|SPAT1|35.96|-85.48|SPARTA|m
+OTN|TNST1|35.60|-83.78|TOWNSEND 5S|m
+OTN|WHST1|36.45|-86.65|WHITE HOUSE|m

@@ -1,0 +1,42 @@
+ANC|2DP|35.67|-75.90|Dare County Gunnery Range|a
+ANC|ECG|36.26|-76.17|Elizabeth City|na
+ANC|HSE|35.23|-75.62|HATTERAS_(ASOS)|na
+ANC|MRH|34.73|-76.66|SMITH_FIELD/BEAUFORT_(ASOS)|na
+AVA|NFE|36.70|-76.14|Fentress|a
+CNC|NC-BF-37|35.59|-76.67|Pantego 0.4 WSW|m
+CNC|NC-BF-43|35.41|-76.66|Belhaven 9.5 S|m
+CNC|NC-CC-10|36.08|-75.80|Point Harbor 0.2 WSW|m
+CNC|NC-CC-15|36.24|-75.87|Grandy 0.6 E|m
+CNC|NC-CR-136|34.78|-76.67|Beaufort 3.8 N|m
+CNC|NC-CR-139|34.72|-76.66|Beaufort 0.5 W|m
+CNC|NC-CR-159|34.90|-76.63|Beaufort 12.1 N|m
+CNC|NC-CR-9|34.80|-76.67|Beaufort 5.3 N|m
+CNC|NC-CW-20|36.01|-76.55|Edenton 4.3 SE|m
+CNC|NC-CW-57|36.06|-76.60|Edenton 0.5 NE|m
+CNC|NC-DR-102|36.05|-75.69|Kill Devil Hills 2.6 NNW|m
+CNC|NC-DR-103|35.84|-75.62|Wanchese 1.0 ENE|m
+CNC|NC-DR-106|35.89|-75.76|Manns Harbor 0.2 NW|m
+CNC|NC-DR-51|35.58|-75.46|Rodanthe 1.0 SSE|m
+CNC|NC-DR-62|35.93|-75.70|Manteo 2.8 NW|m
+CNC|NC-DR-63|35.27|-75.53|Buxton 0.3 ENE|m
+CNC|NC-DR-69|36.13|-75.73|Southern Shores 0.5 NNE|m
+CNC|NC-DR-81|36.16|-75.75|Duck 0.7 SSE|m
+CNC|NC-DR-88|36.10|-75.74|Kitty Hawk 2.4 NW|m
+CNC|NC-DR-94|35.57|-75.46|Waves 0.3 E|m
+CNC|NC-DR-96|36.17|-75.75|Duck 0.3 ENE|m
+CNC|NC-GT-7|36.44|-76.70|Gatesville 3.7 ENE|m
+CNC|NC-HD-12|35.11|-75.99|Ocracoke 0.6 SW|m
+CNC|NC-HD-13|35.52|-76.00|Engelhard 0.8 NW|m
+CNC|NC-HD-15|35.41|-76.33|SQ Tower|m
+CNC|NC-PR-15|36.11|-76.42|Hertford 6.0 SSE|m
+CNC|NC-PR-19|36.24|-76.48|Hertford 4.2 N|m
+CNC|NC-PR-5|36.12|-76.43|Hertford 5.2 SSE|m
+CNC|NC-PS-1|36.30|-76.27|Elizabeth City 2.6 W|m
+CNC|NC-PS-22|36.34|-76.25|Elizabeth City 3.5 NNW|m
+CNC|NC-PS-27|36.22|-76.20|Elizabeth City 5.1 SSE|m
+CNC|NC-PS-30|36.30|-76.23|Elizabeth City 0.8 NW|m
+CNC|NC-TY-7|35.91|-76.34|Columbia 4.9 W|m
+CVA|VA-CSC-15|36.69|-76.28|Chesapeake 1.8 NE|m
+CVA|VA-CSC-32|36.68|-76.24|Chesapeake 3.9 E|m
+CVA|VA-CSC-38|36.56|-76.27|Chesapeake 8.5 SSE|m
+ONC|OCRN7|35.11|-75.99|OCRACOKE|n

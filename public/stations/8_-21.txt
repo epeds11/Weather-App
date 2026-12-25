@@ -1,0 +1,1046 @@
+AGA|16J|31.74|-84.42|Dawson|a
+AGA|18A|34.34|-83.13|Canon|a
+AGA|48A|32.40|-83.28|Cochran|a
+AGA|5A9|32.94|-84.70|Warm Springs|a
+AGA|6A1|32.57|-84.25|Butler|a
+AGA|6A2|33.23|-84.27|Spalding|a
+AGA|ABY|31.54|-84.19|ALBANY MUNICIPAL|na
+AGA|ACJ|32.11|-84.19|Americus|a
+AGA|AGS|33.37|-81.96|AUGUSTA/BUSH FIELD|na
+AGA|AHN|33.95|-83.33|ATHENS MUNICIPAL|a
+AGA|AJR|34.50|-83.56|Cornelia|a
+AGA|AMG|31.54|-82.51|ALMA/BACON CO.|na
+AGA|ATL|33.63|-84.44|ATLANTA INTL ARPT|na
+AGA|AZE|31.88|-82.65|Hazlehurst|a
+AGA|BHC|31.71|-82.39|Baxley|a
+AGA|CNI|34.31|-84.42|Cherokee County|a
+AGA|CVC|33.63|-83.85|Covington|a
+AGA|D73|33.78|-83.69|Monroe|a
+AGA|DBN|32.56|-82.99|Dublin|a
+AGA|DNL|33.47|-82.04|Augusta|a
+AGA|DQH|31.48|-82.86|DOUGLAS_MUNI_ARPT|a
+AGA|EBA|34.10|-82.82|Elberton|a
+AGA|EZM|32.22|-83.13|Eastman|a
+AGA|FFC|33.36|-84.57|PEACHTREE CITY|a
+AGA|FTY|33.78|-84.52|ATLANTA/FULTON CO.|a
+AGA|FZG|31.68|-83.27|Fitzgerald|a
+AGA|GVL|34.27|-83.83|GAINSVILLE|a
+AGA|HQU|33.53|-82.52|THOMSON|a
+AGA|JCA|34.17|-83.56|Jefferson|a
+AGA|LHW|31.89|-81.56|FT STEWART/WRIGHT|a
+AGA|LZU|33.98|-83.96|LAWRENCEVILLE|a
+AGA|MCN|32.69|-83.65|MACON/LEWIS WILSON|a
+AGA|MGE|33.92|-84.52|DOBBINS AFB/MARIETT|a
+AGA|MHP|32.37|-82.08|Metter|a
+AGA|MQW|32.10|-82.88|Mc Rae|a
+AGA|OPN|32.95|-84.26|THOMASTON|a
+AGA|PDK|33.88|-84.30|ATLANTA/DEKALB|a
+AGA|PXE|32.51|-83.77|Perry|a
+AGA|RVJ|32.06|-82.15|Reidsville|a
+AGA|RYY|34.01|-84.60|MARIETTA|a
+AGA|SAV|32.13|-81.20|Savannah - Hilton Head|na
+AGA|SBO|32.61|-82.37|Swainsboro|a
+AGA|SVN|32.01|-81.15|HUNTER (AAF)|a
+AGA|TMA|31.43|-83.49|Tifton|a
+AGA|TOC|34.59|-83.30|Toccoa|a
+AGA|VDI|32.19|-82.37|VIDALIA MUNI AIRPORT|a
+AGA|WDR|33.98|-83.67|WINDER|a
+AGA|WRB|32.64|-83.59|WARNER ROBINS AFB|a
+ANC|AKH|35.20|-81.16|GASTONIA_MCPL_(ASOS)|a
+ANC|AVL|35.43|-82.54|ASHEVILLE_MUNICIPAL_(ASOS)|na
+ANC|BUY|36.05|-79.47|BURLINGTON-ALAMANCE_REG_(ASOS)|a
+ANC|CLT|35.22|-80.95|Charlotte / Douglas|na
+ANC|EHO|35.26|-81.60|SHELBY_MUNI_ARPT|a
+ANC|EQY|35.02|-80.62|MONROE_AIRPORT_(ASOS)|a
+ANC|GSO|36.10|-79.94|GREENSBORO/PIEDMONT_(ASOS)|na
+ANC|HFF|35.04|-79.50|MACKALL_AAF|a
+ANC|HKY|35.74|-81.39|HICKORY_REGIONAL_(ASOS)|a
+ANC|INT|36.13|-80.22|WINSTON-SALEM/SMITH_(ASOS)|a
+ANC|IPJ|35.48|-81.16|LINCOLNTON|a
+ANC|RUQ|35.65|-80.52|ROWAN_COUNTY_AIRPORT|a
+ASC|3J1|32.50|-80.99|Ridgeland|a
+ASC|AND|34.49|-82.71|ANDERSON CO AIRPORT|a
+ASC|AQX|33.00|-81.27|Allendale|a
+ASC|CAE|33.94|-81.12|COLUMBIA METRO|na
+ASC|CDN|34.28|-80.56|Camden|a
+ASC|CEU|34.67|-82.89|CLEMSON/OCONEE COUNTY|a
+ASC|CHS|32.90|-80.04|Charleston|na
+ASC|CUB|33.97|-80.99|COLUMBIA OWENS DOWNTOWN AIRPORT|a
+ASC|DCM|34.79|-81.20|Chester|a
+ASC|DYB|33.06|-80.28|Summersville|a
+ASC|FLO|34.19|-79.72|FLORENCE REGIONAL|a
+ASC|GGE|33.31|-79.32|Georgetown|a
+ASC|GMU|34.84|-82.35|Greenville - Downtown|a
+ASC|GRD|34.25|-82.16|GREENWOOD COUNTY AIRPORT|a
+ASC|GSP|34.91|-82.21|Greenville - Spartanburg|na
+ASC|HVS|34.40|-80.12|Hartsville|a
+ASC|HXD|32.22|-80.70|Hilton Head Island|a
+ASC|LKR|34.72|-80.85|Lancaster|a
+ASC|LQK|34.81|-82.70|Pickens County|a
+ASC|LRO|32.90|-79.78|Mount Pleasant|a
+ASC|MKS|33.19|-80.04|Moncks Corner|a
+ASC|MMT|33.92|-80.80|MCENTIRE ANG BASE|a
+ASC|MNI|33.59|-80.21|Manning|a
+ASC|NBC|32.48|-80.72|BEAUFORT MCAS|a
+ASC|OGB|33.46|-80.86|ORANGEBURG|a
+ASC|RBW|32.92|-80.64|Walterboro|a
+ASC|SPA|34.92|-81.96|Spartanburg|a
+ASC|SSC|33.97|-80.47|SHAW AFB/SUMTER|a
+ASC|UDG|34.45|-79.89|DARLINGTON COUNTY JETPORT|a
+ASC|UZA|34.99|-81.06|ROCK HILL (WAS 29J)|a
+ASC|XNO|33.61|-81.07|North Air Force|a
+ATN|OQT|36.02|-84.23|OAK RIDGE|a
+ATN|TRI|36.48|-82.41|BRISTOL/TRI-CITY|na
+ATN|TYS|35.82|-83.99|KNOXVILLE MUNICIPAL|na
+AVA|DAN|36.57|-79.34|DANVILLE REGIONAL|na
+AVA|VJI|36.69|-82.03|Abingdon|a
+CGA|GA-BB-16|32.84|-83.55|Macon 6.3 E|m
+CGA|GA-BB-19|32.87|-83.63|Macon 2.5 NNE|m
+CGA|GA-BB-6|32.89|-83.73|Macon 5.8 NW|m
+CGA|GA-BK-1|33.06|-82.06|Waynesboro 3.3 SW|m
+CGA|GA-BN-1|34.48|-83.53|Baldwin 1.4 ESE|m
+CGA|GA-BR-12|32.19|-81.51|Ellabell 5.0 NNW|m
+CGA|GA-BR-2|31.95|-81.30|Richmond Hill 0.5 NE|m
+CGA|GA-BR-5|31.89|-81.20|Richmond Hill 7.0 ESE|m
+CGA|GA-BW-12|34.01|-83.81|Auburn 1.6 E|m
+CGA|GA-CB-61|33.97|-84.61|Marietta 4.0 WNW|m
+CGA|GA-CB-6|33.96|-84.67|Kennesaw 5.6 SW|m
+CGA|GA-CB-70|33.91|-84.59|Marietta 4.2 SW|m
+CGA|GA-CB-71|34.00|-84.51|Marietta 4.0 NNE|m
+CGA|GA-CB-75|33.97|-84.43|Marietta 6.7 E|m
+CGA|GA-CE-33|34.26|-84.52|Canton 1.9 WNW|m
+CGA|GA-CF-1|31.49|-82.89|Douglas 2.5 WSW|m
+CGA|GA-CK-11|33.86|-83.31|Athens 7.6 SE|m
+CGA|GA-CK-17|33.98|-83.44|Athens 3.2 NW|m
+CGA|GA-CK-27|33.98|-83.45|Athens 3.8 WNW|m
+CGA|GA-CK-38|33.93|-83.32|Athens 4.7 ESE|m
+CGA|GA-CK-42|33.96|-83.37|Athens 1.7 ENE|m
+CGA|GA-CK-6|33.92|-83.33|Athens 4.6 SE|m
+CGA|GA-CN-5|33.55|-84.46|Riverdale 3.0 WSW|m
+CGA|GA-CP-4|31.96|-83.89|Cordele 7.0 W|m
+CGA|GA-CT-101|31.98|-81.08|Vernonburg 2.6 ENE|m
+CGA|GA-CT-105|31.98|-81.11|Savannah 3.4 SSE|m
+CGA|GA-CT-112|32.18|-81.26|Savannah 13.0 NW|m
+CGA|GA-CT-113|32.04|-81.08|Savannah 3.2 ENE|m
+CGA|GA-CT-19|31.94|-81.04|Skidaway Island 0.8 NE|m
+CGA|GA-CT-60|31.99|-81.14|Savannah 2.3 SSW|m
+CGA|GA-CT-99|31.94|-81.10|Savannah 6.0 SSE|m
+CGA|GA-CU-21|33.55|-82.05|Martinez 3.0 NE|m
+CGA|GA-CU-29|33.55|-82.23|Evans 5.3 WNW|m
+CGA|GA-CU-33|33.42|-82.31|Harlem 0.8 ENE|m
+CGA|GA-CU-35|33.55|-82.14|Evans 2.3 N|m
+CGA|GA-CU-9|33.53|-82.29|Appling 2.0 SE|m
+CGA|GA-CW-26|33.43|-84.63|Sharpsburg 6.1 N|m
+CGA|GA-DG-4|32.08|-83.09|Chauncey 2.6 SW|m
+CGA|GA-DG-9|32.20|-83.26|Eastman 4.5 W|m
+CGA|GA-DH-10|31.58|-84.30|Albany 7.3 W|m
+CGA|GA-DH-12|31.59|-84.21|Albany 2.5 WNW|m
+CGA|GA-DK-1|33.86|-84.20|Tucker 1.3 ENE|m
+CGA|GA-DK-33|33.78|-84.28|Decatur 1.2 NE|m
+CGA|GA-DK-51|33.86|-84.22|Tucker 0.6 N|m
+CGA|GA-DK-64|33.81|-84.29|Decatur 2.6 NNE|m
+CGA|GA-DK-70|33.85|-84.26|Tucker 2.2 W|m
+CGA|GA-DK-72|33.76|-84.29|Decatur 0.7 SSE|m
+CGA|GA-DK-7|33.85|-84.27|North Decatur 3.0 NNE|m
+CGA|GA-DW-17|34.48|-84.30|Big Canoe 1.3 N|m
+CGA|GA-EF-17|32.37|-81.27|Springfield 2.4 E|m
+CGA|GA-EF-18|32.36|-81.21|Rincon 5.3 NNE|m
+CGA|GA-EF-22|32.21|-81.28|Guyton 11.1 SE|m
+CGA|GA-EL-11|34.13|-82.99|Dewy Rose 3.4 SW|m
+CGA|GA-EL-3|34.06|-82.66|Elberton 12.7 ESE|m
+CGA|GA-EM-4|32.59|-82.35|Swainsboro 0.9 W|m
+CGA|GA-EM-5|32.55|-82.32|Swainsboro 4.5 SSE|m
+CGA|GA-EM-6|32.62|-82.31|Swainsboro 2.5 NE|m
+CGA|GA-FN-11|34.97|-84.30|Mineral Bluff 3.9 NNW|m
+CGA|GA-FN-13|34.77|-84.21|Blue Ridge 9.5 SE|m
+CGA|GA-FN-1|34.92|-84.48|Blue Ridge 9.4 WNW|m
+CGA|GA-FN-7|34.83|-84.22|Morganton 3.1 SSE|m
+CGA|GA-FS-23|34.18|-84.25|Cumming 6.9 WSW|m
+CGA|GA-FS-24|34.13|-84.15|Cumming 5.6 S|m
+CGA|GA-FS-3|34.24|-84.00|Flowery Branch 6.1 NW|m
+CGA|GA-FS-41|34.22|-84.15|Cumming 1.5 NW|m
+CGA|GA-FS-43|34.25|-84.08|Cumming 4.0 NE|m
+CGA|GA-FT-5|33.82|-84.42|Atlanta 3.7 N|m
+CGA|GA-FT-74|33.60|-84.65|Fairburn 4.7 WNW|m
+CGA|GA-FT-76|33.86|-84.35|Atlanta 5.9 NE|m
+CGA|GA-FT-79|33.82|-84.35|Atlanta 5.6 NE|m
+CGA|GA-FY-17|33.37|-84.53|Peachtree City 2.9 SE|m
+CGA|GA-FY-1|33.33|-84.42|Woolsey 2.5 SSW|m
+CGA|GA-FY-28|33.48|-84.45|Fayetteville 2.1 NNE|m
+CGA|GA-FY-36|33.41|-84.60|Peachtree City 2.3 WNW|m
+CGA|GA-FY-7|33.40|-84.43|Fayetteville 3.3 SSE|m
+CGA|GA-GE-5|33.51|-83.28|Buckhead 6.4 SE|m
+CGA|GA-GM-12|34.69|-84.52|Ellijay 2.2 W|m
+CGA|GA-GM-15|34.60|-84.43|Ellijay 7.2 SSE|m
+CGA|GA-GW-17|34.01|-83.90|Dacula 2.1 NNW|m
+CGA|GA-GW-33|34.01|-84.14|Duluth 0.9 ENE|m
+CGA|GA-GW-57|33.89|-84.08|Lawrenceville 6.2 SW|m
+CGA|GA-HB-5|34.77|-83.58|Helen 9.5 ENE|m
+CGA|GA-HL-10|34.22|-83.87|Flowery Branch 3.9 NE|m
+CGA|GA-HL-1|34.17|-83.93|Flowery Branch 1.1 SSW|m
+CGA|GA-HL-22|34.47|-83.79|Clermont 1.4 SW|m
+CGA|GA-HL-27|34.29|-83.86|Gainesville 1.4 WSW|m
+CGA|GA-HS-24|32.65|-83.72|Byron 2.0 E|m
+CGA|GA-HS-29|32.65|-83.60|Robins AFB 2.8 NNW|m
+CGA|GA-HY-18|33.54|-84.07|McDonough 7.5 NE|m
+CGA|GA-HY-21|33.44|-84.08|Mcdonough 3.6 E|m
+CGA|GA-HY-7|33.64|-84.26|Ellenwood 2.5 NE|m
+CGA|GA-HY-8|33.48|-84.03|Mcdonough 7.0 ENE|m
+CGA|GA-JC-27|34.12|-83.40|Nicholson 2.1 E|m
+CGA|GA-JC-32|33.98|-83.53|Bogart 2.3 N|m
+CGA|GA-JC-3|34.05|-83.43|Nicholson 4.2 S|m
+CGA|GA-JK-5|32.86|-81.85|Oliver 1.4 ESE|m
+CGA|GA-JN-6|32.88|-83.55|Macon 6.8 ENE|m
+CGA|GA-LB-10|31.70|-81.25|Midway 12.7 ESE|m
+CGA|GA-LB-15|31.69|-81.26|Midway 12.6 SE|m
+CGA|GA-LP-3|34.51|-84.02|Dahlonega 2.8 SW|m
+CGA|GA-MA-10|34.06|-83.37|Nicholson 4.9 SE|m
+CGA|GA-MA-16|34.06|-83.37|Nicholson 5.7 SE|m
+CGA|GA-MA-24|34.02|-83.29|Hull 0.6 NNE|m
+CGA|GA-MA-27|34.21|-83.12|Royston 5.0 S|m
+CGA|GA-MA-9|34.20|-83.40|Commerce 3.2 E|m
+CGA|GA-MD-5|33.43|-82.51|Thomson 2.6 S|m
+CGA|GA-MG-10|33.68|-83.51|Madison 7.0 NNW|m
+CGA|GA-MG-3|33.60|-83.47|Madison 1.5 NNE|m
+CGA|GA-MG-6|33.50|-83.59|Newborn 6.2 ESE|m
+CGA|GA-MG-7|33.44|-83.50|Madison 9.6 S|m
+CGA|GA-MG-9|33.47|-83.42|Madison 7.8 SSE|m
+CGA|GA-MI-5|31.57|-81.36|Townsend 5.5 SE|m
+CGA|GA-MN-10|32.91|-83.94|Forsyth 8.3 S|m
+CGA|GA-NW-7|33.51|-83.78|Covington 7.7 SE|m
+CGA|GA-OC-12|33.91|-83.48|Watkinsville 5.4 NW|m
+CGA|GA-OC-16|33.80|-83.48|Bishop 2.6 WSW|m
+CGA|GA-OC-18|33.81|-83.40|Watkinsville 3.7 S|m
+CGA|GA-OC-1|33.88|-83.39|Watkinsville 1.8 NNE|m
+CGA|GA-OC-25|33.91|-83.50|Watkinsville 6.1 WNW|m
+CGA|GA-OC-9|33.87|-83.38|Watkinsville 1.6 ENE|m
+CGA|GA-OG-10|33.84|-83.02|Lexington 5.5 ESE|m
+CGA|GA-OG-12|33.86|-83.24|Arnoldsville 3.7 SSW|m
+CGA|GA-OG-15|34.00|-83.18|Colbert 3.1 SSE|m
+CGA|GA-OG-29|33.87|-83.10|Lexington 0.4 ESE|m
+CGA|GA-OG-2|33.89|-82.93|Rayle 7.2 N|m
+CGA|GA-OG-31|33.85|-83.15|Lexington 2.6 WSW|m
+CGA|GA-OG-4|33.89|-83.23|Arnoldsville 1.6 SSW|m
+CGA|GA-OG-7|33.94|-83.07|Lexington 5.5 NNE|m
+CGA|GA-PC-15|34.46|-84.28|Big Canoe 0.6 E|m
+CGA|GA-PC-20|34.46|-84.31|Big Canoe 1.0 W|m
+CGA|GA-PE-3|32.61|-83.76|Byron 3.0 S|m
+CGA|GA-PT-8|33.38|-83.31|Eatonton 5.8 NE|m
+CGA|GA-RB-15|34.92|-83.42|Mountain City 2.0 W|m
+CGA|GA-RB-1|34.99|-83.30|Dillard 3.5 NE|m
+CGA|GA-RB-6|34.96|-83.41|Rabun Gap 1.1 WNW|m
+CGA|GA-RC-15|33.48|-82.04|Augusta 3.0 WNW|m
+CGA|GA-RC-18|33.51|-82.07|Martinez 1.3 SE|m
+CGA|GA-RC-9|33.50|-82.07|West Augusta 0.9 NW|m
+CGA|GA-SP-3|33.24|-84.26|Griffin 0.5 ESE|m
+CGA|GA-SR-6|32.04|-84.25|Americus 3.0 SSW|m
+CGA|GA-SV-1|32.72|-81.70|Sylvania 4.2 WSW|m
+CGA|GA-SV-3|32.75|-81.65|Sylvania 0.8 W|m
+CGA|GA-SV-5|32.58|-81.50|Newington 0.5 SSE|m
+CGA|GA-SV-7|32.77|-81.55|Sylvania 5.5 ENE|m
+CGA|GA-SV-8|32.72|-81.83|Rocky Ford 4.2 N|m
+CGA|GA-SY-5|32.27|-84.27|Ellaville 3.3 NE|m
+CGA|GA-TE-4|32.00|-82.82|McRae 6.6 SE|m
+CGA|GA-TF-16|31.40|-83.53|Tifton 4.7 S|m
+CGA|GA-TF-3|31.47|-83.49|Tifton 1.4 ENE|m
+CGA|GA-TW-1|34.89|-83.71|Hiawassee 4.8 SSE|m
+CGA|GA-TY-1|32.66|-84.31|Butler 8.3 NNW|m
+CGA|GA-UN-12|34.88|-84.00|Blairsville 2.6 W|m
+CGA|GA-UN-13|34.92|-83.99|Blairsville 3.9 NW|m
+CGA|GA-WH-3|34.61|-83.83|Cleveland 3.9 WNW|m
+CGA|GA-WH-5|34.73|-83.67|Helen 3.7 ENE|m
+CGA|GA-WL-12|33.84|-83.83|Loganville 4.0 E|m
+CGA|GA-WL-24|33.80|-83.68|Monroe 1.8 ENE|m
+CGA|GA-WL-25|33.77|-83.74|Monroe 2.1 SW|m
+CGA|GA-WT-3|31.49|-83.91|Sylvester 5.5 WSW|m
+CGA|GA-WT-7|31.53|-83.83|Sylvester 0.2 NE|m
+CGA|GA-WY-7|31.50|-81.98|Screven 2.3 ENE|m
+CNC|NC-AG-7|36.54|-81.16|Sparta 3.6 NW|m
+CNC|NC-AG-8|36.50|-81.14|Sparta 0.8 W|m
+CNC|NC-AG-9|36.50|-81.05|Sparta 3.8 E|m
+CNC|NC-AL-40|36.04|-79.43|Burlington 3.2 SSE|m
+CNC|NC-AL-47|36.06|-79.47|Burlington 2.2 SW|m
+CNC|NC-AL-52|36.10|-79.45|Burlington 0.9 NNW|m
+CNC|NC-AL-53|36.12|-79.48|Burlington 3.2 NNW|m
+CNC|NC-AS-12|36.56|-81.58|Lansing 5.9 NW|m
+CNC|NC-AS-22|36.27|-81.49|Fleetwood 3.1 SSE|m
+CNC|NC-AS-29|36.27|-81.47|Deep Gap 2.8 NE|m
+CNC|NC-AS-2|36.41|-81.67|Creston 2.8 SW|m
+CNC|NC-AS-34|36.44|-81.38|Jefferson 5.2 ENE|m
+CNC|NC-AV-10|36.03|-82.02|Plumtree 0.5 W|m
+CNC|NC-AV-16|36.05|-81.87|Linville 1.4 S|m
+CNC|NC-AV-1|36.25|-81.91|Flat Springs 1.2 E|m
+CNC|NC-AV-7|35.95|-81.95|Linville Falls 0.5 SW|m
+CNC|NC-AX-11|35.87|-81.16|Taylorsville 3.4 SSE|m
+CNC|NC-BC-105|35.63|-82.32|Black Mountain 1.3 NNE|m
+CNC|NC-BC-114|35.53|-82.41|Fairview 0.3 NNW|m
+CNC|NC-BC-126|35.61|-82.39|Swannanoa 0.4 NNE|m
+CNC|NC-BC-14|35.63|-82.68|Leicester 2 SE|m
+CNC|NC-BC-150|35.62|-82.76|Leicester 4.5 SW|m
+CNC|NC-BC-151|35.51|-82.40|Fairview 1.2 SSE|m
+CNC|NC-BC-161|35.69|-82.57|Weaverville 0.7 SW|m
+CNC|NC-BC-163|35.52|-82.66|Candler 1.9 ESE|m
+CNC|NC-BC-172|35.46|-82.77|Candler 6.6 SW|m
+CNC|NC-BC-175|35.51|-82.52|Asheville 4.8 SSE|m
+CNC|NC-BC-178|35.51|-82.43|Fairview 1.4 WSW|m
+CNC|NC-BC-182|35.58|-82.50|Asheville 2.8 E|m
+CNC|NC-BC-185|35.60|-82.68|Leicester 3.7 SSE|m
+CNC|NC-BC-192|35.62|-82.47|Asheville 5.4 NE|m
+CNC|NC-BC-195|35.59|-82.43|Swannanoa 2.3 WSW|m
+CNC|NC-BC-197|35.74|-82.53|Weaverville 3.0 NNE|m
+CNC|NC-BC-198|35.69|-82.47|Weaverville 4.9 E|m
+CNC|NC-BC-1|35.65|-82.57|Asheville 5.6 NNW|m
+CNC|NC-BC-202|35.59|-82.52|Asheville 2.0 NE|m
+CNC|NC-BC-203|35.58|-82.53|Asheville 1.7 SSE|m
+CNC|NC-BC-206|35.47|-82.59|Avery Creek 0.7 WNW|m
+CNC|NC-BC-207|35.48|-82.49|Arden 1.9 ENE|m
+CNC|NC-BC-210|35.69|-82.57|Weaverville 1.1 SW|m
+CNC|NC-BC-213|35.67|-82.36|Black Mountain 4.2 NNW|m
+CNC|NC-BC-214|35.59|-82.60|Asheville 3.4 W|m
+CNC|NC-BC-216|35.58|-82.59|Asheville 2.4 WSW|m
+CNC|NC-BC-22|35.49|-82.54|Skyland 1.0 W|m
+CNC|NC-BC-4|35.55|-82.34|Fairview 3.8 ENE|m
+CNC|NC-BC-51|35.59|-82.55|Asheville 1.2 NNW|m
+CNC|NC-BC-5|35.60|-82.56|Asheville 2.1 NNW|m
+CNC|NC-BC-66|35.71|-82.46|Weaverville 5.6 E|m
+CNC|NC-BC-91|35.55|-82.69|Candler 1.3 N|m
+CNC|NC-BC-94|35.60|-82.45|Swannanoa 3.0 W|m
+CNC|NC-BK-13|35.95|-81.89|Jonas Ridge 1.4 S|m
+CNC|NC-BK-27|35.75|-81.64|Drexel 1.6 WSW|m
+CNC|NC-BK-28|35.75|-81.73|Morganton 1.7 WNW|m
+CNC|NC-BK-30|35.70|-81.67|Morganton 3.0 SSE|m
+CNC|NC-BK-36|35.73|-81.41|Hildebran 1.2 NNE|m
+CNC|NC-BK-37|35.67|-81.61|Morganton 6.7 SE|m
+CNC|NC-CB-20|35.40|-80.43|Mount Pleasant 0.3 SSE|m
+CNC|NC-CB-23|35.41|-80.56|Concord 1.8 ENE|m
+CNC|NC-CB-26|35.45|-80.56|Concord 3.4 NNE|m
+CNC|NC-CB-32|35.43|-80.37|Mount Pleasant 3.9 ENE|m
+CNC|NC-CB-42|35.39|-80.74|Concord 8.3 W|m
+CNC|NC-CB-45|35.31|-80.65|Harrisburg 1.4 SE|m
+CNC|NC-CD-14|36.05|-81.48|Lenoir 10.6 NNE|m
+CNC|NC-CD-27|35.90|-81.43|Lenoir 5.7 E|m
+CNC|NC-CD-30|35.78|-81.43|Rhodhiss 0.5 NNE|m
+CNC|NC-CD-31|35.80|-81.34|Granite Falls 4.9 E|m
+CNC|NC-CD-32|35.98|-81.58|Patterson 1.6 SW|m
+CNC|NC-CH-26|35.81|-79.38|Siler City 7.2 NE|m
+CNC|NC-CH-63|35.83|-79.31|Pittsboro 10.7 NW|m
+CNC|NC-CH-6|35.69|-79.48|Siler City 2.7 SSW|m
+CNC|NC-CH-70|35.72|-79.46|Siler City 0.5 SE|m
+CNC|NC-CH-81|35.77|-79.36|Siler City 6.6 ENE|m
+CNC|NC-CK-22|35.04|-84.21|Murphy 11.2 WSW|m
+CNC|NC-CK-30|35.04|-84.22|Murphy 11.3 WSW|m
+CNC|NC-CK-31|35.03|-84.11|Murphy 6.4 SW|m
+CNC|NC-CK-33|35.22|-83.83|Andrews 1.2 N|m
+CNC|NC-CK-7|35.14|-84.30|Murphy 15.5 WNW|m
+CNC|NC-CT-37|35.62|-81.22|Newton 3.4 S|m
+CNC|NC-CT-38|35.57|-81.27|Maiden 3.6 W|m
+CNC|NC-CT-39|35.64|-81.18|Newton 2.9 SE|m
+CNC|NC-CT-42|35.61|-81.11|Maiden 5.7 ENE|m
+CNC|NC-CT-48|35.58|-80.96|Terrell 1.2 SE|m
+CNC|NC-CT-50|35.80|-81.25|Hickory 5.8 NE|m
+CNC|NC-CT-62|35.71|-81.34|Brookford 0.5 NE|m
+CNC|NC-CT-66|35.80|-81.26|Hickory 5.4 NE|m
+CNC|NC-CV-23|35.31|-81.55|Shelby 1.7 NNW|m
+CNC|NC-CV-35|35.31|-81.47|Shelby 4.3 ENE|m
+CNC|NC-CV-46|35.27|-81.51|Shelby 2.3 ESE|m
+CNC|NC-CY-3|35.05|-83.73|Hayesville 5.2 E|m
+CNC|NC-CY-5|35.05|-83.79|Hayesville 1.6 E|m
+CNC|NC-CY-6|35.01|-83.84|Hayesville 2.5 SSW|m
+CNC|NC-DS-13|35.96|-80.30|Clemmons 6.5 SE|m
+CNC|NC-DS-25|35.97|-80.26|Lexington 11.4 N|m
+CNC|NC-DS-31|35.67|-80.30|Lexington 10.2 SSW|m
+CNC|NC-DS-43|35.71|-80.25|Lexington 7.2 S|m
+CNC|NC-DS-45|35.81|-80.39|Lexington 7.4 W|m
+CNC|NC-DS-49|35.91|-80.08|Thomasville 1.4 NNW|m
+CNC|NC-DV-12|35.89|-80.62|Mocksville 3.7 W|m
+CNC|NC-DV-15|35.93|-80.39|Advance 1.2 ESE|m
+CNC|NC-DV-16|35.92|-80.52|Mocksville 2.6 NE|m
+CNC|NC-DV-17|35.93|-80.45|Advance 2.3 W|m
+CNC|NC-DV-19|35.81|-80.54|Cooleemee 1.1 E|m
+CNC|NC-DV-2|35.94|-80.41|Advance 0.2 ESE|m
+CNC|NC-FR-13|36.14|-80.12|Kernersville 3.0 NW|m
+CNC|NC-FR-22|36.10|-80.08|Kernersville 1.1 SSW|m
+CNC|NC-FR-34|36.15|-80.22|Winston-Salem 4.2 NNE|m
+CNC|NC-FR-43|36.22|-80.26|Rural Hall 2.2 ESE|m
+CNC|NC-FR-47|36.09|-80.33|Winston-Salem 3.6 W|m
+CNC|NC-FR-4|36.15|-80.41|Lewisville 4.2 N|m
+CNC|NC-FR-51|36.02|-80.37|Clemmons 1.0 E|m
+CNC|NC-FR-54|36.16|-80.10|Kernersville 3.4 NNW|m
+CNC|NC-FR-55|36.12|-80.41|Lewisville 1.9 NNW|m
+CNC|NC-FR-56|36.08|-80.27|Winston-Salem 1.8 SSW|m
+CNC|NC-FR-65|36.16|-80.10|Kernersville 3.2 NNW|m
+CNC|NC-FR-66|36.14|-80.30|Winston-Salem 3.2 NW|m
+CNC|NC-FR-74|36.16|-80.29|Winston-Salem 3.9 NNW|m
+CNC|NC-FR-7|36.09|-80.41|Lewisville 0.5 W|m
+CNC|NC-FR-80|36.09|-80.41|Lewisville 0.4 WNW|m
+CNC|NC-GH-4|35.31|-83.81|Robbinsville 1.2 S|m
+CNC|NC-GL-103|36.04|-79.57|Burlington 7.3 WSW|m
+CNC|NC-GL-13|36.25|-79.75|Browns Summit 3.2 NW|m
+CNC|NC-GL-54|36.18|-79.86|Summerfield 2.2 SE|m
+CNC|NC-GL-55|36.23|-79.93|Summerfield 2.8 NW|m
+CNC|NC-GL-60|36.00|-80.02|High Point 1.9 NW|m
+CNC|NC-GL-61|36.19|-79.87|Summerfield 1.7 ESE|m
+CNC|NC-GL-68|36.06|-79.82|Greensboro 1.6 SSE|m
+CNC|NC-GL-73|36.23|-79.75|Browns Summit 2.7 NW|m
+CNC|NC-GL-75|36.09|-79.87|Greensboro 2.4 WNW|m
+CNC|NC-GL-78|36.08|-79.81|Greensboro 1.2 E|m
+CNC|NC-GL-83|36.07|-80.01|Colfax 3.2 S|m
+CNC|NC-GS-21|35.23|-81.16|Gastonia 1.8 SSE|m
+CNC|NC-GS-44|35.25|-81.10|Gastonia 4.3 E|m
+CNC|NC-GS-52|35.17|-81.27|Gastonia 8.4 SW|m
+CNC|NC-GS-53|35.24|-81.20|Gastonia 1.6 WSW|m
+CNC|NC-GS-54|35.22|-81.11|Catawba Hills 0.1 SSE|m
+CNC|NC-GS-63|35.35|-81.36|Cherryville 2.2 SSE|m
+CNC|NC-GS-6|35.25|-81.12|Gastonia 3.9 ESE|m
+CNC|NC-GS-81|35.27|-81.20|Gastonia 1.9 NW|m
+CNC|NC-GS-83|35.23|-81.18|Gastonia 1.3 SSW|m
+CNC|NC-GS-87|35.26|-81.20|Gastonia 1.5 WNW|m
+CNC|NC-GS-8|35.23|-81.10|Gastonia 5.7 SE|m
+CNC|NC-GS-90|35.27|-81.23|Gastonia 3.3 WNW|m
+CNC|NC-GS-91|35.27|-81.19|Gastonia 1.6 NNW|m
+CNC|NC-GS-92|35.26|-81.12|Gastonia 2.7 E|m
+CNC|NC-HN-12|35.29|-82.41|East Flat Rock 0.5 NNE|m
+CNC|NC-HN-15|35.39|-82.31|Hendersonville 9.6 ENE|m
+CNC|NC-HN-25|35.24|-82.50|Hendersonville 6.1 SSW|m
+CNC|NC-HN-2|35.43|-82.52|Fletcher 1.2 WSW|m
+CNC|NC-HN-30|35.31|-82.53|Laurel Park 1.5 W|m
+CNC|NC-HN-38|35.32|-82.61|Etowah 1.1 WNW|m
+CNC|NC-HN-39|35.38|-82.52|Mountain Home 0.9 WNW|m
+CNC|NC-HN-40|35.36|-82.53|Hendersonville 4.4 NW|m
+CNC|NC-HN-44|35.48|-82.35|Gerton 0.4 SW|m
+CNC|NC-HN-47|35.29|-82.50|Hendersonville 3.3 SW|m
+CNC|NC-HN-53|35.28|-82.43|Flat Rock 1.0 NE|m
+CNC|NC-HN-61|35.31|-82.47|Hendersonville 1.0 SSW|m
+CNC|NC-HN-63|35.48|-82.30|Bat Cave 1.8 NNW|m
+CNC|NC-HN-67|35.20|-82.36|Saluda 2.8 SSW|m
+CNC|NC-HN-72|35.37|-82.52|Mountain Home 0.6 W|m
+CNC|NC-HN-81|35.33|-82.48|Hendersonville 1.1 WNW|m
+CNC|NC-HW-25|35.49|-83.01|Waynesville 1.0 NW|m
+CNC|NC-HW-2|35.54|-83.05|Maggie Valley 2.9 ENE|m
+CNC|NC-HW-30|35.46|-82.97|Waynesville 2.2 SE|m
+CNC|NC-HW-35|35.56|-83.03|Waynesville 5.5 NNW|m
+CNC|NC-HW-4|35.49|-82.99|Waynesville 0.7 ENE|m
+CNC|NC-HW-58|35.61|-82.91|Crabtree 1.7 ENE|m
+CNC|NC-HW-68|35.53|-82.98|Waynesville 3.5 NNE|m
+CNC|NC-HW-79|35.71|-82.95|Clyde 12.2 N|m
+CNC|NC-IR-17|35.99|-80.77|Harmony 2.2 N|m
+CNC|NC-IR-19|35.75|-80.99|Statesville 6.5 WSW|m
+CNC|NC-IR-37|35.87|-80.84|Statesville 6.2 NNE|m
+CNC|NC-IR-41|35.80|-80.88|Statesville 0.9 N|m
+CNC|NC-IR-44|35.58|-80.83|Mooresville 1.1 W|m
+CNC|NC-JC-25|35.38|-83.20|Sylva 1.4 ENE|m
+CNC|NC-JC-28|35.41|-83.33|Whittier 2.5 SE|n
+CNC|NC-JC-30|35.30|-83.19|Cullowhee 1.1 SSW|m
+CNC|NC-LN-10|35.54|-81.47|Vale 4.2 W|m
+CNC|NC-LN-4|35.46|-81.33|Lincolnton 4.4 WSW|m
+CNC|NC-MC-45|35.21|-83.33|Franklin 3.8 ENE|m
+CNC|NC-MD-19|35.58|-82.23|Old Fort 4.9 SW|m
+CNC|NC-MD-36|35.55|-82.18|Old Fort 5.4 S|m
+CNC|NC-MD-9|35.69|-82.07|Pleasant Gardens 0.8 WSW|m
+CNC|NC-MK-109|35.41|-80.84|Huntersville 0.7 SSE|m
+CNC|NC-MK-115|35.28|-80.96|Charlotte 8.9 NW|m
+CNC|NC-MK-120|35.16|-80.78|Charlotte 4.1 SE|m
+CNC|NC-MK-130|35.12|-80.74|Matthews 1.3 W|m
+CNC|NC-MK-137|35.09|-80.98|Pineville 5.6 W|m
+CNC|NC-MK-138|35.19|-80.75|Charlotte 4.8 E|m
+CNC|NC-MK-143|35.45|-80.88|Huntersville 3.2 NW|m
+CNC|NC-MK-15|35.33|-80.96|Mount Holly 4.4 ENE|m
+CNC|NC-MK-34|35.31|-80.95|Mount Holly 4.8 E|m
+CNC|NC-MK-53|35.24|-80.72|Charlotte 7.0 ENE|m
+CNC|NC-MK-68|35.42|-80.88|Huntersville 2.0 W|m
+CNC|NC-MK-88|35.10|-80.83|Charlotte 7.1 S|m
+CNC|NC-MK-95|35.49|-80.84|Davidson 0.4 SE|m
+CNC|NC-MK-97|35.49|-80.88|Cornelius 1.0 WNW|m
+CNC|NC-MK-98|35.30|-80.93|Paw Creek 1.2 N|m
+CNC|NC-ML-15|36.10|-82.17|Buladean 1.3 ESE|m
+CNC|NC-ML-16|35.90|-82.08|Spruce Pine 1.5 SSW|m
+CNC|NC-ML-17|35.85|-82.11|Little Switzerland 1.0 W|m
+CNC|NC-ML-1|36.09|-82.17|Bakersville 5.4 N|m
+CNC|NC-ML-2|35.99|-82.13|Bakersville 2.5 SE|m
+CNC|NC-MR-28|35.23|-79.66|Jackson Springs 2.5 NW|m
+CNC|NC-MR-44|35.24|-79.42|Pinehurst 4.6 NNE|m
+CNC|NC-MR-63|35.22|-79.45|Pinehurst 3.2 NNE|m
+CNC|NC-MR-64|35.13|-79.45|Aberdeen 1.5 WSW|m
+CNC|NC-MR-9|35.28|-79.36|Whispering Pines 2.1 NE|m
+CNC|NC-MS-12|35.76|-82.75|Marshall 4.8 SW|m
+CNC|NC-MS-18|35.70|-82.80|Leicester 6.5 WNW|m
+CNC|NC-MS-19|36.01|-82.62|Marshall 15.1 NNE|m
+CNC|NC-MS-20|35.77|-82.81|Marshall 7.5 WSW|m
+CNC|NC-MS-23|35.79|-82.94|Hot Springs 9.6 SW|m
+CNC|NC-MS-29|35.80|-82.72|Marshall 1.7 W|m
+CNC|NC-MS-34|35.85|-82.67|Marshall 3.6 NNE|m
+CNC|NC-MS-40|35.81|-82.55|Mars Hill 1.4 SSE|m
+CNC|NC-MS-42|35.82|-82.44|Mars Hill 6.5 E|m
+CNC|NC-MS-43|35.80|-82.91|Hot Springs 8.2 SW|m
+CNC|NC-MS-5|35.98|-82.77|Marshall 13.6 NNW|m
+CNC|NC-PK-25|35.22|-82.19|Columbus 1.7 SSE|m
+CNC|NC-PK-39|35.23|-82.20|Columbus 1.0 SSE|m
+CNC|NC-PK-43|35.40|-82.17|Lake Lure 3.8 SE|m
+CNC|NC-PK-6|35.25|-82.35|Saluda 0.5 N|m
+CNC|NC-PK-8|35.23|-81.98|Rutherfordton 9.5 S|m
+CNC|NC-RC-8|35.16|-79.72|Norman 0.4 SSE|m
+CNC|NC-RG-12|36.52|-79.70|Eden 2.3 ENE|m
+CNC|NC-RG-23|36.27|-80.00|Stokesdale 2.7 NNW|m
+CNC|NC-RG-26|36.31|-79.88|Summerfield 7.3 N|m
+CNC|NC-RN-38|35.70|-79.90|Asheboro 5.0 WSW|m
+CNC|NC-RT-10|35.35|-82.01|Rutherfordton 2.6 WSW|m
+CNC|NC-RT-15|35.38|-81.77|Ellenboro 3.6 N|m
+CNC|NC-RT-16|35.33|-81.91|Forest City 2.1 WSW|m
+CNC|NC-RT-20|35.37|-81.94|Rutherfordton 1.1 NE|m
+CNC|NC-RT-24|35.27|-81.91|Harris 2.7 NW|m
+CNC|NC-RT-30|35.40|-81.77|Bostic 4.7 ENE|m
+CNC|NC-RT-33|35.29|-81.96|Rutherfordton 5.0 S|m
+CNC|NC-RT-3|35.29|-81.79|Ellenboro 3.1 SW|m
+CNC|NC-RT-8|35.50|-81.92|Union Mills 2.6 ENE|m
+CNC|NC-RW-16|35.59|-80.47|Faith 0.3 WNW|m
+CNC|NC-RW-17|35.70|-80.53|Salisbury 3.4 NW|m
+CNC|NC-RW-23|35.51|-80.67|Enochville 0.4 S|m
+CNC|NC-RW-29|35.57|-80.58|China Grove 0.3 SW|m
+CNC|NC-SK-10|36.31|-80.12|Walnut Cove 1.5 ENE|m
+CNC|NC-SK-14|36.49|-80.25|Lawsonville 1.1 W|m
+CNC|NC-SK-15|36.51|-80.21|Lawsonville 2.1 NE|m
+CNC|NC-SK-5|36.30|-80.14|Walnut Cove 0.5 N|m
+CNC|NC-SN-14|35.47|-80.29|Richfield 1.9 W|m
+CNC|NC-SN-18|35.41|-80.33|Richfield 5.9 SW|m
+CNC|NC-SR-16|36.52|-80.60|Mount Airy 1.1 NE|m
+CNC|NC-SR-2|36.37|-80.69|Dobson 2.3 SE|m
+CNC|NC-SR-4|36.49|-80.69|Mount Airy 4.3 W|m
+CNC|NC-TR-16|35.23|-82.72|Brevard 0.6 SSE|m
+CNC|NC-TR-1|35.26|-82.74|Brevard 1.2 NNW|m
+CNC|NC-TR-25|35.23|-82.72|Brevard 1.0 SSE|m
+CNC|NC-TR-29|35.06|-83.01|Sapphire 4.6 SW|m
+CNC|NC-TR-30|35.14|-82.74|Connestee Falls 1.0 SW|m
+CNC|NC-TR-35|35.25|-82.74|Brevard 0.9 NNW|m
+CNC|NC-TR-38|35.25|-82.73|Brevard 0.9 N|m
+CNC|NC-UN-1|35.02|-80.53|Monroe 2.4 N|m
+CNC|NC-UN-27|35.02|-80.77|Weddington 1.9 WSW|m
+CNC|NC-UN-34|34.85|-80.75|Waxhaw 5.1 S|m
+CNC|NC-UN-41|35.04|-80.64|Monroe 6.4 WNW|m
+CNC|NC-UN-45|35.09|-80.61|Hemby Bridge 2.2 SSE|m
+CNC|NC-UN-51|34.94|-80.71|Waxhaw 2.4 NE|m
+CNC|NC-UN-53|34.97|-80.66|Mineral Springs 2.0 NNE|m
+CNC|NC-WL-18|36.11|-81.07|North Wilkesboro 5.5 SE|m
+CNC|NC-WL-5|36.12|-81.16|Wilkesboro 1.2 SSE|m
+CNC|NC-WT-10|36.15|-81.64|Blowing Rock 2.2 NE|m
+CNC|NC-WT-37|36.22|-81.59|Boone 4.6 E|m
+CNC|NC-WT-48|36.15|-81.81|Seven Devils 0.1 E|m
+CNC|NC-WT-51|36.22|-81.78|Vilas 2.0 SSW|m
+CNC|NC-WT-68|36.33|-81.82|Vilas 6.3 NNW|m
+CNC|NC-WT-79|36.22|-81.60|Boone 3.8 ENE|m
+CNC|NC-WT-80|36.14|-81.71|Blowing Rock 2.4 WNW|m
+CNC|NC-WT-82|36.21|-81.71|Boone 2.1 W|m
+CNC|NC-WT-87|36.12|-81.72|Blowing Rock 2.9 W|m
+CNC|NC-YD-10|36.22|-80.87|Jonesville 2.0 WSW|m
+CNC|NC-YD-4|36.13|-80.66|Yadkinville 0.2 E|m
+CNC|NC-YD-5|36.14|-80.81|Hamptonville 1.4 NNW|m
+CNC|NC-YN-11|35.92|-82.32|Burnsville 1.5 WNW|m
+CNC|NC-YN-13|35.84|-82.34|Burnsville 5.9 SSW|m
+CNC|NC-YN-1|35.98|-82.29|Burnsville 4.6 N|m
+CNC|NC-YN-7|35.92|-82.44|Bald Creek 1.2 NW|m
+CSC|SC-AB-16|34.23|-82.72|Iva 6.4 SSW|m
+CSC|SC-AB-3|34.33|-82.38|Due West 0.6 SE|m
+CSC|SC-AK-103|33.37|-81.86|Jackson 5.1 NW|m
+CSC|SC-AK-106|33.57|-81.74|Graniteville 3.9 ENE|m
+CSC|SC-AK-109|33.61|-81.68|Aiken 5.6 NNE|m
+CSC|SC-AK-112|33.57|-81.95|North Augusta 3.6 N|m
+CSC|SC-AK-114|33.53|-81.70|Aiken 1.9 ESE|m
+CSC|SC-AK-14|33.44|-81.66|Aiken 7.8 SSE|m
+CSC|SC-AK-23|33.53|-81.73|Aiken 1.0 SSW|m
+CSC|SC-AK-27|33.46|-81.45|Williston 4.3 NNW|m
+CSC|SC-AK-32|33.56|-81.74|Aiken 1.6 NNW|m
+CSC|SC-AK-39|33.51|-81.98|North Augusta 1.5 WSW|m
+CSC|SC-AK-47|33.48|-81.74|Aiken 4.3 SSW|m
+CSC|SC-AK-60|33.63|-81.36|Wagener 1.4 S|m
+CSC|SC-AK-69|33.56|-81.76|Aiken 2.2 NW|m
+CSC|SC-AK-73|33.63|-81.28|Salley 4.9 NNE|m
+CSC|SC-AK-74|33.56|-81.73|Aiken 1.1 N|m
+CSC|SC-AK-83|33.52|-81.34|Springfield 4.0 WNW|m
+CSC|SC-AK-87|33.64|-81.26|Salley 6.0 NNE|m
+CSC|SC-AL-2|32.99|-81.29|Allendale 1.7 SE|m
+CSC|SC-AN-13|34.55|-82.85|Townville 2.7 ESE|m
+CSC|SC-AN-21|34.38|-82.56|Anderson 10.5 SE|m
+CSC|SC-AN-22|34.35|-82.68|Starr 2.0 SSE|m
+CSC|SC-AN-23|34.56|-82.68|Anderson 3.7 NW|m
+CSC|SC-AN-25|34.47|-82.51|Belton 4.1 SSW|m
+CSC|SC-AN-36|34.55|-82.84|Townville 3.7 ESE|m
+CSC|SC-AN-37|34.56|-82.75|Anderson 6.9 WNW|m
+CSC|SC-AN-38|34.55|-82.82|Anderson 10.4 WNW|m
+CSC|SC-AN-43|34.66|-82.79|Pendleton 0.8 NNW|m
+CSC|SC-AN-46|34.53|-82.56|Belton 3.5 W|m
+CSC|SC-AN-4|34.61|-82.57|Williamston 5.4 W|m
+CSC|SC-AN-65|34.69|-82.55|Piedmont 4.7 WSW|m
+CSC|SC-AN-71|34.57|-82.67|Anderson 4.1 NNW|m
+CSC|SC-AN-85|34.55|-82.77|Anderson 7.3 WNW|m
+CSC|SC-BF-114|32.21|-80.86|Bluffton 1.7 S|m
+CSC|SC-BF-120|32.51|-80.73|Beaufort 6.5 NNW|m
+CSC|SC-BF-123|32.34|-80.92|Okatie 3.5 NE|m
+CSC|SC-BF-128|32.49|-80.69|Beaufort 4.5 N|m
+CSC|SC-BF-134|32.27|-80.96|Bluffton 6.3 WNW|m
+CSC|SC-BF-137|32.49|-80.68|Beaufort 4.6 N|m
+CSC|SC-BF-147|32.27|-80.99|Bluffton 7.7 WNW|m
+CSC|SC-BF-2|32.25|-80.73|Hilton Head Island 4.0 N|m
+CSC|SC-BF-35|32.48|-80.67|Beaufort 3.6 NNE|m
+CSC|SC-BF-36|32.37|-80.85|Okatie 7.6 NE|m
+CSC|SC-BF-37|32.49|-80.63|Beaufort 5.7 NE|m
+CSC|SC-BF-53|32.35|-80.69|Parris Island 1.7 N|m
+CSC|SC-BF-66|32.24|-80.70|Hilton Head Island 4.1 NE|m
+CSC|SC-BF-92|32.24|-80.87|Bluffton 0.7 NNW|m
+CSC|SC-BF-96|32.38|-80.44|Saint Helena 7.0 E|m
+CSC|SC-BF-97|32.47|-80.63|Beaufort 4.5 NE|m
+CSC|SC-BF-98|32.47|-80.80|Beaufort 7.1 WNW|m
+CSC|SC-BK-109|33.14|-80.09|Moncks Corner 6.6 SW|m
+CSC|SC-BK-110|33.13|-80.13|Summerville 9.3 NNE|m
+CSC|SC-BK-111|33.08|-80.15|Summerville 5.8 NNE|m
+CSC|SC-BK-115|33.12|-80.10|Summerville 8.9 NNE|m
+CSC|SC-BK-122|33.10|-80.08|Moncks Corner 8.2 SW|m
+CSC|SC-BK-38|33.20|-79.94|Moncks Corner 3.6 E|m
+CSC|SC-BK-56|33.19|-79.99|Moncks Corner 0.8 ESE|m
+CSC|SC-BK-61|32.85|-79.91|Charleston 6.6 NE|m
+CSC|SC-BK-63|33.11|-80.16|Summerville 7.1 N|m
+CSC|SC-BK-67|32.84|-79.91|Daniel Island 1.4 S|m
+CSC|SC-BK-79|32.89|-79.89|Charleston 9.1 NE|m
+CSC|SC-BK-81|33.21|-80.02|Moncks Corner 1.2 NW|m
+CSC|SC-BK-82|33.13|-80.03|Moncks Corner 5.1 SSW|m
+CSC|SC-BK-86|32.98|-79.80|Bridges at Seven Lakes|m
+CSC|SC-BK-88|33.19|-80.01|Moncks Corner 0.9 WSW|m
+CSC|SC-BK-94|33.06|-80.10|Summerville 5.8 NE|m
+CSC|SC-BK-97|32.90|-79.89|Charleston 10.0 NE|m
+CSC|SC-BM-12|33.38|-81.10|Denmark 4.7 NNE|m
+CSC|SC-BM-1|33.34|-81.18|Denmark 2.8 WNW|m
+CSC|SC-BW-12|33.38|-81.46|Williston 2.2 WSW|m
+CSC|SC-CD-17|33.51|-80.43|Summerton 7.6 SW|m
+CSC|SC-CF-12|34.65|-80.39|Jefferson 0.2 NNW|m
+CSC|SC-CF-19|34.66|-80.30|Mount Croghan 9.0 SSW|m
+CSC|SC-CF-5|34.82|-80.54|Pageland 9.0 WNW|m
+CSC|SC-CF-8|34.69|-79.88|Cheraw 1.2 ESE|m
+CSC|SC-CK-21|35.04|-81.70|Gaffney 3.5 SW|m
+CSC|SC-CK-30|35.13|-81.47|Blacksburg 2.6 ENE|m
+CSC|SC-CK-5|35.10|-81.74|Gaffney 5.0 WNW|m
+CSC|SC-CK-8|34.87|-81.48|Lockhart 5.4 N|m
+CSC|SC-CL-16|32.89|-80.57|Cottageville 5.8 WSW|m
+CSC|SC-CL-37|33.00|-80.63|Walterboro 7.4 NNE|m
+CSC|SC-CL-3|32.94|-80.68|Walterboro 3.0 NNW|m
+CSC|SC-CL-5|33.09|-80.81|Smoaks 0.1 ESE|m
+CSC|SC-CL-9|33.03|-80.99|Lodge 3.4 SW|m
+CSC|SC-CR-105|32.75|-80.24|Hollywood 2.3 W|m
+CSC|SC-CR-112|32.90|-79.79|Mount Pleasant 7.0 NE|m
+CSC|SC-CR-113|32.88|-79.83|Mount Pleasant 4.6 NNE|m
+CSC|SC-CR-114|32.75|-79.90|Charleston 5.9 ESE|m
+CSC|SC-CR-131|32.85|-79.87|Mount Pleasant 1.7 NNW|m
+CSC|SC-CR-138|32.78|-79.99|Charleston 0.3 ESE|m
+CSC|SC-CR-148|32.82|-79.86|Mount Pleasant 0.4 E|m
+CSC|SC-CR-149|33.00|-80.13|Summerville 2.6 E|m
+CSC|SC-CR-153|32.53|-80.31|Edisto Beach 2.7 N|m
+CSC|SC-CR-155|32.56|-80.37|Edisto Beach 5.4 NNW|m
+CSC|SC-CR-159|32.79|-79.89|Mount Pleasant 2.6 SW|m
+CSC|SC-CR-161|32.80|-79.87|Mount Pleasant 1.6 S|m
+CSC|SC-CR-166|32.80|-79.76|Isle Of Palms 0.1 E|m
+CSC|SC-CR-183|32.83|-80.03|Charleston 4.0 NW|m
+CSC|SC-CR-187|32.71|-80.14|Johns Island 6.4 W|m
+CSC|SC-CR-192|32.89|-79.77|Mount Pleasant 7.5 NE|m
+CSC|SC-CR-194|32.76|-80.00|Charleston 1.6 SSW|m
+CSC|SC-CR-204|32.85|-79.86|Mount Pleasant 2.0 N|m
+CSC|SC-CR-210|32.82|-80.05|Charleston 3.8 NW|m
+CSC|SC-CR-214|32.56|-80.34|Edisto Beach 5.1 NNW|m
+CSC|SC-CR-221|32.58|-80.18|Seabrook Island 0.2 S|m
+CSC|SC-CR-225|32.90|-79.76|Mount Pleasant 8.1 NE|m
+CSC|SC-CR-229|32.78|-79.86|Mount Pleasant 2.7 S|m
+CSC|SC-CR-238|32.54|-80.26|Edisto Island 2.2 ESE|m
+CSC|SC-CR-243|32.85|-79.86|Mount Pleasant 1.9 N|m
+CSC|SC-CR-251|32.72|-80.04|Johns Island 1.4 NNW|m
+CSC|SC-CR-254|32.86|-79.77|Mount Pleasant 5.6 ENE|m
+CSC|SC-CR-256|32.81|-80.07|Charleston 4.8 WNW|m
+CSC|SC-CR-262|32.65|-79.95|Folly Beach|m
+CSC|SC-CR-26|32.86|-79.81|Mount Pleasant 4.1 NE|m
+CSC|SC-CR-272|32.73|-80.15|Johns Island 5.0 W|m
+CSC|SC-CR-275|32.80|-79.96|Charleston 2.3 NE|m
+CSC|SC-CR-276|32.74|-79.93|Charleston 4.8 SE|m
+CSC|SC-CR-278|32.82|-79.90|Mount Pleasant 2.2 W|m
+CSC|SC-CR-282|32.80|-79.85|Mount Pleasant 1.6 SSE|m
+CSC|SC-CR-284|32.63|-80.13|Kiawah Island 3.9 W|m
+CSC|SC-CR-285|32.91|-79.81|Mount Pleasant 6.5 NNE|m
+CSC|SC-CR-297|33.15|-79.36|McClellanville 7.6 NE|m
+CSC|SC-CR-298|32.84|-79.73|Dewees Island 0.7 W|m
+CSC|SC-CR-300|32.88|-80.08|North Charleston 2.5 SW|m
+CSC|SC-CR-302|32.89|-80.00|North Charleston 2.8 ESE|m
+CSC|SC-CR-304|32.74|-79.96|Charleston 4.1 SSE|m
+CSC|SC-CR-305|32.57|-80.34|Edisto Island 3.3 WNW|m
+CSC|SC-CR-309|32.63|-80.12|Kiawah Island 3.8 WNW|m
+CSC|SC-CR-33|33.08|-79.46|McClellanville 0.5 ESE|m
+CSC|SC-CR-34|32.93|-80.07|North Charleston 2.6 NW|m
+CSC|SC-CR-49|32.89|-80.03|NWS Charleston SC|m
+CSC|SC-CR-57|32.88|-79.99|North Charleston 3.5 ESE|m
+CSC|SC-CR-60|32.72|-79.95|Charleston 5.4 SSE|m
+CSC|SC-CR-69|32.90|-79.80|Mount Pleasant 6.4 NE|m
+CSC|SC-CR-74|32.72|-80.01|Johns Island 1.8 NE|m
+CSC|SC-CR-78|32.89|-79.99|North Charleston 3.1 ESE|m
+CSC|SC-CS-15|34.71|-81.21|Chester 0.2 NNE|m
+CSC|SC-DC-103|32.91|-80.12|North Charleston 4.5 W|m
+CSC|SC-DC-18|33.19|-80.64|Reevesville 1.0 SSE|m
+CSC|SC-DC-21|32.96|-80.17|Summerville 3.4 S|m
+CSC|SC-DC-3|32.93|-80.08|North Charleston 2.9 WNW|m
+CSC|SC-DC-56|33.03|-80.23|Summerville 3.2 WNW|m
+CSC|SC-DC-62|33.00|-80.21|Summerville 2.1 WSW|m
+CSC|SC-DC-69|33.08|-80.36|Ridgeville 3.2 WSW|m
+CSC|SC-DC-76|32.98|-80.19|Summerville 1.9 SSW|m
+CSC|SC-DC-86|32.98|-80.17|Summerville 1.7 SSE|m
+CSC|SC-DC-93|33.01|-80.22|Summerville 2.7 WNW|m
+CSC|SC-DL-4|34.46|-79.41|Dillon 3.8 NW|m
+CSC|SC-DL-9|34.34|-79.43|Latta 0.3 NNE|m
+CSC|SC-DR-20|34.35|-80.17|Hartsville 5.4 WSW|m
+CSC|SC-DR-38|34.35|-80.14|Hartsville 3.6 WSW|m
+CSC|SC-DR-43|34.37|-80.10|Hartsville 0.9 W|m
+CSC|SC-DR-46|34.20|-79.92|Darlington 7.5 SSW|m
+CSC|SC-DR-47|34.37|-80.15|Hartsville 3.6 W|m
+CSC|SC-DR-54|34.31|-79.89|Darlington 1.4 WNW|m
+CSC|SC-ED-13|33.66|-81.89|Trenton 6.5 SSW|m
+CSC|SC-ED-16|33.84|-81.93|Edgefield 3.3 N|m
+CSC|SC-ED-18|33.88|-82.07|McCormick 12.9 E|m
+CSC|SC-ED-2|33.65|-81.87|Trenton 6.3 SSW|m
+CSC|SC-FL-9|34.06|-79.79|Effingham 2.2 W|m
+CSC|SC-FR-11|34.37|-81.30|Blair 6.3 ESE|m
+CSC|SC-GT-44|33.52|-79.43|Georgetown 13.3 NW|m
+CSC|SC-GV-100|34.81|-82.31|Greenville 4.0 ESE|m
+CSC|SC-GV-115|34.67|-82.22|Fountain Inn 1.9 SW|m
+CSC|SC-GV-123|35.13|-82.42|Travelers Rest 11.0 N|m
+CSC|SC-GV-125|34.77|-82.22|Simpsonville 3.9 NE|m
+CSC|SC-GV-146|34.94|-82.38|Paris Mountain 0.7 NW|m
+CSC|SC-GV-147|35.09|-82.22|Gowensville 0.4 SSE|m
+CSC|SC-GV-152|34.65|-82.35|Ware Place 2.5 ENE|m
+CSC|SC-GV-156|34.75|-82.21|Simpsonville 2.9 ENE|m
+CSC|SC-GV-173|34.91|-82.47|Berea 2.1 NNW|m
+CSC|SC-GV-174|34.98|-82.39|Travelers Rest 2.9 ENE|m
+CSC|SC-GV-175|34.72|-82.46|Piedmont 1.1 NNE|m
+CSC|SC-GV-185|34.72|-82.26|Simpsonville 1.1 S|m
+CSC|SC-GV-189|35.01|-82.50|Slater-Marietta 1.7 SSW|m
+CSC|SC-GV-193|34.78|-82.33|Greenville 4.4 SSE|m
+CSC|SC-GV-196|34.83|-82.31|Greenville 3.4 ESE|m
+CSC|SC-GV-198|34.86|-82.33|Greenville 2.6 NE|m
+CSC|SC-GV-199|34.70|-82.20|Fountain Inn 0.6 NNW|m
+CSC|SC-GV-1|34.92|-82.36|Taylors 2.8 W|m
+CSC|SC-GV-20|34.81|-82.26|Simpsonville 5.4 N|m
+CSC|SC-GV-28|34.64|-82.26|Fountain Inn 5.4 SW|m
+CSC|SC-GV-35|34.87|-82.49|Greenville 5.4 WNW|m
+CSC|SC-GV-6|34.95|-82.34|Taylors 2.8 NNW|m
+CSC|SC-GV-74|34.94|-82.40|Paris Mountain State Park 2.4 NW|m
+CSC|SC-GV-78|34.73|-82.45|Piedmont 1.4 NNE|m
+CSC|SC-GV-7|35.09|-82.41|Travelers Rest 8.9 N|m
+CSC|SC-GV-80|35.08|-82.43|Travelers Rest 7.6 N|m
+CSC|SC-GV-81|35.11|-82.56|Slater-Marietta 6.4 NW|m
+CSC|SC-GW-19|34.17|-82.22|Greenwood 4.1 WSW|m
+CSC|SC-GW-23|34.21|-82.16|Greenwood 1.4 N|m
+CSC|SC-GW-37|34.18|-82.13|Greenwood 1.7 ESE|m
+CSC|SC-GW-8|34.34|-82.17|Hodges 5.5 NE|m
+CSC|SC-HM-16|32.94|-81.12|Brunson 4.1 ENE|m
+CSC|SC-HM-7|32.86|-81.12|Hampton 0.8 SW|m
+CSC|SC-JS-18|32.28|-81.01|Hardeeville 3.7 E|m
+CSC|SC-JS-20|32.19|-81.03|Hardeeville 6.6 SSE|m
+CSC|SC-JS-3|32.45|-80.89|Ridgeland 5.8 ESE|m
+CSC|SC-KR-14|34.25|-80.70|Lugoff 2.2 NNW|m
+CSC|SC-KR-47|34.37|-80.43|Cassatt 0.1 NE|m
+CSC|SC-KR-48|34.29|-80.62|Camden 2.2 NNW|m
+CSC|SC-KR-4|34.34|-80.54|Camden 6.6 NE|m
+CSC|SC-KR-51|34.29|-80.61|Camden 2.1 N|m
+CSC|SC-KR-54|34.27|-80.59|Camden 1.2 ENE|m
+CSC|SC-KR-55|34.10|-80.72|Lugoff 8.7 SSW|m
+CSC|SC-KR-56|34.10|-80.72|Lugoff 8.8 SSW|m
+CSC|SC-KR-57|34.22|-80.72|Lugoff 2.0 W|m
+CSC|SC-LE-6|34.21|-80.25|Bishopville 0.7 SSW|m
+CSC|SC-LN-25|35.01|-80.89|Fort Mill 3.3 E|m
+CSC|SC-LN-26|34.76|-80.67|Lancaster 6.9 ENE|m
+CSC|SC-LN-29|34.94|-80.84|Fort Mill 7.6 SE|m
+CSC|SC-LR-16|34.49|-82.03|Laurens 1.1 SSW|m
+CSC|SC-LR-37|34.68|-82.13|Fountain Inn 4.1 ESE|m
+CSC|SC-LR-45|34.49|-82.03|Laurens 0.7 SSW|m
+CSC|SC-LR-48|34.43|-81.75|Kinards 3.7 NNE|m
+CSC|SC-LX-105|34.01|-81.43|Gilbert 6.2 NNW|m
+CSC|SC-LX-114|34.10|-81.21|Irmo 1.0 WNW|m
+CSC|SC-LX-122|33.79|-81.33|Pelion 4.7 W|m
+CSC|SC-LX-154|33.77|-81.25|Pelion 0.7 SSW|m
+CSC|SC-LX-160|34.01|-81.41|Gilbert 5.8 N|m
+CSC|SC-LX-169|33.91|-81.10|West Columbia 5.7 S|m
+CSC|SC-LX-188|34.10|-81.29|Chapin 5.8 SE|m
+CSC|SC-LX-190|34.08|-81.38|Chapin 6.0 SSW|m
+CSC|SC-LX-192|33.68|-81.19|Swansea 6.1 SW|m
+CSC|SC-LX-195|33.94|-81.34|Lexington 7.1 WSW|m
+CSC|SC-LX-197|34.00|-81.09|West Columbia 1.0 NW|m
+CSC|SC-LX-200|34.08|-81.36|Chapin 5.8 S|m
+CSC|SC-LX-214|34.08|-81.19|Irmo 1.3 S|m
+CSC|SC-LX-220|33.90|-81.25|Lexington 5.9 SSW|m
+CSC|SC-LX-221|33.86|-81.07|Gaston 3.3 NNE|m
+CSC|SC-LX-230|33.90|-81.06|SCDNR Headquarters|m
+CSC|SC-LX-231|33.94|-81.22|Lexington 2.9 S|m
+CSC|SC-LX-35|34.02|-81.19|Lexington 2.9 NE|m
+CSC|SC-LX-49|34.15|-81.34|Chapin 1.3 SSE|m
+CSC|SC-LX-5|33.99|-81.27|Lexington 1.6 WNW|m
+CSC|SC-LX-69|33.96|-81.27|Lexington 3.0 WSW|m
+CSC|SC-LX-7|34.00|-81.14|Oak Grove 1.4 N|m
+CSC|SC-LX-97|34.00|-81.13|Lexington 5.8 E|m
+CSC|SC-LX-98|33.95|-81.17|West Columbia 5.9 WSW|m
+CSC|SC-MB-11|34.59|-79.57|Clio 1.6 WNW|m
+CSC|SC-MC-10|33.91|-82.37|McCormick 4.4 W|m
+CSC|SC-MC-14|33.90|-82.38|McCormick 5.3 W|m
+CSC|SC-NW-13|34.29|-81.61|Newberry 1.0 N|m
+CSC|SC-NW-18|34.24|-81.61|Newberry 2.9 S|m
+CSC|SC-NW-24|34.10|-81.48|Prosperity 8.1 SSE|m
+CSC|SC-NW-25|34.18|-81.52|Prosperity 1.9 SSE|m
+CSC|SC-NW-26|34.26|-81.60|Newberry 1.3 SSE|m
+CSC|SC-NW-27|34.21|-81.54|Prosperity 0.1 NW|m
+CSC|SC-NW-29|34.53|-81.65|Whitmire 2.3 NW|m
+CSC|SC-NW-30|34.21|-81.47|Prosperity 4.0 E|m
+CSC|SC-OC-105|34.92|-82.92|Salem 3.9 ENE|m
+CSC|SC-OC-106|34.93|-83.02|Salem 3.5 NW|m
+CSC|SC-OC-107|34.72|-82.92|Seneca 3.2 NE|m
+CSC|SC-OC-116|34.60|-82.94|Seneca 5.8 SSE|m
+CSC|SC-OC-117|34.81|-82.96|Seneca 8.9 N|m
+CSC|SC-OC-123|34.89|-82.99|Salem 0.8 WSW|m
+CSC|SC-OC-32|34.73|-82.87|Seneca 5.7 ENE|m
+CSC|SC-OC-38|34.84|-82.94|Keowee Key 1.4 WNW|m
+CSC|SC-OC-46|34.71|-82.94|Seneca 2.2 NNE|m
+CSC|SC-OC-47|34.91|-82.91|Salem 4.3 ENE|m
+CSC|SC-OC-4|34.91|-83.03|Salem 3.1 WNW|m
+CSC|SC-OC-53|34.72|-82.98|Seneca 2.5 NNW|m
+CSC|SC-OC-57|34.75|-83.01|West Union 1.9 ESE|m
+CSC|SC-OC-77|34.71|-82.88|Seneca 4.9 ENE|m
+CSC|SC-OC-78|34.88|-82.99|Salem 0.8 SW|m
+CSC|SC-OC-7|34.76|-82.96|Seneca 4.9 N|m
+CSC|SC-OC-86|34.60|-82.93|Seneca 6.2 SSE|m
+CSC|SC-OC-95|34.89|-83.03|Tamassee 0.9 NW|m
+CSC|SC-OR-17|33.52|-80.91|Orangeburg 3.2 NW|m
+CSC|SC-OR-22|33.43|-80.59|Santee 6.9 WSW|m
+CSC|SC-OR-25|33.43|-80.97|Cope 4.1 NE|m
+CSC|SC-OR-37|33.50|-80.87|Orangeburg 0.4 NNW|m
+CSC|SC-OR-41|33.52|-80.61|Elloree 2.2 WSW|m
+CSC|SC-OR-49|33.49|-80.45|Santee 2.0 ENE|m
+CSC|SC-OR-52|33.62|-81.01|North 5.2 E|m
+CSC|SC-OR-57|33.37|-80.70|Bowman 1.6 NNW|m
+CSC|SC-PC-1|34.90|-82.83|Pickens 6.9 W|m
+CSC|SC-PC-34|34.82|-82.88|Six Mile 3.5 W|m
+CSC|SC-PC-38|34.98|-82.85|Sunset 2.9 W|m
+CSC|SC-PC-56|34.82|-82.75|Liberty 3.7 WNW|m
+CSC|SC-PC-5|34.88|-82.73|Pickens 1.5 WSW|m
+CSC|SC-PC-64|34.83|-82.79|Six Mile 2.1 NE|m
+CSC|SC-PC-66|34.99|-82.82|Sunset 1.8 NW|m
+CSC|SC-PC-70|34.89|-82.55|Easley 4.8 NNE|m
+CSC|SC-PC-76|34.71|-82.81|Central 1.9 WSW|m
+CSC|SC-PC-78|34.90|-82.83|Pickens 7.0 W|m
+CSC|SC-PC-79|34.85|-82.65|Arial 0.5 WNW|m
+CSC|SC-PC-80|34.83|-82.59|Easley 0.6 NNE|m
+CSC|SC-RC-106|34.17|-80.89|Columbia 8.8 N|m
+CSC|SC-RC-122|33.98|-81.00|Valencia Heights 1.0 WNW|m
+CSC|SC-RC-123|33.97|-80.93|Columbia 5.6 SSW|m
+CSC|SC-RC-12|34.14|-80.89|Columbia 6.7 N|m
+CSC|SC-RC-132|34.01|-80.99|Columbia 6.1 WSW|m
+CSC|SC-RC-139|34.03|-80.96|Columbia 4.0 W|m
+CSC|SC-RC-147|34.12|-80.94|Columbia 6.2 NNW|m
+CSC|SC-RC-150|34.03|-80.99|Columbia 5.8 W|m
+CSC|SC-RC-168|34.17|-80.98|Blythewood 3.5 S|m
+CSC|SC-RC-170|34.04|-80.98|Columbia 5.4 W|m
+CSC|SC-RC-171|33.97|-80.85|Hopkins 4.7 NNE|m
+CSC|SC-RC-172|34.12|-81.25|Irmo 3.9 WNW|m
+CSC|SC-RC-30|33.96|-80.86|Hopkins 3.9 NNE|m
+CSC|SC-RC-41|34.22|-80.99|Blythewood 1.0 W|m
+CSC|SC-RC-88|34.13|-81.15|Irmo 3.2 NE|m
+CSC|SC-RC-90|34.21|-81.08|Blythewood 5.8 W|m
+CSC|SC-RC-93|34.13|-81.27|Chapin 5.0 ESE|m
+CSC|SC-SL-14|34.03|-81.52|Leesville 8.0 N|m
+CSC|SC-SL-18|34.06|-81.51|Leesville 9.8 N|m
+CSC|SC-SL-6|34.02|-81.72|Saluda 3.5 ENE|m
+CSC|SC-SL-9|34.01|-81.77|Saluda 0.6 NNE|m
+CSC|SC-SM-14|34.00|-80.48|Oakland 1.5 NE|m
+CSC|SC-SM-30|33.93|-80.40|Sumter 1.1 SSW|m
+CSC|SC-SM-37|34.01|-80.47|Dalzell 2.3 W|m
+CSC|SC-SM-40|33.91|-80.42|Sumter 3.3 SW|m
+CSC|SC-SM-46|33.82|-80.39|Sumter 8.7 S|m
+CSC|SC-SP-116|34.97|-82.14|Lyman 1.2 NW|m
+CSC|SC-SP-11|34.96|-82.19|Lyman 4.1 WNW|m
+CSC|SC-SP-120|35.10|-82.13|Campobello 1.4 SE|m
+CSC|SC-SP-124|34.90|-82.12|Duncan 2.9 SSE|m
+CSC|SC-SP-127|35.01|-81.98|Spartanburg 5.0 NNW|m
+CSC|SC-SP-128|35.08|-81.91|Boiling Springs 4.2 ENE|m
+CSC|SC-SP-133|35.03|-82.07|Inman 2.0 SE|m
+CSC|SC-SP-141|35.03|-82.17|Inman 4.5 WSW|m
+CSC|SC-SP-146|34.96|-81.86|Spartanburg 3.9 ENE|m
+CSC|SC-SP-150|34.83|-82.18|Reidville 4.2 SW|m
+CSC|SC-SP-151|35.18|-82.18|Landrum 0.5 NE|m
+CSC|SC-SP-154|35.02|-82.07|Inman 2.9 SSE|m
+CSC|SC-SP-155|34.87|-82.11|Reidville 0.7 N|m
+CSC|SC-SP-23|34.99|-82.21|Lyman 5.3 WNW|m
+CSC|SC-SP-28|34.93|-82.02|Spartanburg 5.1 WSW|m
+CSC|SC-SP-43|34.92|-81.98|Spartanburg 3.6 WSW|m
+CSC|SC-SP-53|35.17|-81.94|Chesnee 4.5 WNW|m
+CSC|SC-SP-54|34.77|-81.86|Pauline 4.5 SSE|m
+CSC|SC-SP-66|34.98|-82.05|Wellford 2.8 ENE|m
+CSC|SC-SP-76|34.95|-81.91|Spartanburg 0.9 E|m
+CSC|SC-SP-91|34.89|-82.11|Berry s Pond 0.3 SW|m
+CSC|SC-SP-95|35.06|-81.97|Boiling Springs 0.8 NNE|m
+CSC|SC-SP-98|34.78|-81.90|Pauline 4.1 SSW|m
+CSC|SC-WL-11|33.60|-79.74|Kingstree 6.9 SE|m
+CSC|SC-WL-2|33.74|-79.93|Kingstree 7.9 NW|m
+CSC|SC-YR-101|35.12|-81.24|Clover 1.1 NW|m
+CSC|SC-YR-103|35.01|-80.95|Fort Mill 0.6 WNW|m
+CSC|SC-YR-109|34.95|-81.04|Rock Hill 1.2 NW|m
+CSC|SC-YR-110|34.98|-81.28|York 2.7 WSW|m
+CSC|SC-YR-111|34.96|-81.09|Rock Hill 4.1 WNW|m
+CSC|SC-YR-115|35.01|-81.26|York 1.9 NW|m
+CSC|SC-YR-118|34.90|-80.93|Lesslie 1.7 E|m
+CSC|SC-YR-13|35.03|-80.99|Tega Cay 1.6 ESE|m
+CSC|SC-YR-26|34.98|-81.03|Rock Hill 3.1 N|m
+CSC|SC-YR-29|34.96|-81.13|Rock Hill 5.8 WNW|m
+CSC|SC-YR-3|35.08|-81.08|Lake Wylie 2.3 SW|m
+CSC|SC-YR-40|34.98|-81.11|Rock Hill 5.8 WNW|m
+CSC|SC-YR-64|35.00|-80.98|Fort Mill 2.3 W|m
+CSC|SC-YR-68|35.03|-81.03|Tega Cay 1.0 WSW|m
+CSC|SC-YR-6|34.98|-81.13|York 6.3 E|m
+CSC|SC-YR-71|35.07|-80.92|Fort Mill 4.6 NNE|m
+CSC|SC-YR-72|34.90|-81.05|Rock Hill 3.2 SSW|m
+CSC|SC-YR-73|35.03|-80.90|Fort Mill 2.9 NE|m
+CTN|TN-AN-12|36.02|-84.13|Clinton 4.9 S|m
+CTN|TN-AN-14|36.02|-84.17|Oak Ridge 8.1 ENE|m
+CTN|TN-AN-3|36.02|-84.22|Oak Ridge 5.7 NE|m
+CTN|TN-AN-8|36.20|-84.08|Norris 0.6 NW|m
+CTN|TN-BT-20|35.74|-84.09|Friendsville 2.3 ESE|m
+CTN|TN-BT-26|35.73|-83.87|Maryville 5.8 ESE|m
+CTN|TN-BT-34|35.68|-83.98|Maryville 4.9 S|m
+CTN|TN-BT-36|35.60|-84.14|Greenback 4.1 SSE|m
+CTN|TN-BT-39|35.67|-84.04|Maryville 6.7 SW|m
+CTN|TN-BT-49|35.83|-83.99|Louisville 3.6 E|m
+CTN|TN-BT-9|35.80|-84.17|Friendsville 3.6 NW|m
+CTN|TN-CL-14|36.45|-83.51|Tazewell 4.0 ESE|m
+CTN|TN-CT-17|36.33|-82.30|Johnson City 3.6 E|m
+CTN|TN-GN-17|36.15|-83.02|Midway 2.3 SW|m
+CTN|TN-GN-18|36.20|-82.81|Greeneville 2.8 N|m
+CTN|TN-GN-1|36.02|-82.83|Greeneville 10.1 S|m
+CTN|TN-GN-8|36.12|-82.82|Greeneville 3.0 S|m
+CTN|TN-GN-9|36.34|-82.84|Baileyton 1.0 NW|m
+CTN|TN-GR-10|36.18|-83.57|Rutledge 7.0 SSW|m
+CTN|TN-GR-12|36.32|-83.66|Washburn 4.1 NW|m
+CTN|TN-GR-8|36.23|-83.45|Rutledge 5.3 SE|m
+CTN|TN-HB-3|36.16|-83.46|Jefferson City 2.1 NE|m
+CTN|TN-HC-5|36.49|-83.37|Sneedville 9.5 WSW|m
+CTN|TN-HK-11|36.34|-83.22|Mooresburg 0.5 SE|m
+CTN|TN-HK-12|36.37|-83.24|Mooresburg 2.0 NNW|m
+CTN|TN-HK-4|36.57|-82.68|Church Hill 3.4 NNE|m
+CTN|TN-HK-8|36.25|-83.09|Bulls Gap 0.9 SSW|m
+CTN|TN-JF-4|36.12|-83.27|White Pine 2.0 NE|m
+CTN|TN-KX-34|36.05|-83.99|Knoxville 5.7 NNW|m
+CTN|TN-KX-53|35.94|-84.13|Knoxville 10.6 WSW|m
+CTN|TN-KX-58|35.96|-83.77|Seymour 5.8 N|m
+CTN|TN-KX-5|35.98|-84.04|Knoxville 5.5 W|m
+CTN|TN-KX-63|35.86|-84.15|Farragut 2.0 ESE|m
+CTN|TN-KX-65|35.89|-84.11|Knoxville 11.2 WSW|m
+CTN|TN-KX-71|35.92|-84.06|Karns 5.4 SE|m
+CTN|TN-KX-72|36.10|-83.84|Corryton 4.5 SW|m
+CTN|TN-KX-85|35.88|-84.21|Farragut 1.7 WNW|m
+CTN|TN-LN-11|35.75|-84.27|Loudon 5.3 E|m
+CTN|TN-LN-14|35.66|-84.27|Loudon 7.2 SE|m
+CTN|TN-LN-15|35.66|-84.27|Loudon 7.1 SE|m
+CTN|TN-LN-16|35.86|-84.25|Lenoir City 4.3 NNE|m
+CTN|TN-LN-17|35.82|-84.25|Lenoir City 1.8 NE|m
+CTN|TN-MG-10|36.06|-84.49|Oliver Springs 9.0 W|m
+CTN|TN-MM-12|35.44|-84.64|Athens 2.0 WSW|m
+CTN|TN-PK-1|35.17|-84.61|Benton 2.3 ESE|m
+CTN|TN-PK-2|35.10|-84.67|Ocoee 3.3 ESE|m
+CTN|TN-RN-10|35.89|-84.44|Kingston 4.0 ENE|m
+CTN|TN-RN-11|35.90|-84.57|Harriman 2.4 S|m
+CTN|TN-SV-25|35.84|-83.77|Seymour 2.3 S|m
+CTN|TN-SV-28|35.77|-83.43|Sevierville 11.8 SE|m
+CTN|TN-UN-3|36.25|-83.80|Maynardville 0.6 E|m
+CTN|TN-WS-12|36.26|-82.50|Jonesborough 2.5 SSW|m
+CTN|TN-WS-16|36.39|-82.48|Gray 1.3 S|m
+CTN|TN-WS-1|36.41|-82.45|Gray 1.5 E|m
+CTN|TN-WS-22|36.26|-82.50|Jonesborough 2.7 SSW|m
+CTN|TN-WS-23|36.36|-82.49|Gray 3.9 S|m
+CTN|TN-WS-26|36.37|-82.41|Johnson City 3.7 NW|m
+CTN|TN-WS-28|36.27|-82.39|Johnson City 4.3 SSW|m
+CTN|TN-WS-35|36.34|-82.35|Johnson City 1.3 NE|m
+CVA|VA-GR-3|36.60|-81.16|Independence 1.3 S|m
+CVA|VA-GR-6|36.61|-80.99|Galax 5.3 SW|m
+CVA|VA-HN-11|36.68|-79.87|Martinsville 0.4 WSW|m
+CVA|VA-HN-12|36.61|-79.83|Ridgeway 2.5 NE|m
+CVA|VA-HN-13|36.66|-79.84|Martinsville 1.9 SE|m
+CVA|VA-HN-17|36.69|-79.88|Martinsville 0.7 WNW|m
+CVA|VA-PR-9|36.62|-80.21|Stuart 4.0 ESE|m
+CVA|VA-WH-5|36.60|-82.29|Bristol 6.7 W|m
+OGA|CLNG1|34.87|-83.40|CLAYTON 1SSW|m
+OGA|CORG1|34.52|-83.53|CORNELIA WCON RADIO|m
+OGA|DAHG1|34.53|-84.00|RADIO STN WDGR|m
+OGA|DANG1|34.12|-83.30|DANIELSVILLE|m
+OGA|HAWG1|32.28|-83.46|Hawkinsville 1E|m
+OGA|HRWG1|34.35|-82.93|HARTWELL|m
+OGA|JASG1|34.50|-84.46|JASPER|m
+OGA|LNCG2|33.72|-82.47|Lincolnton 4S|m
+OGA|MCDG1|33.45|-84.07|MCDONOUGH|m
+OGA|PRDG1|31.70|-82.92|PRIDGEN|m
+OGA|WYNG1|33.07|-82.01|WAYNESBORO|m
+ONC|BCHN7|36.19|-81.87|BEECH MOUNTAIN|m
+ONC|BELN7|36.16|-81.87|BANNER ELK|m
+ONC|BOON7|36.21|-81.64|BOONE 1SE|m
+ONC|BREN7|35.23|-82.74|BREVARD|m
+ONC|DNBN7|36.41|-80.22|DANBURY|m
+ONC|EDEN7|36.47|-79.74|EDEN|m
+ONC|EKNN7|36.25|-80.86|ELKIN|m
+ONC|FRKN7|35.18|-83.39|FRANKLIN|m
+ONC|FTSN7|36.25|-81.91|FLAT SPRINGS 1E|m
+ONC|GNFN7|36.09|-81.84|Grandfather Mountain Museum|m
+ONC|GTAN7|35.27|-81.14|Gastonia|m
+ONC|HTSN7|35.89|-82.82|Hot Springs|m
+ONC|JFFN7|36.42|-81.43|JEFFERSON 2 E|m
+ONC|KIGN7|36.28|-80.36|King|m
+ONC|LAUN7|34.75|-79.47|WATER PLANT|m
+ONC|LKLN7|35.42|-82.19|LAKE LURE 2|m
+ONC|LKTN7|35.11|-82.96|LAKE TOXAWAY 2 SW|m
+ONC|LSPN7|36.39|-81.30|TRANSOU|m
+ONC|MMTN7|35.76|-82.27|MOUNT MITCHELL STATE PARK|m
+ONC|MORN7|34.98|-80.52|MONROE 2 SE|m
+ONC|MRGN7|35.73|-81.67|MORGANTON|m
+ONC|MTAN7|36.50|-80.65|MOUNT AIRY 2 W|m
+ONC|MURN7|35.11|-84.01|MURPHY|m
+ONC|NWBN7|36.16|-81.15|NORTH WILKESBORO|m
+ONC|RDVN7|36.38|-79.69|REIDSVILLE 2 NW|m
+ONC|RMNN7|35.14|-82.82|ROSMAN|m
+ONC|ROSN7|35.14|-82.82|FRENCH BROAD AT ROSMAN|m
+ONC|SLYN7|35.31|-81.53|Shelby 2NNE|m
+ONC|STVN7|35.81|-80.88|STATESVILLE|m
+ONC|TRYN7|35.21|-82.25|TRYON|m
+ONC|VALN7|35.52|-81.44|VALE AG 2 SW|m
+ONC|WLKN7|36.13|-81.23|W. KERR SCOTT RESERVOIR|m
+ONC|YKNN7|36.13|-80.55|YADKINVILLE 6 E|m
+OSC|ANDS1|34.53|-82.67|FIRE DEPARTMENT|m
+OSC|BAMS1|33.30|-81.03|BAMBERG|m
+OSC|BATS1|33.90|-81.54|WATER FILTER PLANT|m
+OSC|BNLS1|33.26|-81.24|BARNWELL 5 ENE|m
+OSC|BSPS1|34.22|-80.24|BISHOPVILLE|m
+OSC|CATS1|34.86|-80.92|CATAWBA|m
+OSC|CLES1|34.66|-82.82|Clemson Universityy|m
+OSC|CSTS1|34.68|-81.20|CHESTER 1 SE|m
+OSC|CTFS1|34.73|-80.04|CHESTERFIELD|m
+OSC|GNTS1|33.57|-81.74|Graniteville 3.9ENE|m
+OSC|HARS1|34.39|-80.05|HARTSVILLE|m
+OSC|JEFS2|34.65|-80.39|Jefferson|m
+OSC|LIMS1|34.20|-81.41|LITTLE MOUNTAIN|m
+OSC|LONS1|34.80|-83.27|LONG CREEK|m
+OSC|LRNS1|34.50|-82.02|LAURENS|m
+OSC|LUGS1|34.25|-80.69|Lugoff 2NE|m
+OSC|MCCS1|33.92|-82.15|McCormick|m
+OSC|PLNS1|33.72|-81.27|PELION|m
+OSC|SADS1|34.00|-81.77|SALUDA|m
+OSC|WALS1|34.75|-83.08|WALHALL CO-OP|m
+OTN|AHNT1|35.47|-84.59|ATHENS|m
+OTN|ELZT1|36.36|-82.23|Elizabethtown|m
+OTN|ERWT1|36.14|-82.43|ERWIN|m
+OTN|GTLT1|35.69|-83.54|GATLINBURG|m
+OTN|KGST1|35.88|-84.51|KINGSTON|m
+OTN|KNGT1|36.52|-82.53|KINGSPORT|n
+OTN|MRIT1|36.20|-83.28|Morristown|m
+OTN|MRX|36.17|-83.40|KNOXVILLE/TRI-CITIES  TN|n
+OTN|MTCT1|36.48|-81.79|Mountain City|m
+OTN|MTLT1|35.66|-83.44|GATLINBURG|m
+OTN|NPTT1|35.98|-83.20|NEWPORT|n
+OTN|RGRT1|36.42|-82.98|ROGERSVILLE|m
+OTN|RNMT1|36.16|-82.10|Roan Mountain|m
+OTN|TNST1|35.60|-83.78|TOWNSEND 5S|m
+OVA|DNVV2|36.59|-79.39|DANVILLE|n
+OVA|GAAV2|36.65|-80.92|GALAX WATER PLANT|m
+OVA|MODV2|36.67|-80.45|MEADOWS OF DAN 5SW|m
+OVA|STUV2|36.64|-80.25|STUART|m

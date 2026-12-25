@@ -1,0 +1,635 @@
+ANC|2DP|35.67|-75.90|Dare County Gunnery Range|a
+ANC|BUY|36.05|-79.47|BURLINGTON-ALAMANCE_REG_(ASOS)|a
+ANC|ECG|36.26|-76.17|Elizabeth City|na
+ANC|EQY|35.02|-80.62|MONROE_AIRPORT_(ASOS)|a
+ANC|EWN|35.07|-77.05|NEW_BERN/CRAVEN_CO_(ASOS)|na
+ANC|FAY|34.99|-78.88|Fayetteville|a
+ANC|FBG|35.13|-78.94|FORT_BRAGG/SIMMONS|a
+ANC|GSB|35.34|-77.96|SEYMOUR-JOHNSON_AFB|a
+ANC|GSO|36.10|-79.94|GREENSBORO/PIEDMONT_(ASOS)|na
+ANC|HFF|35.04|-79.50|MACKALL_AAF|a
+ANC|HNZ|36.36|-78.53|HENDERSON-OXFORD_ARPT|a
+ANC|HSE|35.23|-75.62|HATTERAS_(ASOS)|na
+ANC|ILM|34.27|-77.90|Wilmington Intl|na
+ANC|INT|36.13|-80.22|WINSTON-SALEM/SMITH_(ASOS)|a
+ANC|LBT|34.61|-79.06|Lumberton|a
+ANC|MRH|34.73|-76.66|SMITH_FIELD/BEAUFORT_(ASOS)|na
+ANC|NKT|34.90|-76.88|CHERRY_POINT_MCAS|a
+ANC|OAJ|34.83|-77.61|JACKSONVILLE_(AWOS)|a
+ANC|OCW|35.57|-77.05|Washington/Warren|a
+ANC|RDU|35.89|-78.78|Raleigh / Durham|na
+ANC|RUQ|35.65|-80.52|ROWAN_COUNTY_AIRPORT|a
+ANC|RWI|35.86|-77.89|ROCKY_MOUNT-WILSON_(ASOS)|a
+ASC|CDN|34.28|-80.56|Camden|a
+ASC|CHS|32.90|-80.04|Charleston|na
+ASC|CRE|33.81|-78.72|NORTH MYRTLE BEACH|a
+ASC|DYB|33.06|-80.28|Summersville|a
+ASC|FLO|34.19|-79.72|FLORENCE REGIONAL|a
+ASC|GGE|33.31|-79.32|Georgetown|a
+ASC|HVS|34.40|-80.12|Hartsville|a
+ASC|HXD|32.22|-80.70|Hilton Head Island|a
+ASC|LRO|32.90|-79.78|Mount Pleasant|a
+ASC|MKS|33.19|-80.04|Moncks Corner|a
+ASC|MNI|33.59|-80.21|Manning|a
+ASC|MYR|33.68|-78.93|MYRTLE BEACH(CIV)|a
+ASC|RBW|32.92|-80.64|Walterboro|a
+ASC|SSC|33.97|-80.47|SHAW AFB/SUMTER|a
+ASC|UDG|34.45|-79.89|DARLINGTON COUNTY JETPORT|a
+AVA|DAN|36.57|-79.34|DANVILLE REGIONAL|na
+AVA|NFE|36.70|-76.14|Fentress|a
+CNC|NC-AL-39|36.05|-79.29|Mebane 3.0 SSW|m
+CNC|NC-AL-40|36.04|-79.43|Burlington 3.2 SSE|m
+CNC|NC-AL-44|35.93|-79.27|Chapel Hill 12.8 W|m
+CNC|NC-AL-47|36.06|-79.47|Burlington 2.2 SW|m
+CNC|NC-AL-50|36.08|-79.28|Mebane 0.9 SW|m
+CNC|NC-AL-52|36.10|-79.45|Burlington 0.9 NNW|m
+CNC|NC-AL-53|36.12|-79.48|Burlington 3.2 NNW|m
+CNC|NC-BD-20|34.65|-78.54|Elizabethtown 4.5 ENE|m
+CNC|NC-BD-2|34.68|-78.69|Elizabethtown 6.2 NW|m
+CNC|NC-BF-29|35.54|-77.06|Washington 1.0 SSW|m
+CNC|NC-BF-37|35.59|-76.67|Pantego 0.4 WSW|m
+CNC|NC-BF-43|35.41|-76.66|Belhaven 9.5 S|m
+CNC|NC-BR-101|34.28|-78.09|Leland 5.5 WNW|m
+CNC|NC-BR-102|33.94|-78.14|Southport 6.9 W|m
+CNC|NC-BR-113|33.93|-78.12|Southport 5.7 W|m
+CNC|NC-BR-115|33.87|-78.52|Sunset Beach 0.6 SW|m
+CNC|NC-BR-117|33.92|-78.35|Holden Beach 2.5 WNW|m
+CNC|NC-BR-121|33.94|-78.03|Southport 1.0 NW|m
+CNC|NC-BR-13|33.94|-78.12|Southport 5.9 W|m
+CNC|NC-BR-1|33.92|-78.57|Calabash 1.9 NNE|m
+CNC|NC-BR-2|34.20|-78.09|Leland 5.7 WSW|m
+CNC|NC-BR-61|33.96|-78.04|Southport 2.7 NNW|m
+CNC|NC-BR-6|33.88|-78.54|Sunset Beach 1.7 WNW|m
+CNC|NC-BR-7|33.95|-78.11|Long Beach 2.9 NE|m
+CNC|NC-BR-90|33.90|-78.48|Sunset Beach 2.5 NE|m
+CNC|NC-BR-98|34.25|-78.03|Leland 1.4 WNW|m
+CNC|NC-CB-20|35.40|-80.43|Mount Pleasant 0.3 SSE|m
+CNC|NC-CB-23|35.41|-80.56|Concord 1.8 ENE|m
+CNC|NC-CB-26|35.45|-80.56|Concord 3.4 NNE|m
+CNC|NC-CB-32|35.43|-80.37|Mount Pleasant 3.9 ENE|m
+CNC|NC-CB-45|35.31|-80.65|Harrisburg 1.4 SE|m
+CNC|NC-CC-10|36.08|-75.80|Point Harbor 0.2 WSW|m
+CNC|NC-CC-15|36.24|-75.87|Grandy 0.6 E|m
+CNC|NC-CH-15|35.78|-79.12|Pittsboro 5.0 NE|m
+CNC|NC-CH-16|35.77|-79.00|Apex 9.2 WNW|m
+CNC|NC-CH-23|35.70|-79.27|Pittsboro 5.4 WSW|m
+CNC|NC-CH-24|35.62|-79.20|Sanford 10.0 N|m
+CNC|NC-CH-26|35.81|-79.38|Siler City 7.2 NE|m
+CNC|NC-CH-36|35.81|-78.93|Apex 7.8 NW|m
+CNC|NC-CH-38|35.80|-79.11|Pittsboro 6.7 NE|m
+CNC|NC-CH-44|35.79|-79.21|Pittsboro 5.4 NNW|m
+CNC|NC-CH-49|35.83|-79.06|Chapel Hill 6.8 S|m
+CNC|NC-CH-61|35.79|-79.08|Pittsboro 7.3 NE|m
+CNC|NC-CH-63|35.83|-79.31|Pittsboro 10.7 NW|m
+CNC|NC-CH-66|35.83|-79.22|Pittsboro 8.2 NNW|m
+CNC|NC-CH-68|35.79|-79.09|Fearrington 1.4 SW|m
+CNC|NC-CH-6|35.69|-79.48|Siler City 2.7 SSW|m
+CNC|NC-CH-70|35.72|-79.46|Siler City 0.5 SE|m
+CNC|NC-CH-74|35.73|-79.18|Pittsboro 0.8 NNW|m
+CNC|NC-CH-77|35.86|-79.03|Chapel Hill 4.8 SSE|m
+CNC|NC-CH-81|35.77|-79.36|Siler City 6.6 ENE|m
+CNC|NC-CH-87|35.80|-79.13|Pittsboro 6.3 NNE|m
+CNC|NC-CH-90|35.81|-79.29|Pittsboro 9.0 NW|m
+CNC|NC-CH-93|35.84|-79.25|Pittsboro 9.3 NNW|m
+CNC|NC-CL-29|34.33|-78.70|Whiteville 0.3 SSE|m
+CNC|NC-CM-101|35.06|-78.94|Fayetteville 2.5 WSW|m
+CNC|NC-CM-104|34.85|-78.63|Roseboro 9.7 SW|m
+CNC|NC-CM-116|35.06|-78.93|Fayetteville 1.8 WSW|m
+CNC|NC-CM-125|35.16|-78.74|Wade 0.3 SW|m
+CNC|NC-CM-130|34.97|-79.02|Fayetteville 9.7 SW|m
+CNC|NC-CM-17|35.02|-78.98|Fayetteville 5.9 SW|m
+CNC|NC-CM-42|34.91|-78.87|Hope Mills 6.3 SE|m
+CNC|NC-CM-71|34.97|-78.96|Hope Mills 0.5 WSW|m
+CNC|NC-CM-87|35.11|-78.89|Fayetteville 2.5 NNE|m
+CNC|NC-CN-116|35.12|-77.02|Bridgeton 0.3 SSE|m
+CNC|NC-CN-118|35.08|-77.05|New Bern 2.9 SSE|m
+CNC|NC-CN-121|35.06|-77.10|Brice Creek 0.9 WNW|m
+CNC|NC-CN-126|35.08|-77.07|Trent Woods 1.2 E|m
+CNC|NC-CN-129|35.13|-77.11|New Bern 1.7 WNW|m
+CNC|NC-CN-134|35.06|-77.09|New Bern 4.4 S|m
+CNC|NC-CN-15|35.06|-77.09|Trent Woods 1.3 SSE|m
+CNC|NC-CN-30|35.08|-76.96|New Bern 7.3 ESE|m
+CNC|NC-CN-44|35.07|-77.15|New Bern 5.3 SW|m
+CNC|NC-CN-67|35.09|-77.09|Trent Woods 1.0 NNE|m
+CNC|NC-CN-89|35.09|-77.08|Trent Woods 1.2 ENE|m
+CNC|NC-CN-93|34.88|-76.89|Havelock 1.9 SSE|m
+CNC|NC-CN-9|35.14|-77.07|New Bern 1.3 NNE|m
+CNC|NC-CR-106|34.67|-76.99|Emerald Isle 2.1 E|m
+CNC|NC-CR-136|34.78|-76.67|Beaufort 3.8 N|m
+CNC|NC-CR-139|34.72|-76.66|Beaufort 0.5 W|m
+CNC|NC-CR-156|34.74|-77.11|Swansboro 3.7 NNE|m
+CNC|NC-CR-159|34.90|-76.63|Beaufort 12.1 N|m
+CNC|NC-CR-160|34.75|-77.11|Stella 2.5 SE|m
+CNC|NC-CR-162|34.71|-77.09|Swansboro 2.7 NE|m
+CNC|NC-CR-16|34.73|-76.83|Morehead City 6.0 WNW|m
+CNC|NC-CR-170|34.77|-76.83|Newport 2.3 SE|m
+CNC|NC-CR-174|34.81|-76.74|Newport 7.1 ENE|m
+CNC|NC-CR-181|34.69|-76.90|Indian Beach 0.6 W|m
+CNC|NC-CR-1|34.79|-76.86|Newport 0.2 SW|m
+CNC|NC-CR-28|34.71|-76.99|Ocean 0.5 S|m
+CNC|NC-CR-29|34.72|-76.73|Morehead City 0.1 E|m
+CNC|NC-CR-33|34.78|-76.90|Newport 2.5 W|m
+CNC|NC-CR-3|34.74|-76.78|Morehead City 2.9 WNW|m
+CNC|NC-CR-49|34.65|-77.07|Emerald Isle 2.3 WSW|m
+CNC|NC-CR-53|34.76|-76.85|Newport 1.7 SSE|m
+CNC|NC-CR-73|34.70|-76.79|Pine Knoll Shores 1.4 E|m
+CNC|NC-CR-75|34.70|-76.81|Pine Knoll Shores 0.3 NE|m
+CNC|NC-CR-9|34.80|-76.67|Beaufort 5.3 N|m
+CNC|NC-CS-11|36.48|-79.19|Semora 2.7 WSW|m
+CNC|NC-CW-20|36.01|-76.55|Edenton 4.3 SE|m
+CNC|NC-CW-28|36.23|-76.70|Edenton 13.3 NNW|m
+CNC|NC-CW-57|36.06|-76.60|Edenton 0.5 NE|m
+CNC|NC-DH-101|35.91|-78.93|Durham 4.7 S|m
+CNC|NC-DH-104|36.16|-78.96|Bahama 4.6 W|m
+CNC|NC-DH-108|35.92|-78.94|Durham 4.5 SSW|m
+CNC|NC-DH-110|35.95|-78.94|Durham 2.7 SSW|m
+CNC|NC-DH-120|36.07|-78.97|Durham 6.7 NNW|m
+CNC|NC-DH-22|36.07|-78.96|Durham 6.8 NNW|m
+CNC|NC-DH-26|36.05|-78.98|Durham 5.8 NW|m
+CNC|NC-DH-34|36.03|-78.98|Durham 5.2 NW|m
+CNC|NC-DH-36|35.87|-78.99|Chapel Hill 4.9 SSE|m
+CNC|NC-DH-47|35.93|-78.96|Durham 4.5 SW|m
+CNC|NC-DH-48|36.04|-78.92|Durham 4.5 N|m
+CNC|NC-DH-62|36.09|-78.89|Durham 7.5 NNE|m
+CNC|NC-DH-6|35.99|-78.93|Durham 1.2 NW|m
+CNC|NC-DH-72|35.89|-78.96|Durham 6.5 SSW|m
+CNC|NC-DH-77|35.93|-78.78|Durham 8.3 ESE|m
+CNC|NC-DH-78|36.01|-78.99|Durham 4.6 WNW|m
+CNC|NC-DH-81|36.09|-78.97|Durham 8.1 NNW|m
+CNC|NC-DH-82|35.94|-78.94|Durham 3.5 SSW|m
+CNC|NC-DH-85|36.23|-78.82|Stem 5.8 WNW|m
+CNC|NC-DH-90|35.87|-78.98|Chapel Hill 4.9 SE|m
+CNC|NC-DH-91|36.04|-78.96|Durham 4.8 NNW|m
+CNC|NC-DH-92|35.94|-78.94|Durham 3.4 SSW|m
+CNC|NC-DH-98|35.88|-78.93|Durham 6.7 S|m
+CNC|NC-DP-36|34.95|-77.98|Kenansville 1.1 SW|m
+CNC|NC-DP-37|34.77|-77.74|Wallace 14.8 E|m
+CNC|NC-DP-39|35.07|-78.11|Faison 3.3 SSE|m
+CNC|NC-DP-3|35.18|-78.10|Mount Olive 2.4 SW|m
+CNC|NC-DP-4|35.14|-77.99|Mount Olive 6.0 SE|m
+CNC|NC-DR-102|36.05|-75.69|Kill Devil Hills 2.6 NNW|m
+CNC|NC-DR-103|35.84|-75.62|Wanchese 1.0 ENE|m
+CNC|NC-DR-106|35.89|-75.76|Manns Harbor 0.2 NW|m
+CNC|NC-DR-51|35.58|-75.46|Rodanthe 1.0 SSE|m
+CNC|NC-DR-62|35.93|-75.70|Manteo 2.8 NW|m
+CNC|NC-DR-63|35.27|-75.53|Buxton 0.3 ENE|m
+CNC|NC-DR-69|36.13|-75.73|Southern Shores 0.5 NNE|m
+CNC|NC-DR-81|36.16|-75.75|Duck 0.7 SSE|m
+CNC|NC-DR-88|36.10|-75.74|Kitty Hawk 2.4 NW|m
+CNC|NC-DR-94|35.57|-75.46|Waves 0.3 E|m
+CNC|NC-DR-96|36.17|-75.75|Duck 0.3 ENE|m
+CNC|NC-DS-13|35.96|-80.30|Clemmons 6.5 SE|m
+CNC|NC-DS-25|35.97|-80.26|Lexington 11.4 N|m
+CNC|NC-DS-31|35.67|-80.30|Lexington 10.2 SSW|m
+CNC|NC-DS-43|35.71|-80.25|Lexington 7.2 S|m
+CNC|NC-DS-45|35.81|-80.39|Lexington 7.4 W|m
+CNC|NC-DS-49|35.91|-80.08|Thomasville 1.4 NNW|m
+CNC|NC-DV-12|35.89|-80.62|Mocksville 3.7 W|m
+CNC|NC-DV-15|35.93|-80.39|Advance 1.2 ESE|m
+CNC|NC-DV-16|35.92|-80.52|Mocksville 2.6 NE|m
+CNC|NC-DV-17|35.93|-80.45|Advance 2.3 W|m
+CNC|NC-DV-19|35.81|-80.54|Cooleemee 1.1 E|m
+CNC|NC-DV-2|35.94|-80.41|Advance 0.2 ESE|m
+CNC|NC-ED-11|35.84|-77.50|Tarboro 5.9 SE|m
+CNC|NC-ED-18|35.93|-77.77|Rocky Mount 3.1 SE|m
+CNC|NC-FK-11|35.90|-78.31|Zebulon 5.3 N|m
+CNC|NC-FK-21|36.04|-78.45|Youngsville 2.0 NE|m
+CNC|NC-FK-25|36.05|-78.44|Franklinton 3.7 SSE|m
+CNC|NC-FK-33|36.11|-78.30|Louisburg 0.9 NNE|m
+CNC|NC-FR-13|36.14|-80.12|Kernersville 3.0 NW|m
+CNC|NC-FR-22|36.10|-80.08|Kernersville 1.1 SSW|m
+CNC|NC-FR-34|36.15|-80.22|Winston-Salem 4.2 NNE|m
+CNC|NC-FR-43|36.22|-80.26|Rural Hall 2.2 ESE|m
+CNC|NC-FR-47|36.09|-80.33|Winston-Salem 3.6 W|m
+CNC|NC-FR-4|36.15|-80.41|Lewisville 4.2 N|m
+CNC|NC-FR-51|36.02|-80.37|Clemmons 1.0 E|m
+CNC|NC-FR-54|36.16|-80.10|Kernersville 3.4 NNW|m
+CNC|NC-FR-55|36.12|-80.41|Lewisville 1.9 NNW|m
+CNC|NC-FR-56|36.08|-80.27|Winston-Salem 1.8 SSW|m
+CNC|NC-FR-65|36.16|-80.10|Kernersville 3.2 NNW|m
+CNC|NC-FR-66|36.14|-80.30|Winston-Salem 3.2 NW|m
+CNC|NC-FR-74|36.16|-80.29|Winston-Salem 3.9 NNW|m
+CNC|NC-FR-7|36.09|-80.41|Lewisville 0.5 W|m
+CNC|NC-FR-80|36.09|-80.41|Lewisville 0.4 WNW|m
+CNC|NC-GL-103|36.04|-79.57|Burlington 7.3 WSW|m
+CNC|NC-GL-13|36.25|-79.75|Browns Summit 3.2 NW|m
+CNC|NC-GL-54|36.18|-79.86|Summerfield 2.2 SE|m
+CNC|NC-GL-55|36.23|-79.93|Summerfield 2.8 NW|m
+CNC|NC-GL-60|36.00|-80.02|High Point 1.9 NW|m
+CNC|NC-GL-61|36.19|-79.87|Summerfield 1.7 ESE|m
+CNC|NC-GL-68|36.06|-79.82|Greensboro 1.6 SSE|m
+CNC|NC-GL-73|36.23|-79.75|Browns Summit 2.7 NW|m
+CNC|NC-GL-75|36.09|-79.87|Greensboro 2.4 WNW|m
+CNC|NC-GL-78|36.08|-79.81|Greensboro 1.2 E|m
+CNC|NC-GL-83|36.07|-80.01|Colfax 3.2 S|m
+CNC|NC-GN-12|35.51|-77.53|Ayden 6.5 WNW|m
+CNC|NC-GT-7|36.44|-76.70|Gatesville 3.7 ENE|m
+CNC|NC-GV-10|36.30|-78.63|Oxford 2.5 WSW|m
+CNC|NC-GV-23|36.12|-78.65|Creedmoor 2.2 E|m
+CNC|NC-HD-12|35.11|-75.99|Ocracoke 0.6 SW|m
+CNC|NC-HD-13|35.52|-76.00|Engelhard 0.8 NW|m
+CNC|NC-HD-15|35.41|-76.33|SQ Tower|m
+CNC|NC-HK-14|34.85|-79.24|Red Springs 3.8 NW|m
+CNC|NC-HK-3|34.96|-79.06|Raeford 9.6 E|m
+CNC|NC-HR-43|35.40|-78.83|Lillington 0.7 WNW|m
+CNC|NC-HR-50|35.57|-78.90|Holly Springs 6.6 SSW|m
+CNC|NC-HR-51|35.52|-78.74|Angier 0.4 N|m
+CNC|NC-HR-54|35.28|-79.03|Sanford 16.1 SSE|m
+CNC|NC-HR-55|35.25|-79.03|Spring Lake 5.7 NNW|m
+CNC|NC-HR-63|35.30|-79.08|Sanford 13.2 SSE|m
+CNC|NC-HR-64|35.45|-78.75|Angier 3.9 S|m
+CNC|NC-HR-7|35.40|-78.85|Lillington 2.0 W|m
+CNC|NC-JH-115|35.67|-78.35|Clayton 6.3 ENE|m
+CNC|NC-JH-116|35.63|-78.35|Clayton 6.1 E|m
+CNC|NC-JH-119|35.66|-78.34|Clayton 6.7 E|m
+CNC|NC-JH-14|35.63|-78.47|Clayton 1.3 SSW|m
+CNC|NC-JH-15|35.69|-78.35|Wendell 6.5 S|m
+CNC|NC-JH-20|35.62|-78.38|Clayton 4.6 ESE|m
+CNC|NC-JH-22|35.72|-78.26|Middlesex 5.5 SSW|m
+CNC|NC-JH-23|35.57|-78.55|Garner 9.6 SSE|m
+CNC|NC-JH-46|35.62|-78.34|Clayton 6.8 ESE|m
+CNC|NC-JH-84|35.57|-78.45|Clayton 5.5 S|m
+CNC|NC-JH-89|35.57|-78.29|Selma 2.3 N|m
+CNC|NC-JH-92|35.62|-78.50|Clayton 3.2 SW|m
+CNC|NC-JH-95|35.63|-78.47|Clayton 1.3 SSW|m
+CNC|NC-JN-10|35.05|-77.19|New Bern 7.7 SW|m
+CNC|NC-JN-11|34.94|-77.27|Maysville 3.0 NW|m
+CNC|NC-LE-3|35.38|-79.16|Sanford 6.6 S|m
+CNC|NC-LE-9|35.56|-79.19|Sanford 6.0 N|m
+CNC|NC-LR-10|35.30|-77.68|Kinston 5.1 WNW|m
+CNC|NC-LR-22|35.19|-77.66|Kinston 7.0 SW|m
+CNC|NC-LR-23|35.29|-77.67|Kinston 4.4 WNW|m
+CNC|NC-LR-31|35.08|-77.72|Pink Hill 2.5 NE|m
+CNC|NC-LR-36|35.25|-77.52|Kinston 4.6 ESE|m
+CNC|NC-LR-39|35.36|-77.71|La Grange 5.5 NE|m
+CNC|NC-LR-7|35.25|-77.52|Kinston 4.7 ESE|m
+CNC|NC-MR-28|35.23|-79.66|Jackson Springs 2.5 NW|m
+CNC|NC-MR-44|35.24|-79.42|Pinehurst 4.6 NNE|m
+CNC|NC-MR-63|35.22|-79.45|Pinehurst 3.2 NNE|m
+CNC|NC-MR-64|35.13|-79.45|Aberdeen 1.5 WSW|m
+CNC|NC-MR-9|35.28|-79.36|Whispering Pines 2.1 NE|m
+CNC|NC-MT-14|35.73|-77.03|Williamston 8.9 SSE|m
+CNC|NC-MT-6|35.84|-77.06|Williamston 0.9 SSW|m
+CNC|NC-NH-10|34.25|-77.81|Wilmington 8.0 ENE|m
+CNC|NC-NH-116|34.29|-77.78|Bayshore 0.7 ENE|m
+CNC|NC-NH-130|34.05|-77.89|Carolina Beach 0.7 N|m
+CNC|NC-NH-131|34.30|-77.78|Wilmington 9.7 NE|m
+CNC|NC-NH-46|34.13|-77.87|Wilmington 6.2 SSE|m
+CNC|NC-NH-58|34.18|-77.87|Wilmington 3.0 SE|m
+CNC|NC-NH-62|34.05|-77.90|Carolina Beach 1.0 N|m
+CNC|NC-NH-66|34.16|-77.92|Wilmington 3.7 S|m
+CNC|NC-NH-82|34.18|-77.88|Wilmington 2.8 SE|m
+CNC|NC-NH-88|34.30|-77.88|Wrightsboro 2.9 ENE|m
+CNC|NC-NH-90|34.16|-77.93|Silver Lake 0.9 NW|m
+CNC|NC-NH-91|34.22|-77.91|Wilmington 0.6 NNW|m
+CNC|NC-NH-99|34.19|-77.87|Wilmington 2.8 ESE|m
+CNC|NC-NS-21|35.85|-77.91|Rocky Mount 9.2 SW|m
+CNC|NC-NS-2|35.97|-78.01|Nashville 3.2 W|m
+CNC|NC-NS-30|35.82|-78.22|Zebulon 5.4 E|m
+CNC|NC-NS-34|35.97|-77.86|Rocky Mount 3.1 WNW|m
+CNC|NC-ON-123|34.76|-77.46|Jacksonville 3.3 W|m
+CNC|NC-ON-124|34.49|-77.49|Holly Ridge 3.7 E|m
+CNC|NC-ON-138|34.54|-77.38|Sneads Ferry 1.2 SSW|m
+CNC|NC-ON-141|34.72|-77.48|Jacksonville 5.4 WSW|m
+CNC|NC-ON-150|34.80|-77.39|Jacksonville 2.4 NNE|m
+CNC|NC-ON-159|34.71|-77.14|Swansboro 1.2 NNW|m
+CNC|NC-ON-165|34.86|-77.58|Richlands 3.4 SSW|m
+CNC|NC-ON-19|34.77|-77.42|Jacksonville 1.0 NW|m
+CNC|NC-ON-20|34.67|-77.18|Hubert 4.9 SE|m
+CNC|NC-OR-100|35.91|-79.07|Carrboro 0.8 SE|m
+CNC|NC-OR-103|36.12|-78.97|Hillsborough 7.9 ENE|m
+CNC|NC-OR-111|36.09|-79.04|Hillsborough 3.6 ENE|m
+CNC|NC-OR-114|36.18|-78.99|Rougemont 4.8 SW|m
+CNC|NC-OR-1|36.02|-79.13|Hillsborough 4.0 SSW|m
+CNC|NC-OR-27|36.05|-79.10|Hillsborough 1.8 S|m
+CNC|NC-OR-2|36.14|-79.18|Efland 4.0 NNW|m
+CNC|NC-OR-38|35.91|-79.11|Chapel Hill 4.3 WSW|m
+CNC|NC-OR-41|36.09|-79.08|Hillsborough 1.5 NE|m
+CNC|NC-OR-44|36.15|-79.13|Hillsborough 5.6 NNW|m
+CNC|NC-OR-45|35.91|-79.21|Chapel Hill 9.4 W|m
+CNC|NC-OR-48|35.88|-79.10|Chapel Hill 4.7 SW|m
+CNC|NC-OR-55|35.96|-79.04|Chapel Hill 2.2 N|m
+CNC|NC-OR-62|35.94|-79.17|Chapel Hill 7.2 W|m
+CNC|NC-OR-69|36.07|-79.00|Durham 7.8 NW|m
+CNC|NC-OR-6|36.15|-79.19|Hillsborough 7.4 NW|m
+CNC|NC-OR-73|35.91|-79.15|Chapel Hill 6.5 WSW|m
+CNC|NC-OR-74|36.19|-79.06|Hillsborough 8.4 NNE|m
+CNC|NC-OR-98|36.08|-79.11|Hillsborough 0.6 NNW|m
+CNC|NC-PD-22|34.55|-77.92|Burgaw 0.3 NE|m
+CNC|NC-PD-29|34.36|-77.69|Hampstead 1.3 ESE|m
+CNC|NC-PD-39|34.53|-78.02|Burgaw 5.3 WSW|m
+CNC|NC-PM-10|35.09|-76.72|Oriental 4.3 NNW|m
+CNC|NC-PM-30|35.15|-76.97|New Bern 6.4 ENE|m
+CNC|NC-PM-31|35.05|-76.71|Oriental 1.8 WNW|m
+CNC|NC-PM-3|35.09|-76.74|Merritt 1.5 WSW|m
+CNC|NC-PN-17|36.34|-79.09|Hurdle Mills 5.2 NNW|m
+CNC|NC-PR-15|36.11|-76.42|Hertford 6.0 SSE|m
+CNC|NC-PR-19|36.24|-76.48|Hertford 4.2 N|m
+CNC|NC-PR-5|36.12|-76.43|Hertford 5.2 SSE|m
+CNC|NC-PS-1|36.30|-76.27|Elizabeth City 2.6 W|m
+CNC|NC-PS-22|36.34|-76.25|Elizabeth City 3.5 NNW|m
+CNC|NC-PS-27|36.22|-76.20|Elizabeth City 5.1 SSE|m
+CNC|NC-PS-30|36.30|-76.23|Elizabeth City 0.8 NW|m
+CNC|NC-PT-114|35.59|-77.58|Farmville 0.8 ESE|m
+CNC|NC-PT-116|35.56|-77.38|Greenville 2.8 S|m
+CNC|NC-PT-119|35.57|-77.42|Winterville 3.0 NNW|m
+CNC|NC-PT-18|35.51|-77.32|Greenville 7.1 SSE|m
+CNC|NC-PT-23|35.56|-77.42|Winterville 2.5 NNW|m
+CNC|NC-PT-35|35.59|-77.33|Greenville 2.8 ESE|m
+CNC|NC-PT-47|35.63|-77.63|Farmville 3.1 NW|m
+CNC|NC-PT-55|35.53|-77.38|Winterville 1.0 ENE|m
+CNC|NC-PT-57|35.65|-77.45|Greenville 5.7 NW|m
+CNC|NC-PT-7|35.53|-77.46|Winterville 3.5 W|m
+CNC|NC-PT-88|35.55|-77.31|Greenville 5.0 SE|m
+CNC|NC-RB-17|34.51|-78.98|Lumberton 8.6 SSE|m
+CNC|NC-RB-26|34.52|-79.26|Rowland 2.4 SE|m
+CNC|NC-RB-9|34.66|-78.99|Lumberton 2.3 NE|m
+CNC|NC-RC-8|35.16|-79.72|Norman 0.4 SSE|m
+CNC|NC-RG-12|36.52|-79.70|Eden 2.3 ENE|m
+CNC|NC-RG-23|36.27|-80.00|Stokesdale 2.7 NNW|m
+CNC|NC-RG-26|36.31|-79.88|Summerfield 7.3 N|m
+CNC|NC-RN-38|35.70|-79.90|Asheboro 5.0 WSW|m
+CNC|NC-RW-16|35.59|-80.47|Faith 0.3 WNW|m
+CNC|NC-RW-17|35.70|-80.53|Salisbury 3.4 NW|m
+CNC|NC-RW-23|35.51|-80.67|Enochville 0.4 S|m
+CNC|NC-RW-29|35.57|-80.58|China Grove 0.3 SW|m
+CNC|NC-SK-10|36.31|-80.12|Walnut Cove 1.5 ENE|m
+CNC|NC-SK-14|36.49|-80.25|Lawsonville 1.1 W|m
+CNC|NC-SK-15|36.51|-80.21|Lawsonville 2.1 NE|m
+CNC|NC-SK-5|36.30|-80.14|Walnut Cove 0.5 N|m
+CNC|NC-SM-11|34.72|-78.19|Harrells 0.7 SE|m
+CNC|NC-SM-13|34.94|-78.53|Roseboro 1.5 WSW|m
+CNC|NC-SM-23|35.22|-78.34|Newton Grove 2.6 SSE|m
+CNC|NC-SM-24|34.72|-78.19|Harrells 0.7 SE|m
+CNC|NC-SM-36|35.00|-78.50|Salemburg 0.7 S|m
+CNC|NC-SM-37|35.25|-78.55|Dunn 5.5 SE|m
+CNC|NC-SM-38|35.00|-78.36|Clinton 1.8 W|m
+CNC|NC-SM-8|35.02|-78.31|Clinton 1.5 NE|m
+CNC|NC-SN-14|35.47|-80.29|Richfield 1.9 W|m
+CNC|NC-SN-18|35.41|-80.33|Richfield 5.9 SW|m
+CNC|NC-SR-16|36.52|-80.60|Mount Airy 1.1 NE|m
+CNC|NC-SR-2|36.37|-80.69|Dobson 2.3 SE|m
+CNC|NC-SR-4|36.49|-80.69|Mount Airy 4.3 W|m
+CNC|NC-TY-7|35.91|-76.34|Columbia 4.9 W|m
+CNC|NC-UN-1|35.02|-80.53|Monroe 2.4 N|m
+CNC|NC-UN-41|35.04|-80.64|Monroe 6.4 WNW|m
+CNC|NC-UN-45|35.09|-80.61|Hemby Bridge 2.2 SSE|m
+CNC|NC-UN-53|34.97|-80.66|Mineral Springs 2.0 NNE|m
+CNC|NC-WK-106|35.80|-78.79|Cary 0.5 NW|m
+CNC|NC-WK-13|35.86|-78.57|Raleigh 5.9 ENE|m
+CNC|NC-WK-141|35.68|-78.69|Garner 3.8 W|m
+CNC|NC-WK-149|35.73|-78.46|Knightdale 4.7 SSE|m
+CNC|NC-WK-154|35.77|-78.86|Cary 3.8 WSW|m
+CNC|NC-WK-159|35.72|-78.90|Apex 3.3 WSW|m
+CNC|NC-WK-176|35.79|-78.80|Cary 0.4 NNW|m
+CNC|NC-WK-17|35.76|-78.77|Cary 2.5 SE|m
+CNC|NC-WK-182|35.76|-78.76|Cary 2.8 ESE|m
+CNC|NC-WK-188|36.00|-78.51|Wake Forest 1.9 NNE|m
+CNC|NC-WK-198|35.77|-78.77|Cary 1.9 SE|m
+CNC|NC-WK-199|35.67|-78.62|Garner 1.6 SSE|m
+CNC|NC-WK-1|35.97|-78.69|Raleigh 10.3 N|m
+CNC|NC-WK-203|35.87|-78.64|Raleigh 3.6 NNE|m
+CNC|NC-WK-22|35.69|-78.74|Apex 6.1 ESE|m
+CNC|NC-WK-235|35.83|-78.68|Raleigh 1.2 WNW|m
+CNC|NC-WK-242|35.72|-78.72|Raleigh 7.9 SSW|m
+CNC|NC-WK-247|35.73|-78.81|Apex 1.8 E|m
+CNC|NC-WK-255|35.98|-78.71|Gorman 7.2 SE|m
+CNC|NC-WK-2|35.81|-78.68|Raleigh 1.5 SW|m
+CNC|NC-WK-313|35.85|-78.85|Morrisville 1.4 NW|m
+CNC|NC-WK-320|35.64|-78.86|Holly Springs 1.7 WSW|m
+CNC|NC-WK-325|35.70|-78.74|Raleigh 9.7 SSW|m
+CNC|NC-WK-328|35.87|-78.74|Raleigh 5.8 NW|m
+CNC|NC-WK-345|35.83|-78.62|Raleigh 2.5 E|m
+CNC|NC-WK-373|35.69|-78.62|Garner 0.4 SSE|m
+CNC|NC-WK-379|35.77|-78.89|Apex 3.8 NW|m
+CNC|NC-WK-380|35.81|-78.71|Raleigh 3.0 W|m
+CNC|NC-WK-391|35.59|-78.74|Fuquay-Varina 3.2 E|m
+CNC|NC-WK-404|35.77|-78.80|Cary 1.0 S|m
+CNC|NC-WK-405|35.85|-78.66|Raleigh 2.0 N|m
+CNC|NC-WK-418|35.64|-78.85|Holly Springs 1.1 SW|m
+CNC|NC-WK-424|35.99|-78.48|Wake Forest 2.6 ENE|m
+CNC|NC-WK-425|35.73|-78.74|Raleigh 8.0 SW|m
+CNC|NC-WK-428|35.81|-78.63|Raleigh 2.0 ESE|m
+CNC|NC-WK-435|35.79|-78.63|Raleigh 2.6 SE|m
+CNC|NC-WK-440|35.81|-78.79|Cary 1.7 NNE|m
+CNC|NC-WK-453|35.81|-78.77|Cary 2.7 NE|m
+CNC|NC-WK-464|35.90|-78.68|Raleigh 5.8 NNW|m
+CNC|NC-WK-467|35.91|-78.59|Raleigh 7.5 NNE|m
+CNC|NC-WK-475|35.86|-78.32|Zebulon 2.7 N|m
+CNC|NC-WK-479|35.64|-78.68|Raleigh 12.7 S|m
+CNC|NC-WK-4|35.71|-78.79|Apex 3.4 ESE|m
+CNC|NC-WK-65|35.60|-78.82|Holly Springs 3.6 SSE|m
+CNC|NC-WK-79|35.78|-78.82|Cary 1.1 W|m
+CNC|NC-WK-88|35.87|-78.67|Raleigh 3.6 NNW|m
+CNC|NC-WK-90|35.77|-78.68|Raleigh 3.8 SSW|m
+CNC|NC-WN-15|35.76|-77.75|Elm City 7.1 ESE|m
+CNC|NC-WN-17|35.78|-77.94|Wilson 3.3 NNW|m
+CNC|NC-WN-27|35.64|-77.87|Wilson 7.2 SSE|m
+CNC|NC-WN-28|35.73|-78.10|Sims 3.2 SW|m
+CNC|NC-WN-30|35.77|-78.03|Wilson 6.3 WNW|m
+CNC|NC-WN-31|35.71|-78.14|Sims 5.7 SW|m
+CNC|NC-WN-32|35.75|-77.82|Wilson 6.1 ENE|m
+CNC|NC-WR-7|36.52|-78.19|Norlina 5.0 N|m
+CNC|NC-WY-17|35.55|-78.06|Kenly 4.9 SE|m
+CNC|NC-WY-1|35.37|-77.90|Goldsboro 4.4 E|m
+CNC|NC-WY-51|35.44|-78.08|Goldsboro 7.5 NW|m
+CNC|NC-WY-56|35.38|-77.89|Goldsboro 4.7 E|m
+CNC|NC-YD-4|36.13|-80.66|Yadkinville 0.2 E|m
+CSC|SC-BF-128|32.49|-80.69|Beaufort 4.5 N|m
+CSC|SC-BF-137|32.49|-80.68|Beaufort 4.6 N|m
+CSC|SC-BF-35|32.48|-80.67|Beaufort 3.6 NNE|m
+CSC|SC-BF-37|32.49|-80.63|Beaufort 5.7 NE|m
+CSC|SC-BF-53|32.35|-80.69|Parris Island 1.7 N|m
+CSC|SC-BF-96|32.38|-80.44|Saint Helena 7.0 E|m
+CSC|SC-BF-97|32.47|-80.63|Beaufort 4.5 NE|m
+CSC|SC-BK-109|33.14|-80.09|Moncks Corner 6.6 SW|m
+CSC|SC-BK-110|33.13|-80.13|Summerville 9.3 NNE|m
+CSC|SC-BK-111|33.08|-80.15|Summerville 5.8 NNE|m
+CSC|SC-BK-115|33.12|-80.10|Summerville 8.9 NNE|m
+CSC|SC-BK-122|33.10|-80.08|Moncks Corner 8.2 SW|m
+CSC|SC-BK-38|33.20|-79.94|Moncks Corner 3.6 E|m
+CSC|SC-BK-56|33.19|-79.99|Moncks Corner 0.8 ESE|m
+CSC|SC-BK-61|32.85|-79.91|Charleston 6.6 NE|m
+CSC|SC-BK-63|33.11|-80.16|Summerville 7.1 N|m
+CSC|SC-BK-67|32.84|-79.91|Daniel Island 1.4 S|m
+CSC|SC-BK-79|32.89|-79.89|Charleston 9.1 NE|m
+CSC|SC-BK-81|33.21|-80.02|Moncks Corner 1.2 NW|m
+CSC|SC-BK-82|33.13|-80.03|Moncks Corner 5.1 SSW|m
+CSC|SC-BK-86|32.98|-79.80|Bridges at Seven Lakes|m
+CSC|SC-BK-88|33.19|-80.01|Moncks Corner 0.9 WSW|m
+CSC|SC-BK-94|33.06|-80.10|Summerville 5.8 NE|m
+CSC|SC-BK-97|32.90|-79.89|Charleston 10.0 NE|m
+CSC|SC-CD-17|33.51|-80.43|Summerton 7.6 SW|m
+CSC|SC-CF-12|34.65|-80.39|Jefferson 0.2 NNW|m
+CSC|SC-CF-19|34.66|-80.30|Mount Croghan 9.0 SSW|m
+CSC|SC-CF-5|34.82|-80.54|Pageland 9.0 WNW|m
+CSC|SC-CF-8|34.69|-79.88|Cheraw 1.2 ESE|m
+CSC|SC-CL-16|32.89|-80.57|Cottageville 5.8 WSW|m
+CSC|SC-CL-37|33.00|-80.63|Walterboro 7.4 NNE|m
+CSC|SC-CL-3|32.94|-80.68|Walterboro 3.0 NNW|m
+CSC|SC-CR-105|32.75|-80.24|Hollywood 2.3 W|m
+CSC|SC-CR-112|32.90|-79.79|Mount Pleasant 7.0 NE|m
+CSC|SC-CR-113|32.88|-79.83|Mount Pleasant 4.6 NNE|m
+CSC|SC-CR-114|32.75|-79.90|Charleston 5.9 ESE|m
+CSC|SC-CR-131|32.85|-79.87|Mount Pleasant 1.7 NNW|m
+CSC|SC-CR-138|32.78|-79.99|Charleston 0.3 ESE|m
+CSC|SC-CR-148|32.82|-79.86|Mount Pleasant 0.4 E|m
+CSC|SC-CR-149|33.00|-80.13|Summerville 2.6 E|m
+CSC|SC-CR-153|32.53|-80.31|Edisto Beach 2.7 N|m
+CSC|SC-CR-155|32.56|-80.37|Edisto Beach 5.4 NNW|m
+CSC|SC-CR-159|32.79|-79.89|Mount Pleasant 2.6 SW|m
+CSC|SC-CR-161|32.80|-79.87|Mount Pleasant 1.6 S|m
+CSC|SC-CR-166|32.80|-79.76|Isle Of Palms 0.1 E|m
+CSC|SC-CR-183|32.83|-80.03|Charleston 4.0 NW|m
+CSC|SC-CR-187|32.71|-80.14|Johns Island 6.4 W|m
+CSC|SC-CR-192|32.89|-79.77|Mount Pleasant 7.5 NE|m
+CSC|SC-CR-194|32.76|-80.00|Charleston 1.6 SSW|m
+CSC|SC-CR-204|32.85|-79.86|Mount Pleasant 2.0 N|m
+CSC|SC-CR-210|32.82|-80.05|Charleston 3.8 NW|m
+CSC|SC-CR-214|32.56|-80.34|Edisto Beach 5.1 NNW|m
+CSC|SC-CR-221|32.58|-80.18|Seabrook Island 0.2 S|m
+CSC|SC-CR-225|32.90|-79.76|Mount Pleasant 8.1 NE|m
+CSC|SC-CR-229|32.78|-79.86|Mount Pleasant 2.7 S|m
+CSC|SC-CR-238|32.54|-80.26|Edisto Island 2.2 ESE|m
+CSC|SC-CR-243|32.85|-79.86|Mount Pleasant 1.9 N|m
+CSC|SC-CR-251|32.72|-80.04|Johns Island 1.4 NNW|m
+CSC|SC-CR-254|32.86|-79.77|Mount Pleasant 5.6 ENE|m
+CSC|SC-CR-256|32.81|-80.07|Charleston 4.8 WNW|m
+CSC|SC-CR-262|32.65|-79.95|Folly Beach|m
+CSC|SC-CR-26|32.86|-79.81|Mount Pleasant 4.1 NE|m
+CSC|SC-CR-272|32.73|-80.15|Johns Island 5.0 W|m
+CSC|SC-CR-275|32.80|-79.96|Charleston 2.3 NE|m
+CSC|SC-CR-276|32.74|-79.93|Charleston 4.8 SE|m
+CSC|SC-CR-278|32.82|-79.90|Mount Pleasant 2.2 W|m
+CSC|SC-CR-282|32.80|-79.85|Mount Pleasant 1.6 SSE|m
+CSC|SC-CR-284|32.63|-80.13|Kiawah Island 3.9 W|m
+CSC|SC-CR-285|32.91|-79.81|Mount Pleasant 6.5 NNE|m
+CSC|SC-CR-297|33.15|-79.36|McClellanville 7.6 NE|m
+CSC|SC-CR-298|32.84|-79.73|Dewees Island 0.7 W|m
+CSC|SC-CR-300|32.88|-80.08|North Charleston 2.5 SW|m
+CSC|SC-CR-302|32.89|-80.00|North Charleston 2.8 ESE|m
+CSC|SC-CR-304|32.74|-79.96|Charleston 4.1 SSE|m
+CSC|SC-CR-305|32.57|-80.34|Edisto Island 3.3 WNW|m
+CSC|SC-CR-309|32.63|-80.12|Kiawah Island 3.8 WNW|m
+CSC|SC-CR-33|33.08|-79.46|McClellanville 0.5 ESE|m
+CSC|SC-CR-34|32.93|-80.07|North Charleston 2.6 NW|m
+CSC|SC-CR-49|32.89|-80.03|NWS Charleston SC|m
+CSC|SC-CR-57|32.88|-79.99|North Charleston 3.5 ESE|m
+CSC|SC-CR-60|32.72|-79.95|Charleston 5.4 SSE|m
+CSC|SC-CR-69|32.90|-79.80|Mount Pleasant 6.4 NE|m
+CSC|SC-CR-74|32.72|-80.01|Johns Island 1.8 NE|m
+CSC|SC-CR-78|32.89|-79.99|North Charleston 3.1 ESE|m
+CSC|SC-DC-103|32.91|-80.12|North Charleston 4.5 W|m
+CSC|SC-DC-18|33.19|-80.64|Reevesville 1.0 SSE|m
+CSC|SC-DC-21|32.96|-80.17|Summerville 3.4 S|m
+CSC|SC-DC-3|32.93|-80.08|North Charleston 2.9 WNW|m
+CSC|SC-DC-56|33.03|-80.23|Summerville 3.2 WNW|m
+CSC|SC-DC-62|33.00|-80.21|Summerville 2.1 WSW|m
+CSC|SC-DC-69|33.08|-80.36|Ridgeville 3.2 WSW|m
+CSC|SC-DC-76|32.98|-80.19|Summerville 1.9 SSW|m
+CSC|SC-DC-86|32.98|-80.17|Summerville 1.7 SSE|m
+CSC|SC-DC-93|33.01|-80.22|Summerville 2.7 WNW|m
+CSC|SC-DL-4|34.46|-79.41|Dillon 3.8 NW|m
+CSC|SC-DL-9|34.34|-79.43|Latta 0.3 NNE|m
+CSC|SC-DR-20|34.35|-80.17|Hartsville 5.4 WSW|m
+CSC|SC-DR-38|34.35|-80.14|Hartsville 3.6 WSW|m
+CSC|SC-DR-43|34.37|-80.10|Hartsville 0.9 W|m
+CSC|SC-DR-46|34.20|-79.92|Darlington 7.5 SSW|m
+CSC|SC-DR-47|34.37|-80.15|Hartsville 3.6 W|m
+CSC|SC-DR-54|34.31|-79.89|Darlington 1.4 WNW|m
+CSC|SC-FL-9|34.06|-79.79|Effingham 2.2 W|m
+CSC|SC-GT-1|33.43|-79.25|Georgetown 5.3 NNE|m
+CSC|SC-GT-24|33.46|-79.12|Pawleys Island 2.6 N|m
+CSC|SC-GT-44|33.52|-79.43|Georgetown 13.3 NW|m
+CSC|SC-GT-4|33.28|-79.29|Georgetown 6.0 S|m
+CSC|SC-GT-54|33.43|-79.17|Pawleys Island 2.7 W|m
+CSC|SC-GT-64|33.37|-79.29|Georgetown 0.9 NE|m
+CSC|SC-GT-66|33.35|-79.29|Georgetown 0.8 SE|m
+CSC|SC-GT-67|33.46|-79.14|Pawleys Island 2.4 NNW|m
+CSC|SC-GT-75|33.37|-79.28|Georgetown 1.0 ENE|m
+CSC|SC-HR-119|33.64|-79.03|Myrtle Beach 8.9 WSW|m
+CSC|SC-HR-122|33.58|-79.04|Murrells Inlet 1.9 NNE|m
+CSC|SC-HR-125|33.64|-78.98|Surfside Beach 2.0 N|m
+CSC|SC-HR-126|33.90|-78.90|Conway 10.4 ENE|m
+CSC|SC-HR-132|33.60|-79.04|Murrells Inlet 3.3 N|m
+CSC|SC-HR-134|33.80|-79.00|Conway 4.5 SE|m
+CSC|SC-HR-137|33.91|-78.70|Little River 4.7 WNW|m
+CSC|SC-HR-139|33.82|-78.93|Conway 7.5 E|m
+CSC|SC-HR-14|33.60|-79.01|Murrells Inlet 4.0 NE|m
+CSC|SC-HR-156|33.66|-78.95|Myrtle Beach 4.2 SW|m
+CSC|SC-HR-171|33.83|-78.65|North Myrtle Beach 1.2 E|m
+CSC|SC-HR-173|33.61|-79.02|Murrells Inlet 4.1 NNE|m
+CSC|SC-HR-174|33.82|-79.07|Conway 1.7 SSW|m
+CSC|SC-HR-176|33.70|-79.01|Myrtle Beach 6.6 W|m
+CSC|SC-HR-179|33.88|-78.95|Conway 7.0 ENE|m
+CSC|SC-HR-180|33.71|-79.01|Myrtle Beach 6.5 W|m
+CSC|SC-HR-184|33.65|-78.94|Myrtle Beach 4.2 SW|m
+CSC|SC-HR-19|34.07|-78.87|Loris 1.4 ENE|m
+CSC|SC-HR-39|33.62|-78.97|Surfside Beach 1.0 NE|m
+CSC|SC-HR-46|33.73|-78.97|Myrtle Beach 5.0 WNW|m
+CSC|SC-HR-61|33.83|-78.95|Conway 6.2 E|m
+CSC|SC-HR-63|33.58|-79.05|Murrells Inlet 1.7 N|m
+CSC|SC-HR-64|33.72|-78.86|Myrtle Beach 2.4 ENE|m
+CSC|SC-HR-67|33.75|-79.02|Myrtle Beach 8.4 WNW|m
+CSC|SC-HR-71|33.97|-79.02|Conway 9.2 NNE|m
+CSC|SC-HR-73|33.64|-78.96|Myrtle Beach 5.2 SW|m
+CSC|SC-HR-75|33.79|-78.96|Myrtle Beach 7.4 NNW|m
+CSC|SC-KR-14|34.25|-80.70|Lugoff 2.2 NNW|m
+CSC|SC-KR-47|34.37|-80.43|Cassatt 0.1 NE|m
+CSC|SC-KR-48|34.29|-80.62|Camden 2.2 NNW|m
+CSC|SC-KR-4|34.34|-80.54|Camden 6.6 NE|m
+CSC|SC-KR-51|34.29|-80.61|Camden 2.1 N|m
+CSC|SC-KR-54|34.27|-80.59|Camden 1.2 ENE|m
+CSC|SC-LE-6|34.21|-80.25|Bishopville 0.7 SSW|m
+CSC|SC-LN-26|34.76|-80.67|Lancaster 6.9 ENE|m
+CSC|SC-MB-11|34.59|-79.57|Clio 1.6 WNW|m
+CSC|SC-OR-22|33.43|-80.59|Santee 6.9 WSW|m
+CSC|SC-OR-41|33.52|-80.61|Elloree 2.2 WSW|m
+CSC|SC-OR-49|33.49|-80.45|Santee 2.0 ENE|m
+CSC|SC-OR-57|33.37|-80.70|Bowman 1.6 NNW|m
+CSC|SC-SM-14|34.00|-80.48|Oakland 1.5 NE|m
+CSC|SC-SM-30|33.93|-80.40|Sumter 1.1 SSW|m
+CSC|SC-SM-37|34.01|-80.47|Dalzell 2.3 W|m
+CSC|SC-SM-40|33.91|-80.42|Sumter 3.3 SW|m
+CSC|SC-SM-46|33.82|-80.39|Sumter 8.7 S|m
+CSC|SC-WL-11|33.60|-79.74|Kingstree 6.9 SE|m
+CSC|SC-WL-2|33.74|-79.93|Kingstree 7.9 NW|m
+CVA|VA-CSC-15|36.69|-76.28|Chesapeake 1.8 NE|m
+CVA|VA-CSC-32|36.68|-76.24|Chesapeake 3.9 E|m
+CVA|VA-CSC-38|36.56|-76.27|Chesapeake 8.5 SSE|m
+CVA|VA-EMC-1|36.68|-77.55|Emporia 1.3 SW|m
+CVA|VA-FRC-4|36.69|-76.95|Franklin 1.2 NW|m
+CVA|VA-HL-8|36.63|-78.77|Virgilina 6.2 N|m
+CVA|VA-HN-11|36.68|-79.87|Martinsville 0.4 WSW|m
+CVA|VA-HN-12|36.61|-79.83|Ridgeway 2.5 NE|m
+CVA|VA-HN-13|36.66|-79.84|Martinsville 1.9 SE|m
+CVA|VA-HN-17|36.69|-79.88|Martinsville 0.7 WNW|m
+CVA|VA-MC-5|36.59|-78.06|Bracey 5.0 E|m
+CVA|VA-MC-6|36.67|-78.10|La Crosse 1.7 S|m
+CVA|VA-MC-7|36.54|-78.09|Boydton 18.8 ESE|m
+CVA|VA-PR-9|36.62|-80.21|Stuart 4.0 ESE|m
+CVA|VA-ST-17|36.68|-76.93|Franklin 0.5 ESE|m
+CVA|VA-ST-18|36.69|-77.34|Drewryville 2.3 SW|m
+ONC|DNBN7|36.41|-80.22|DANBURY|m
+ONC|EDEN7|36.47|-79.74|EDEN|m
+ONC|KIGN7|36.28|-80.36|King|m
+ONC|LAUN7|34.75|-79.47|WATER PLANT|m
+ONC|MHXN7|34.78|-76.88|NEWPORT/MOREHEAD CITY WFO|n
+ONC|MORN7|34.98|-80.52|MONROE 2 SE|m
+ONC|MTAN7|36.50|-80.65|MOUNT AIRY 2 W|m
+ONC|MTON7|35.14|-77.99|MOUNT OLIVE  6SE|m
+ONC|OCRN7|35.11|-75.99|OCRACOKE|n
+ONC|RDVN7|36.38|-79.69|REIDSVILLE 2 NW|m
+ONC|WASN7|35.53|-77.02|WASHINGTON|n
+ONC|WLMN7|34.14|-77.88|WILMINGTON 7 SE|m
+ONC|YAVN7|36.38|-79.25|5 MILES SW OF HYCO LAKE|m
+ONC|YKNN7|36.13|-80.55|YADKINVILLE 6 E|m
+OSC|BSPS1|34.22|-80.24|BISHOPVILLE|m
+OSC|CTFS1|34.73|-80.04|CHESTERFIELD|m
+OSC|HARS1|34.39|-80.05|HARTSVILLE|m
+OSC|JEFS2|34.65|-80.39|Jefferson|m
+OSC|LUGS1|34.25|-80.69|Lugoff 2NE|m
+OVA|DNVV2|36.59|-79.39|DANVILLE|n
+OVA|MODV2|36.67|-80.45|MEADOWS OF DAN 5SW|m
+OVA|SOBV2|36.70|-78.88|SOUTH BOSTON|m
+OVA|STUV2|36.64|-80.25|STUART|m

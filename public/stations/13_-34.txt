@@ -1,0 +1,9 @@
+AAK|PAHY|55.21|-132.83|Hydaburg Seaplane Base|a
+AAK|PAKT|55.36|-131.71|KETCHIKAN INTL ARPT (ASOS)|a
+AAK|PAMM|55.13|-131.59|Metlakatla Seaplane Base|a
+AAK|PAWG|56.48|-132.37|WRANGELL|a
+CAK|AK-PW-11|55.12|-131.58|Metlakatla 0.5 SSE|m
+CAK|AK-PW-13|55.05|-131.59|Metlakatla 5.4 S|m
+OAK|CFSA2|55.48|-133.15|Craig Forest Service|m
+OAK|KWPA2|55.55|-133.06|Klawock 1ESE - Water Plant|m
+OAK|MPUA2|55.09|-131.59|Metlakatla 3SSW - Power|m

@@ -11,6 +11,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
+- **History:** the past week or month, with daily rain, snow and ice in inches
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
 - **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
@@ -41,7 +42,7 @@ npm test
 npm run build
 ```
 
-`tools/zips.mjs` rebuilds the zip code list. `tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
+`tools/zips.mjs` rebuilds the zip code list. `tools/stations.mjs` rebuilds the list of snow observers and airports; run it about once a year, giving three recent winter dates. `tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
 
 ## Data
 

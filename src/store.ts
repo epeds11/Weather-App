@@ -50,7 +50,7 @@ export class Store {
     this.s.cities = this.s.cities.filter((c) => c.id !== id);
     if (this.s.defaultId === id) this.s.defaultId = this.s.cities[0]?.id ?? null;
     if (this.activeId === id) this.activeId = this.s.defaultId;
-    for (const k of ['pt', 'wx', 'air', 'afd']) localStorage.removeItem(`${CACHE}${k}.${id}`);
+    for (const k of ['pt', 'wx', 'air', 'afd', 'hist']) localStorage.removeItem(`${CACHE}${k}.${id}`);
     this.commit();
   }
   move(from: number, to: number): void {

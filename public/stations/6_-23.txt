@@ -1,0 +1,5 @@
+ALA|AGI|27.55|-92.44|Garden Banks|a
+ALA|CTH|28.20|-91.67|Eugene Island 338K|a
+ALA|CYD|28.17|-89.22|MISS CANYAN 807|a
+ALA|GBK|27.20|-92.20|Magnolia (GoM)|a
+ATX|18H|26.13|-92.03|Lucius|a

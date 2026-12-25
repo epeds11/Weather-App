@@ -1,0 +1,3 @@
+AAK|PAGY|59.45|-135.33|Skagway|a
+OAK|HCSA2|59.45|-136.36|Haines Customs|m
+OAK|SKGA2|59.45|-135.31|SKAGWAY RIVER 98 N Skagway River nr Skagway|m
