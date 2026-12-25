@@ -79,6 +79,7 @@ export class RadarMap {
     // A dark edge under each outline keeps it readable over bright radar.
     map.addLayer({ id: 'alert-edge', type: 'line', source: 'alerts', filter: ['get', 'warning'], paint: { 'line-color': '#0a1323', 'line-width': 4.5, 'line-opacity': 0.6 } }, firstAbove);
     map.addLayer({ id: 'alert-line', type: 'line', source: 'alerts', paint: { 'line-color': color, 'line-width': ['case', ['get', 'warning'], 1.8, 0.8], 'line-opacity': ['case', ['get', 'warning'], 0.95, 0.5] } }, firstAbove);
+    this.toggleAlerts(this.alertsShown);
     map.on('click', (e) => {
       if (!this.full || !this.alertsShown) return;
       const p = e.point;
@@ -155,7 +156,8 @@ export class RadarMap {
   }
   toggleAlerts(on: boolean): void {
     this.alertsShown = on;
-    for (const l of ['alert-fill', 'alert-edge', 'alert-line']) this.map?.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
+    // The switch can be set before the map has its layers. init() applies it again once they exist.
+    for (const l of ['alert-fill', 'alert-edge', 'alert-line']) if (this.map?.getLayer(l)) this.map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
   }
   async refreshAlerts(): Promise<void> {
     const seq = ++this.alertSeq;

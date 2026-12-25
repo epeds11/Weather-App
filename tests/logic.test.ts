@@ -44,7 +44,7 @@ describe('radar timeline', () => {
   });
   it('counts forecast minutes from the start of the run', () => {
     const run = Date.UTC(2026, 11, 25, 14);
-    expect(fcstUrl(run + 3.5 * HOUR, run, { z: 4, x: 3, y: 5 })).toContain('REFD-F0210-202612251400/4/3/5.png');
+    expect(fcstUrl(run + 3.5 * HOUR, run, { z: 4, x: 3, y: 5 })).toContain('REFP-F0210-202612251400/4/3/5.png');
     expect(fcstUrl(run - HOUR, run, { z: 4, x: 3, y: 5 })).toBeNull();
     expect(fcstUrl(run + 18.25 * HOUR, run, { z: 4, x: 3, y: 5 })).toBeNull();
   });
@@ -104,11 +104,7 @@ describe('rain and snow colors', () => {
     expect(r).toHaveLength(RAMP_ROWS * 1024);
     expect(r.slice(1024, 2048)).toEqual(r.slice(0, 1024));
   });
-  it('asks for the typed tiles only when switched on', () => {
-    const k = { z: 4, x: 3, y: 5 };
-    expect(fcstUrl(HOUR * 5, 0, k)).toContain('REFD-F0300');
-    expect(fcstUrl(HOUR * 5, 0, k, true)).toContain('REFP-F0300');
-  });
+  it('asks for forecast tiles that carry the type', () => expect(fcstUrl(HOUR * 5, 0, { z: 4, x: 3, y: 5 })).toContain('REFP-F0300'));
 });
 
 describe("forecasters' notes", () => {

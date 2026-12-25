@@ -13,7 +13,7 @@ const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
 const MAX_IMAGES = 14; // decoded frames kept, about 1 MB each on a phone
 
 class Missing extends Error {}
-/** source is null for forecasts, and for observed frames whose precipitation type is off or unavailable. */
+/** source is null for forecasts, and for observed frames whose precipitation type is unavailable. */
 interface Loaded { blobs: (Blob | null)[]; source: TypeSource | null }
 
 /** Downloads radar tiles for every frame and hands out decoded images for the few around the playhead. */
@@ -44,7 +44,6 @@ export class RadarLoader {
   private seq = 0;
   private gen = 0;
   private loading = false;
-  private typed = false;
   private onlyNow = true;
   private at = this.timeline.latest;
 
@@ -52,7 +51,7 @@ export class RadarLoader {
   /** True when the radar picture nearest t loaded but nothing could say what kind of precipitation it was. */
   typeUnknown(t: number): boolean {
     const seen = this.readyFrames().filter((f) => f.kind === 'obs');
-    if (!this.typed || !seen.length) return false;
+    if (!seen.length) return false;
     return !this.ready.get(seen.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a)).t)!.source;
   }
   isMissing(f: Frame): boolean { return this.missing.has(f.t); }
@@ -77,7 +76,7 @@ export class RadarLoader {
     for (const t of [...this.ready.keys()]) {
       // A time that was forecast and is now observed needs its real radar picture.
       if (!keep.has(t) || this.kind.get(t) !== kinds.get(t) || (kinds.get(t) === 'fcst' && prev !== this.run)) this.forget(t);
-      else if (this.typed && kinds.get(t) === 'obs' && !this.ready.get(t)!.source) this.forget(t); // the type may be available by now
+      else if (kinds.get(t) === 'obs' && !this.ready.get(t)!.source) this.forget(t); // the type may be available by now
     }
     this.missing.clear(); // frames that were late may exist by now
     await this.start();
@@ -107,14 +106,6 @@ export class RadarLoader {
     this.at = at;
     if (onlyNow === this.onlyNow) return;
     this.onlyNow = onlyNow;
-    void this.start();
-  }
-
-  /** Switches between plain strength and rain, snow, sleet and ice. */
-  setTyped(on: boolean): void {
-    if (on === this.typed) return;
-    this.typed = on;
-    for (const f of this.timeline.frames) { this.forget(f.t); this.missing.delete(f.t); }
     void this.start();
   }
 
@@ -167,9 +158,8 @@ export class RadarLoader {
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<Loaded> {
     const run = this.run!;
-    const typed = this.typed;
-    if (f.kind === 'fcst') return { blobs: await this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(f.t, run - n * HOUR, k, typed)), grid, signal), source: null }; // older runs fill gaps in the newest
-    const [blobs, source] = await Promise.all([this.fetchSet([(k) => obsUrl(f.t, k)], grid, signal), typed ? this.fetchTypes(f.t, grid, signal) : null]);
+    if (f.kind === 'fcst') return { blobs: await this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(f.t, run - n * HOUR, k)), grid, signal), source: null }; // older runs fill gaps in the newest
+    const [blobs, source] = await Promise.all([this.fetchSet([(k) => obsUrl(f.t, k)], grid, signal), this.fetchTypes(f.t, grid, signal)]);
     return { blobs, source };
   }
 
@@ -179,7 +169,7 @@ export class RadarLoader {
     let model = this.modelTypes.get(slot);
     if (!model) {
       const run = Math.min(this.run!, floorTo(slot, HOUR) - HOUR);
-      model = this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(slot, run - n * HOUR, k, true)), grid, signal).catch(() => { this.modelTypes.delete(slot); return null; });
+      model = this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(slot, run - n * HOUR, k)), grid, signal).catch(() => { this.modelTypes.delete(slot); return null; });
       this.modelTypes.set(slot, model);
     }
     const { url, old } = noaaUrl(t, Date.now(), grid);
@@ -259,7 +249,7 @@ export class RadarLoader {
     const got = this.ready.get(f.t);
     const grid = this.grid;
     if (!got || !grid) return null;
-    const typed = !!got.source || (this.typed && f.kind === 'fcst');
+    const typed = !!got.source || f.kind === 'fcst';
     try {
       const data = await this.assemble(got, grid, typed);
       if (this.ready.get(f.t) !== got) return null; // replaced while decoding
