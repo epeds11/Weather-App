@@ -13,6 +13,7 @@ import { Store, inLower48, placeName, type City } from './store';
 import { DAY, MIN, ago, dayKey } from './time';
 import { openAbout } from './views/about';
 import { airView } from './views/air';
+import { watchKeyboard } from './keyboard';
 import { openCities, searchBox } from './views/cities';
 import { problem, skeleton } from './views/common';
 import { startOnTemp } from './views/curve';
@@ -126,6 +127,7 @@ function goHour(t: number): void {
   main.querySelector(`[data-t="${t}"]`)?.scrollIntoView({ block: 'start' });
 }
 
+watchKeyboard();
 function welcome(): void {
   const inst = isInstalled();
   const find = h('section', { cls: 'install' }, h('h3', null, inst ? 'Add your first city or zip code' : 'Or try it in the browser'), searchBox(store, () => {}));

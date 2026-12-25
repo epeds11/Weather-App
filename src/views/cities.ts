@@ -1,6 +1,7 @@
 import { h, svg } from '../dom';
 import { searchCities, type Match } from '../geocode';
 import { UI } from '../icons';
+import { keepInView } from '../keyboard';
 import { closeSheet, openSheet } from '../sheet';
 import { placeName, type City, type Store } from '../store';
 
@@ -39,7 +40,9 @@ export function searchBox(store: Store, picked: () => void): HTMLElement {
     clearTimeout(timer);
     timer = window.setTimeout(() => void run(), 280);
   });
-  return h('div', { cls: 'search' }, h('label', { cls: 'field' }, svg(UI.search), input), list);
+  const field = h('label', { cls: 'field' }, svg(UI.search), input);
+  keepInView(field);
+  return h('div', { cls: 'search' }, field, list);
 }
 
 export function openCities(store: Store): void {

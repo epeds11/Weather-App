@@ -23,7 +23,7 @@ export interface HistDay {
   seen: string[];
 }
 export interface Place { name: string; miles: number }
-export interface History { v: number; at: number; end: string; days: HistDay[]; gridded: boolean; waterFrom: Place | null; rainFrom: Place[]; snowFrom: Place[]; airport: Place | null; failed: string[]; /** Rain, snow and ice are still on their way. */ partial?: boolean }
+export interface History { v: number; at: number; end: string; days: HistDay[]; gridded: boolean; waterFrom: Place | null; rainFrom: Place[]; snowFrom: Place[]; airport: Place | null; failed: string[]; /** Usual snow in a whole year. */ snowYear: number | null; /** Rain, snow and ice are still on their way. */ partial?: boolean }
 export interface Station extends Place { net: string; id: string; flags: string }
 
 export const miles = (a: { lat: number; lon: number }, lat: number, lon: number): number => {
@@ -205,7 +205,7 @@ export const noaaMorning = async (city: City, date: string): Promise<number | nu
   (await recordTurn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
-const FORM = 5;
+const FORM = 6;
 export const cachedHistory = (city: City): History | null => {
   const x = readCache<History>(`hist.${city.id}`);
   return x?.v === FORM ? x : null;
@@ -349,17 +349,18 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
     }
   };
 
-  const snowNormals = usualSnow(city);
+  let snowYear: number | null = null;
+  const snowNormals = usualSnow(city).then((n) => { snowYear = n?.year ?? null; return n; });
   const part = (label: string, p: Promise<void>): Promise<void> => p.catch((e) => { console.warn(label, e); failed.push(label); });
   const byDistance = (m: Map<string, Place>): Place[] => [...m.values()].sort((a, b) => a.miles - b.miles);
-  const result = (partial?: boolean): History => ({ v: FORM, at: Date.now(), end: last, days: [...days.values()], gridded, waterFrom, rainFrom: byDistance(rainUsed), snowFrom: byDistance(used), airport, failed, partial });
-  await Promise.all([part('temperatures and rain', water().then(() => { if (gridded) onPartial(structuredClone(result(true))); })), part('ice', ice()), part('rain gauge and snow', observers())]);
+  const result = (partial?: boolean): History => ({ v: FORM, at: Date.now(), end: last, days: [...days.values()], gridded, waterFrom, rainFrom: byDistance(rainUsed), snowFrom: byDistance(used), airport, failed, snowYear, partial });
+  await Promise.all([part('temperatures and rain', water().then(async () => { await snowNormals; if (gridded) onPartial(structuredClone(result(true))); })), part('ice', ice()), part('rain gauge and snow', observers())]);
   if (failed.length === 3) throw new Error('weather history is not responding');
   setLows(hours);
   await assignSnow(hours);
   assignRain(hours);
   const usual = await snowNormals;
-  if (usual) for (const [k, d] of days) d.usualSnow = usual(k);
+  if (usual) for (const [k, d] of days) d.usualSnow = usual.on(k);
   const out = result();
   // A partial answer must not replace a complete one saved earlier the same day.
   const old = cachedHistory(city);

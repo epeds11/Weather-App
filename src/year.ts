@@ -15,6 +15,8 @@ export interface Year {
   /** How many days came from a rain gauge, the main one, and whether an estimate filled the others. */
   gaugeDays: number; gauge: Place | null; gridded: boolean;
   snow: number; usualSnow: number | null; snowiest: Mark | null; snowMissing: number;
+  /** Usual snow in a whole year. */
+  snowYear: number | null;
   average: Average | null;
   /** Snow takes longer, so it arrives after the rest. */
   snowState: 'loading' | 'ready' | 'failed';
@@ -78,7 +80,7 @@ export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usu
   };
 }
 
-const FORM = 4;
+const FORM = 5;
 export const cachedYear = (city: City): Year | null => { const y = readCache<Year>(`year.${city.id}`); return y?.v === FORM ? y : null; };
 export const yearIsCurrent = (y: Year, city: City, now = Date.now()): boolean => y.end === shift(dayKey(now, city.tz), -1) && y.snowState === 'ready' && now - y.at < 6 * HOUR;
 
@@ -126,7 +128,7 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
     usualSnow(city),
     before().catch((e) => { console.warn('last year', e); return null; }),
   ]);
-  if (normal) for (const [k, d] of days) d.usualSnow = normal(k);
+  if (normal) for (const [k, d] of days) d.usualSnow = normal.on(k);
 
   const got = measuredRain(reports, keys, undefined, estimate, gridded ? GAUGE_MILES : GAUGE_MILES_NO_RADAR);
   const count = new Map<string, { n: number; from: Place }>();
@@ -146,7 +148,7 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
   }
   const main = [...count.values()].sort((a, b) => b.n - a.n)[0]?.from ?? null;
   const result = (snow: Pick<Year, 'snowState' | 'snowFrom' | 'snowObservers' | 'snowEstimated' | 'noaa'>): Year =>
-    ({ v: FORM, at: Date.now(), year: Number(first.slice(0, 4)), end: last, ...summarize([...days.values()]), average: overall([...days.values()], then), gaugeDays: got.size, gauge: main, gridded, ...snow });
+    ({ v: FORM, at: Date.now(), year: Number(first.slice(0, 4)), end: last, ...summarize([...days.values()]), snowYear: normal?.year ?? null, average: overall([...days.values()], then), gaugeDays: got.size, gauge: main, gridded, ...snow });
   const none = { snowFrom: null, snowObservers: 0, snowEstimated: 0, noaa: readCache<Year>(`year.${city.id}`)?.noaa ?? {} }; // still good when the rest of what is saved is from an older version
   onPartial(result({ ...none, snowState: 'loading' }));
   const month = await recent();
