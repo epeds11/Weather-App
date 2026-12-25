@@ -6,7 +6,7 @@ import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, typ
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
 import { parseDiscussion } from '../src/discussion';
-import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, type Daily, type Report, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
+import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, nightLows, type Daily, type Report, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
@@ -141,7 +141,7 @@ describe('past weather', () => {
     const d = parseAirport('station,valid,wxcodes,ice_accretion_1hr\nAAA,2026-12-20 01:54,-FZRA BR,0.05\nAAA,2026-12-20 02:54,-FZRA PL,0.10\nAAA,2026-12-20 03:54,-RA,T\nAAA,2026-12-21 03:54,,\n').get('AAA')!;
     expect(d.get('2026-12-20')!.ice).toBeCloseTo(0.15);
     expect([...d.get('2026-12-20')!.seen]).toEqual(['Freezing rain', 'Sleet', 'Rain']);
-    expect(d.get('2026-12-21')).toEqual({ ice: 0, seen: new Set(), snow: [0, 0], wet: [0, 0] });
+    expect(d.get('2026-12-21')).toMatchObject({ ice: 0, seen: new Set(), snow: [0, 0], wet: [0, 0] });
     expect(() => parseAirport('Too many requests')).toThrow();
   });
   it('ignores the ice sensor on days without freezing rain', () =>
@@ -151,6 +151,18 @@ describe('past weather', () => {
     expect(dayOfReport('2026-12-22', 'snow', a)).toBe('2026-12-22');
     expect(dayOfReport('2026-12-23', 'snow', a)).toBe('2026-12-22');
     expect(dayOfReport('2026-12-22', 'snow', undefined)).toBe('2026-12-21');
+  });
+  it('gives each day the low of the night that followed', () => {
+    const head = 'station,valid,wxcodes,ice_accretion_1hr,tmpf\n';
+    // Friday evening 40, Saturday 5 AM 30, then a cold front takes Saturday 11 PM down to 10 and Sunday 6 AM to 4.
+    const h = parseAirport(`${head}A,2026-12-18 14:00,,,55\nA,2026-12-18 21:00,,,40\nA,2026-12-19 05:00,,,30\nA,2026-12-19 23:00,,,10\nA,2026-12-20 06:00,,,4\nA,2026-12-20 12:00,,,20`).get('A')!;
+    expect([h.get('2026-12-18')!.night, h.get('2026-12-19')!.low, h.get('2026-12-19')!.night]).toEqual([30, 10, 4]);
+    const keys = ['2026-12-18', '2026-12-19'];
+    // This spot runs 2 degrees colder than the airport, and Sunday's record is not in yet.
+    const n = nightLows(keys, new Map([['2026-12-18', 38], ['2026-12-19', 8]]), h);
+    expect(n.get('2026-12-18')).toBe(28);
+    expect(n.get('2026-12-19')).toBe(2);
+    expect(nightLows(keys, new Map([['2026-12-19', 8]]), undefined)).toEqual(new Map([['2026-12-18', 8]]));
   });
   it('does not call freezing rain plain rain', () => expect([...parseAirport('station,valid,wxcodes,ice_accretion_1hr\nA,2026-01-01 01:00,-FZRA,').get('A')!.get('2026-01-01')!.seen]).toEqual(['Freezing rain']));
   it('totals amounts, traces and gaps', () => {

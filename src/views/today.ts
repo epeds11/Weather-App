@@ -1,7 +1,9 @@
 import { levelOf, airDays, type Air } from '../air';
 import { h, svg } from '../dom';
 import { UI, WIND, condition, weatherIcon } from '../icons';
-import { isOvernight, pairDays, type Weather } from '../nws';
+import { ahead, forecastDays } from '../days';
+import type { Weather } from '../nws';
+import type { Outlook } from '../outlook';
 import { placeName, type City } from '../store';
 import { sceneFor, type Scene } from '../sky';
 import { windNote } from '../wind';
@@ -13,7 +15,7 @@ import type { Risk } from '../risk';
 import { officeNote } from './office';
 import { riskCard, soonBox, stormCard, uvCard } from './storms';
 
-export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
+export interface TodayCtx { city: City; wx: Weather; outlook: Outlook | null; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
 
 /** The weather right now, which sets the sky behind every tab. */
 export function skyNow(city: City, wx: Weather): { name: string; scene: Scene } {
@@ -42,14 +44,13 @@ function fit(box: HTMLElement): HTMLElement {
   return box;
 }
 
-export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
+export function todayView({ city, wx, outlook, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
   const t = Date.now();
   const tz = city.tz;
   const now = wx.now;
   const hours = wx.hourly.filter((p) => p.end > t);
   const alerts = wx.alerts.filter((a) => a.ends > t); // saved ones may have run out since
-  const all = pairDays(wx.daily.filter((p) => p.end > t));
-  const days = isOvernight(all, t, tz) ? all.slice(1) : all;
+  const days = forecastDays(wx, outlook, t, tz);
   const today = days[0];
   const sun = sunTimes(t, city.lat, city.lon);
   const isDay = sun ? t > sun.rise && t < sun.set : (hours[0]?.day ?? true);
@@ -85,10 +86,9 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
       h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`), h('b', null, deg(i === 0 && now ? now.temp : p.temp)))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
-    const p = d.day ?? d.night!;
-    const pop = Math.max(d.day?.pop ?? 0, d.night?.pop ?? 0);
+    const { p, pop } = ahead(d, t);
     return h('div', { cls: 'slot', role: 'listitem' },
-      h('span', { cls: 'dim' }, d.day ? dayName(d.t, t, tz).replace('Tomorrow', 'Tmrw') : 'Tonight'), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('span', { cls: 'dim' }, d.day ? dayName(d.day.t, t, tz).replace('Tomorrow', 'Tmrw') : 'Tonight'), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
       h('b', null, d.day ? deg(d.day.temp) : '--'), h('span', { cls: 'dim' }, d.night ? deg(d.night.temp) : '--'), h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : '\u00a0'));
   }));
 

@@ -15,12 +15,27 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
 - **Today:** current conditions over a moving sky that matches the weather, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
-- **Daily:** 7-day forecast
+- **Daily:** 14-day forecast, with each day's high and the low of the night that follows. Days 1 to 7 are the National Weather Service forecast
 - **Hourly:** about 6 days, hour by hour
 - **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
+## Days 8 to 14
+
+The National Weather Service forecast stops at about 7 days. To pick a source for the rest, past forecasts were scored against what 24 airports around the US recorded. This is the average miss for highs and overnight lows, in degrees, over 22 start dates from May to November 2026. The first column covers days 8 to 11, where every source has a forecast:
+
+| Source | Days 8 to 11 | Days 8 to 14 |
+|---|---|---|
+| **ECMWF ensemble and AI ensemble averaged, lined up with the official forecast (used)** | **4.1** | **4.4** |
+| National Blend of Models (ends at day 11) | 4.2 | - |
+| US ensemble average (GEFS) | 4.8 | 5.0 |
+| Normal for the date | 5.3 | 5.6 |
+| Single run of the US model (GFS) | 6.1 | 6.3 |
+
+In this test the National Blend stood in for the official forecast when lining up. Over 37 start dates covering a full year, the ranking of the models was the same. Chances of rain are adjusted to match how often it really rained.
+
 ## Limits
+
 
 - It cannot alert you when it is closed. Keep emergency alerts turned on in your phone settings.
 - Forecast radar shows the general pattern, not exact storm positions.
@@ -49,7 +64,7 @@ npm run build
 
 - [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics, HRRR model images, station readings, storm outlooks and daily records
 - [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
-- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search, air quality and UV, using CAMS data
+- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search, air quality and UV, using CAMS data, and days 8 to 14, using ECMWF ensemble forecasts
 - [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau: city names and zip code locations
 - [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)
 

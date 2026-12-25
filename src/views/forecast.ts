@@ -1,7 +1,9 @@
 import { tempStops } from '../colors';
 import { h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
-import { isOvernight, pairDays, type Hourly, type Period, type Weather } from '../nws';
+import { ahead, forecastDays } from '../days';
+import type { Hourly, Period, Weather } from '../nws';
+import type { Outlook } from '../outlook';
 import type { City } from '../store';
 import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
 import { deg } from './common';
@@ -50,30 +52,33 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
 
 const openDays = new Set<string>();
 
-export function dailyView(city: City, wx: Weather): HTMLElement {
+/** Each row is a day's high, then the low of the night that follows. */
+export function dailyView(city: City, wx: Weather, outlook: Outlook | null, outlookFailed: boolean): HTMLElement {
   const t = Date.now();
-  const days = pairDays(wx.daily.filter((p) => p.end > t));
+  const days = forecastDays(wx, outlook, t, city.tz);
+  const far = days.findIndex((d) => d.rough);
   const temps = days.flatMap((d) => [d.day?.temp, d.night?.temp]).filter((v): v is number => v !== undefined);
   const lo = Math.min(...temps), span = Math.max(1, Math.max(...temps) - lo);
   const part = (label: string, p: Period | null) => p && h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
     h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, p.detail || p.text), h('p', { cls: 'fine' }, `${p.pop}% chance of rain or snow  •  Wind ${p.dir} ${p.wind}`)));
   return h('div', { cls: 'view plain' },
-    h('h1', null, '7-day forecast'), zoneNote(city, t),
-    h('section', { cls: 'card list' }, days.map((d, i) => {
-      const p = d.day ?? d.night!;
-      const pop = Math.max(d.day?.pop ?? 0, d.night?.pop ?? 0);
+    h('h1', null, `${far > 0 ? 14 : 7}-day forecast`), zoneNote(city, t),
+    h('section', { cls: 'card list' }, days.flatMap((d, i) => {
+      const { p, pop } = ahead(d, t);
       const a = d.night?.temp ?? d.day!.temp, b = d.day?.temp ?? d.night!.temp;
       const l = Math.min(a, b), r = Math.max(a, b);
       const key = `${city.id}:${dayKey(d.t, city.tz)}`;
-      return h('details', { cls: 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
+      const row = h('details', { cls: d.rough ? 'row day rough' : 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
         h('summary', null,
-          h('span', { cls: 'when' }, i === 0 && !d.day ? (isOvernight(days, t, city.tz) ? 'Overnight' : 'Tonight') : dayName(d.t, t, city.tz), h('small', null, longDate(Math.max(d.t, i === 0 ? t : 0), city.tz).replace(/^\w+, /, ''))),
+          h('span', { cls: 'when' }, i === 0 && !d.day ? 'Tonight' : dayName(d.t, t, city.tz), h('small', null, longDate(Math.max(d.t, i === 0 ? t : 0), city.tz).replace(/^\w+, /, ''))),
           h('span', { cls: 'day-art' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'), pop >= 5 ? h('span', { cls: 'pop' }, `${pop}%`) : null),
-          h('span', { cls: 'num dim' }, d.night ? deg(d.night.temp) : '--'),
+          h('b', { cls: 'num', 'aria-label': d.day ? `High ${deg(d.day.temp)}` : '' }, d.day ? deg(d.day.temp) : '--'),
+          h('span', { cls: 'num dim', 'aria-label': d.night ? `Low that night ${deg(d.night.temp)}` : '' }, d.night ? deg(d.night.temp) : '--'),
           h('span', { cls: 'range' }, h('i', { style: `left:${((l - lo) / span) * 100}%;right:${100 - ((r - lo) / span) * 100}%;background:linear-gradient(90deg,${tempStops(l, r).map(([at, c]) => `${c} ${Math.round(at * 100)}%`).join(',')})` })),
-          h('b', { cls: 'num' }, d.day ? deg(d.day.temp) : '--'),
           svg(UI.down, 'chev')),
-        h('div', { cls: 'row-more' }, part('Day', d.day), part('Night', d.night)));
+        h('div', { cls: 'row-more' }, part('High', d.day), part('Low that night', d.night)));
+      return i === far && far > 0 ? [h('p', { cls: 'rough-note' }, h('b', null, 'Looking further ahead'), 'An early outlook, less certain than the days above. Expect changes.'), row] : [row];
     })),
+    far < 0 && outlookFailed ? h('p', { cls: 'fine center' }, 'Days 8 to 14 are not responding right now.') : null,
     officeNote(city, wx));
 }

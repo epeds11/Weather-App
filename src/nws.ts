@@ -13,7 +13,7 @@ export interface Now { t: number; station: string; text: string; icon: string; t
 export interface Alert { id: string; event: string; area: string; severity: string; desc: string; instruction: string; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
 /** The local forecast office responsible for a place. */
 export interface Office { id: string; name: string }
-export interface Weather { updated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office; /** Missing from data saved by older versions. */ amounts?: Amount[]; gusts?: Gust[] }
+export interface Weather { updated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office; /** Missing from data saved by older versions. */ amounts?: Amount[]; gusts?: Gust[]; /** Today's daytime forecast, kept after it drops out of the list in the evening. */ today?: Period }
 
 const num = (q: Q): number | null => (typeof q?.value === 'number' ? q.value : null);
 const c2f = (c: number | null): number | null => (c === null ? null : (c * 9) / 5 + 32);
@@ -180,6 +180,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   const t = Date.now();
   const data: Weather = {
     office: info.office, amounts: grid?.amounts ?? old?.amounts, gusts: grid?.gusts ?? old?.gusts, updated: t, hourly, daily,
+    today: daily.find((p) => p.day && dayKey(p.t, city.tz) === dayKey(t, city.tz)) ?? old?.today,
     now: obs ?? fromHourly(hourly.find((p) => p.end > t)),
     alerts: al ?? (old?.alerts ?? []).filter((a) => a.ends > t),
     issued: hr.status === 'fulfilled' ? Date.parse(hr.value.properties.updateTime) : (old?.issued ?? 0),

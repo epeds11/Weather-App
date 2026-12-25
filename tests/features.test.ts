@@ -3,11 +3,13 @@ import { nextStorm, parseAmounts, partOfDay, stormLine, validTime, type Amount }
 import type { UvHour } from '../src/air';
 import { tempStops } from '../src/colors';
 import { headline, motion, sample, wait, type Bar, type Field } from '../src/nowcast';
-import type { Hourly, Now } from '../src/nws';
+import type { Hourly, Now, Period, Weather } from '../src/nws';
 import { expectedCloud, lookup, seenCloud } from '../src/radar/clouds';
 import { SOLID, pictureTime, satelliteCell, soften } from '../src/radar/goes';
 import { newest, readBox, unpackTile } from '../src/radar/grids';
 import { atHour, parsePast, parseReadings, shapes } from '../src/radar/stations';
+import { ahead, forecastDays } from '../src/days';
+import { readOutlook, type Outlook, type OutlookDay } from '../src/outlook';
 import { hourlyTimeline } from '../src/radar/steps';
 import { gridFor } from '../src/radar/timeline';
 import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, type RiskDay } from '../src/risk';
@@ -286,5 +288,50 @@ describe('windy day line', () => {
     expect(parseGusts({ properties: { windGust: { uom: 'mystery', values: v } } })).toEqual([]);
     expect(parseGusts({ properties: {} })).toEqual([]);
     expect([windLevel(10), windLevel(15), windLevel(12, 30), windLevel(20, 46)]).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('14-day forecast', () => {
+  const tz = 'America/Chicago', at = (d: number, h: number): number => Date.UTC(2026, 5, 10 + d, h + 5); // local time in June
+  const per = (day: boolean, d: number, temp: number): Period => ({ name: '', t: at(d, day ? 6 : 18), end: at(day ? d : d + 1, day ? 18 : 6), day, temp, pop: day ? 10 : 40, wind: '5 mph', dir: 'N', icon: '', text: '', detail: '' });
+  const official = (from: number, to: number): Period[] => Array.from({ length: to - from }, (_, i) => [per(true, from + i, 70 + from + i), per(false, from + i, 50 + from + i)]).flat();
+  const far: Outlook = { v: 1, at: 0, days: Array.from({ length: 15 }, (_, d): OutlookDay => ({ key: `2026-06-${10 + d}`, t: at(d, 6), day: per(true, d, 70 + d), night: per(false, d, 50 + d) })) };
+  const wx = (daily: Period[], today?: Period): Weather => ({ daily, today }) as Weather;
+  const temps = (rows: ReturnType<typeof forecastDays>): string[] => rows.map((r) => `${r.day?.temp ?? '-'}/${r.night?.temp ?? '-'}${r.rough ? '*' : ''}`);
+  it('pairs each high with the low of the coming night, for 14 days', () => {
+    const r = forecastDays(wx(official(0, 7)), far, at(0, 10), tz);
+    expect(r).toHaveLength(14);
+    expect(temps(r).slice(0, 2)).toEqual(['70/50', '71/51']);
+    expect(temps(r)[7]).toBe('77/57*');
+    expect(r[0]!.night!.end).toBe(at(1, 6)); // 6 AM tomorrow, not this morning
+  });
+  it('lines the later days up with the official numbers', () => {
+    const cold = official(0, 7).map((p) => ({ ...p, temp: p.temp - (p.day ? 2 : 6) }));
+    expect(temps(forecastDays(wx(cold), far, at(0, 10), tz)).slice(6, 9)).toEqual(['74/50', '76/53*', '77/54*']);
+  });
+  it('keeps today\'s high in the evening', () => {
+    const r = forecastDays(wx(official(0, 7).slice(1), per(true, 0, 88)), far, at(0, 20), tz);
+    expect(temps(r)[0]).toBe('88/50');
+    expect(ahead(r[0]!, at(0, 20)).pop).toBe(40); // the picture and chance are for tonight
+    expect(temps(forecastDays(wx(official(0, 7).slice(1), per(true, -1, 99)), far, at(0, 20), tz))[0]).toBe('70/50'); // yesterday's is not reused
+  });
+  it('moves on to the new day after midnight', () =>
+    expect(temps(forecastDays(wx([per(false, -1, 49), ...official(0, 7)]), far, at(0, 2), tz))[0]).toBe('70/50'));
+  it('completes a last day without a night, and still works with no outlook', () => {
+    const r = forecastDays(wx(official(0, 7).slice(0, -1)), far, at(0, 10), tz);
+    expect(temps(r).slice(6, 8)).toEqual(['76/56', '77/57*']);
+    expect(forecastDays(wx(official(0, 7)), null, at(0, 10), tz)).toHaveLength(7);
+  });
+  it('reads highs, overnight lows and the chance of rain from many runs', () => {
+    const time = Array.from({ length: 60 }, (_, i) => at(0, i) / 1000), steps = Array.from({ length: 10 }, (_, i) => at(0, i * 6) / 1000);
+    const curve = (shift: number) => time.map((_, i) => 60 + shift - 10 * Math.cos(((i - 4) / 12) * Math.PI)); // coldest at 4 AM, warmest at 4 PM
+    const flat = (v: number) => time.map(() => v), wet = steps.map((_, i) => (i === 3 ? 0.3 : 0));
+    const d = readOutlook({ hourly: { time, temperature_2m_a: curve(2), temperature_2m_b: curve(-2), cloud_cover_a: flat(10), cloud_cover_b: flat(20), wind_speed_10m_a: flat(12), wind_speed_10m_b: flat(8), wind_direction_10m_a: flat(350), wind_direction_10m_b: flat(10) } },
+      { hourly: { time: steps, precipitation_a: wet, precipitation_member01_a: wet, precipitation_member02_a: steps.map(() => 0), precipitation_member03_a: steps.map(() => 0) } }, tz);
+    expect(d[0]).toMatchObject({ key: '2026-06-10', day: { temp: 70, pop: 45, wind: '10 mph', dir: 'N', text: 'A chance of rain' }, night: { temp: 50, pop: 0, text: 'Clear' } });
+    expect(d[0]!.day.detail).toBe('Sunny, with a chance of rain.');
+    expect(d).toHaveLength(2); // the third day's night is cut off
+    const upTo = (n: number) => readOutlook({ hourly: { time, temperature_2m: curve(0).map((v, i) => (i <= n ? v : null)), cloud_cover: flat(10), wind_speed_10m: flat(5), wind_direction_10m: flat(90) } }, { hourly: { time: steps, precipitation: wet } }, tz).length;
+    expect([upTo(54), upTo(53)]).toEqual([2, 1]); // 6 AM is far enough, 5 AM is not
   });
 });

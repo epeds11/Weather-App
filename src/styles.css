@@ -183,8 +183,11 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .chev { width: 18px; height: 18px; color: var(--dim); transition: transform .2s; }
 [open] > summary .chev { transform: rotate(180deg); }
 .row-more { padding: 2px 16px 16px; }
-.row.day summary { grid-template-columns: 80px 48px 40px 1fr 40px 20px; min-height: 68px; }
+.row.day summary { grid-template-columns: 80px 48px 42px 38px 1fr 20px; min-height: 68px; }
 .row.day .when { font-size: 16px; }
+.row.rough .range { opacity: .75; }
+.rough-note { padding: 14px 16px 12px; border-top: 1px solid var(--line, rgb(255 255 255 / .1)); background: rgb(255 255 255 / .05); font-size: 14px; line-height: 1.4; color: #b9c9e2; }
+.rough-note b { display: block; font-size: 16px; color: #fff; }
 .day-art { display: grid; justify-items: center; line-height: 1.1; }
 .day-art .ico { width: 44px; height: 44px; }
 .day-art .pop { font-size: 13px; margin-top: -3px; }
@@ -389,7 +392,7 @@ thead th { color: var(--dim); }
   .totals > div { padding: 10px 8px; }
   .totals b { font-size: 21px; white-space: nowrap; }
   .row summary { grid-template-columns: 50px 34px 36px 1fr 60px 16px; gap: 6px; padding: 4px 10px; }
-  .row.day summary { grid-template-columns: 72px 44px 34px 1fr 36px 16px; gap: 5px; }
+  .row.day summary { grid-template-columns: 72px 44px 36px 34px 1fr 16px; gap: 5px; }
   .row.day .when { font-size: 14px; }
   .summary { font-size: 15px; padding: 8px 12px; }
   .alert-row small { font-size: 11.5px; letter-spacing: -.2px; }

@@ -7,6 +7,7 @@ import { UI } from './icons';
 import { cachedWeather, loadWeather, type Weather } from './nws';
 import type { RadarMap } from './radar/map';
 import type { Soon } from './nowcast';
+import { cachedOutlook, loadOutlook, outlookIsFresh, type Outlook } from './outlook';
 import { cachedRisk, loadRisk, riskIsFresh, type Risk } from './risk';
 import { Store, inLower48, placeName, type City } from './store';
 import { MIN, ago, dayKey } from './time';
@@ -44,6 +45,9 @@ let soon: Soon | null = null;
 let soonTried = 0;
 let risk: Risk | null = null;
 let riskTried = 0;
+let outlook: Outlook | null = null;
+let outlookTried = 0;
+let outlookError = false;
 let year: Year | null = null;
 let yearError = false;
 let yearLoading = '';
@@ -129,12 +133,12 @@ function render(): void {
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
-      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
+      main.replaceChildren(wx ? todayView({ city, wx, outlook, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
       if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
       if (wx) placeRadar(radarSlot, false);
       break;
     case 'hourly': main.replaceChildren(wx?.hourly.some(ahead) ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
-    case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx, outlook, outlookError) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
     case 'history':
       loadPast(city);
@@ -158,15 +162,21 @@ function render(): void {
 
 /** Extras for the Today tab. They come after the forecast, and nothing waits for them. */
 async function loadExtras(city: City, force: boolean): Promise<void> {
-  if (!inLower48(city) || !navigator.onLine) return;
+  if (!navigator.onLine) return;
   const now = Date.now();
   const mine = () => store.active?.id === city.id;
   const jobs: Promise<void>[] = [];
-  if (force || now - soonTried > 4.5 * MIN) {
+  if (!outlookIsFresh(outlook) && (force || now - outlookTried > 10 * MIN)) {
+    outlookTried = now;
+    jobs.push(loadOutlook(city).then((x) => { if (mine()) { outlook = x; outlookError = false; if (tab === 'today' || tab === 'daily') render(); } },
+      (e) => { if (mine()) { outlookError = true; if (tab === 'daily') render(); } throw e; }));
+  }
+  const near = inLower48(city); // the radar and storm outlooks only cover these states
+  if (near && (force || now - soonTried > 4.5 * MIN)) {
     soonTried = now;
     jobs.push(import('./radar/soon').then((m) => m.loadSoon(city)).then((s) => { if (mine()) { soon = s; if (tab === 'today') render(); } }));
   }
-  if (!riskIsFresh(risk) && (force || now - riskTried > 10 * MIN)) {
+  if (near && !riskIsFresh(risk) && (force || now - riskTried > 10 * MIN)) {
     riskTried = now;
     jobs.push(loadRisk(city).then((r) => { if (mine()) { risk = r; if (tab === 'today') render(); } }));
   }
@@ -306,8 +316,8 @@ function cityChanged(): void {
   if (city && city.id !== shownCity) {
     shownCity = city.id;
     seq++; loading = false; // whatever is still loading was for the last place
-    wx = cachedWeather(city); air = cachedAir(city); hist = cachedHistory(city); year = cachedYear(city); risk = cachedRisk(city); soon = null;
-    wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; soonTried = 0; riskTried = 0; failed = [];
+    wx = cachedWeather(city); air = cachedAir(city); hist = cachedHistory(city); year = cachedYear(city); risk = cachedRisk(city); outlook = cachedOutlook(city); soon = null;
+    wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; soonTried = 0; riskTried = 0; outlookTried = 0; outlookError = false; failed = [];
     radar?.setCity(city);
     render();
     void refresh();

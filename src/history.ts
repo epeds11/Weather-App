@@ -46,23 +46,28 @@ export function pastDays(now: number, tz: string, n = SPAN): string[] {
 export const shift = (key: string, d: number): string => new Date(Date.parse(`${key}T12:00:00Z`) + d * DAY).toISOString().slice(0, 10);
 
 const WORDS: [RegExp, string][] = [[/TS/, 'Thunder'], [/FZ(RA|DZ)/, 'Freezing rain'], [/PL/, 'Sleet'], [/SN|SG/, 'Snow'], [/GR/, 'Hail'], [/(?<!FZ)(RA|DZ)/, 'Rain'], [/(^|[ +-])(FZ)?FG/, 'Fog']];
-export interface AirportDay { ice: number; seen: Set<string>; /** Hours with snow, and with anything falling, before 7 AM and after. */ snow: [number, number]; wet: [number, number] }
-/** Adds up hourly airport reports: what fell, when, and how much ice built up. */
+export interface AirportDay { ice: number; seen: Set<string>; /** Hours with snow, and with anything falling, before 7 AM and after. */ snow: [number, number]; wet: [number, number]; /** Lowest temperature on the calendar day, and from 7 PM until 10 AM the next morning. */ low: number | null; night: number | null }
+/** Adds up hourly airport reports: what fell, when, how much ice built up, and how cold it got. */
 export function parseAirport(csv: string): Map<string, Map<string, AirportDay>> {
   const out = new Map<string, Map<string, AirportDay>>();
   const [head = '', ...rows] = csv.split('\n');
   if (!head.startsWith('station,valid')) throw new Error('unexpected airport reports');
   for (const r of rows) {
-    const [id, valid, wx = '', ice = ''] = r.trim().split(',');
+    const [id, valid, wx = '', ice = '', temp = ''] = r.trim().split(',');
     if (!id || !valid) continue;
     let days = out.get(id);
     if (!days) out.set(id, (days = new Map()));
     const key = valid.slice(0, 10);
-    let d = days.get(key);
-    if (!d) days.set(key, (d = { ice: 0, seen: new Set(), snow: [0, 0], wet: [0, 0] }));
+    const at = (k: string): AirportDay => { let x = days!.get(k); if (!x) days!.set(k, (x = { ice: 0, seen: new Set(), snow: [0, 0], wet: [0, 0], low: null, night: null })); return x; };
+    const d = at(key), hour = Number(valid.slice(11, 13));
+    if (temp) {
+      const f = Number(temp);
+      d.low = Math.min(d.low ?? f, f);
+      if (hour >= 19 || hour < 10) { const n = hour >= 19 ? d : at(shift(key, -1)); n.night = Math.min(n.night ?? f, f); }
+    }
     d.ice += Number(ice) || 0; // "T" is a trace and adds nothing
     for (const [re, word] of WORDS) if (re.test(wx)) d.seen.add(word);
-    const half = Number(valid.slice(11, 13)) < 7 ? 0 : 1;
+    const half = hour < 7 ? 0 : 1;
     if (/SN|SG|PL/.test(wx)) d.snow[half]++;
     if (/RA|DZ|SN|SG|PL|UP|GR/.test(wx)) d.wet[half]++;
   }
@@ -164,6 +169,22 @@ export function measuredSnow(reports: Report[], keys: string[], hours: Map<strin
   return out;
 }
 
+/**
+ * The low of the night after each day, which is what people mean by "50 tonight". Daily records run midnight to midnight, so
+ * each night takes the next day's record, corrected when the nearby airport shows that day was coldest at some other hour.
+ */
+export function nightLows(keys: string[], lows: Map<string, number>, hours: Map<string, AirportDay> | undefined): Map<string, number> {
+  const apart = [...lows].flatMap(([k, v]) => { const a = hours?.get(k)?.low; return a != null ? [v - a] : []; }).sort((a, b) => a - b);
+  const usual = apart.length ? apart[apart.length >> 1]! : 0; // how much colder this spot usually is than the airport
+  const out = new Map<string, number>();
+  for (const k of keys) {
+    const next = shift(k, 1), record = lows.get(next), night = hours?.get(k)?.night, whole = hours?.get(next)?.low;
+    if (record !== undefined) out.set(k, night != null && whole != null ? record + (night - whole) : record);
+    else if (night != null) out.set(k, night + usual); // last night, before its record is in
+  }
+  return out;
+}
+
 /** The share of a day's rain that fell after 7 AM, going by how many hours the airport had rain before and after. */
 export function afterSeven(amount: number, wet: [number, number] = [0, 0]): number {
   const all = wet[0] + wet[1];
@@ -183,7 +204,7 @@ export const noaaMorning = async (city: City, date: string): Promise<number | nu
   (await recordTurn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
-const FORM = 3;
+const FORM = 4;
 export const cachedHistory = (city: City): History | null => {
   const x = readCache<History>(`hist.${city.id}`);
   return x?.v === FORM ? x : null;
@@ -199,30 +220,35 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
   const blank = (key: string): HistDay => ({ key, high: null, low: null, usualHigh: null, usualLow: null, water: null, usualWater: null, snow: null, snowBy: null, ice: null, iceAt: null, gauge: null, estimate: null, seen: [] });
   const days = new Map(keys.map((k) => [k, blank(k)]));
 
+  // Morning reports run one day past the end, since today's covers most of yesterday.
+  const mornings = [...keys, shift(last, 1)];
   const near = getJson<string>(`../stations/${stationFile(city.lat, city.lon)}`, { text: true }).then((t) => parseStations(t, city));
   // Alaska and Hawaii are outside the grid, so the nearest airport stands in for it there.
   const gridded = city.state !== 'AK' && city.state !== 'HI';
   const reach = gridded ? GAUGE_MILES : GAUGE_MILES_NO_RADAR;
   let waterFrom: Place | null = null;
+  /** Midnight-to-midnight lows from the daily records. */
+  const lows = new Map<string, number>();
+  const setLows = (hours?: Map<string, AirportDay>): void => { const n = nightLows(keys, lows, hours); for (const [k, d] of days) d.low = n.get(k) ?? null; };
   const water = async (): Promise<void> => {
     if (gridded) {
       const j = await turn(() => getJson<{ data: Grid[] }>(`${IEM}/iemre/multiday/${first}/${last}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`));
       for (const g of j.data) {
+        if (g.daily_low_f !== null) lows.set(g.date, g.daily_low_f);
         const d = days.get(g.date);
-        if (d) Object.assign(d, { high: g.daily_high_f, low: g.daily_low_f, usualHigh: g.climate_daily_high_f, usualLow: g.climate_daily_low_f, estimate: g.mrms_precip_in ?? g.daily_precip_in, usualWater: g.climate_daily_precip_in });
+        if (d) Object.assign(d, { high: g.daily_high_f, usualHigh: g.climate_daily_high_f, usualLow: g.climate_daily_low_f, estimate: g.mrms_precip_in ?? g.daily_precip_in, usualWater: g.climate_daily_precip_in });
       }
     } else {
       const s = (await near).find((x) => x.flags.includes('a'));
       if (!s) throw new Error('no airport nearby');
-      for (const [k, x] of await stationDays(s, keys)) { const d = days.get(k); if (d) { d.high = x.max_tmpf; d.low = x.min_tmpf; d.water = x.precip; } }
+      for (const [k, x] of await stationDays(s, mornings)) { if (x.min_tmpf !== null) lows.set(k, x.min_tmpf); const d = days.get(k); if (d) { d.high = x.max_tmpf; d.water = x.precip; } }
       waterFrom = { name: s.name, miles: s.miles };
     }
     if (![...days.values()].some((d) => d.water !== null || d.estimate !== null || d.high !== null)) throw new Error('no daily records');
+    setLows();
   };
 
   const used = new Map<string, Place>();
-  // Morning reports run one day past the end, since today's covers most of yesterday.
-  const mornings = [...keys, shift(last, 1)];
   const reports: Report[] = [];
   const observers = async (): Promise<void> => {
     const obs = (await near).filter((s) => /[mn]/.test(s.flags) && s.miles <= 40);
@@ -265,7 +291,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
     const m = new Map<string, Daily>();
     const possible = (k: string): boolean => {
       if (reports.some((r) => (r.m.get(k)?.snow ?? 0) > 0)) return true;
-      return [shift(k, -1), k].some((x) => { const h = hours?.get(x), d = days.get(x); return h ? h.snow[0] + h.snow[1] > 0 : d?.low == null || (d.low <= 38 && (d.estimate ?? 1) > 0); });
+      return [shift(k, -1), k].some((x) => { const h = hours?.get(x), low = lows.get(x); return h ? h.snow[0] + h.snow[1] > 0 : low === undefined || (low <= 38 && (days.get(x)?.estimate ?? 1) > 0); });
     };
     await Promise.all([...new Set(need.flatMap((k) => [k, shift(k, 1)]))].map(async (k) => {
       const v = possible(k) ? await noaaMorning(city, k) : 0;
@@ -305,7 +331,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
     const ap = (await near).filter((s) => s.flags.includes('a') && s.miles <= 50).slice(0, 3);
     if (!ap.length) return;
     const [y1, m1, d1] = first.split('-'), [y2, m2, d2] = shift(last, 2).split('-');
-    const byStation = parseAirport(await turn(() => getJson<string>(`${IEM}/cgi-bin/request/asos.py?${ap.map((s) => `station=${s.id}`).join('&')}&data=wxcodes&data=ice_accretion_1hr`
+    const byStation = parseAirport(await turn(() => getJson<string>(`${IEM}/cgi-bin/request/asos.py?${ap.map((s) => `station=${s.id}`).join('&')}&data=wxcodes&data=ice_accretion_1hr&data=tmpf`
       + `&year1=${y1}&month1=${m1}&day1=${d1}&year2=${y2}&month2=${m2}&day2=${d2}&tz=${encodeURIComponent(city.tz)}&format=onlycomma&latlon=no&missing=empty&trace=T&report_type=3`, { text: true, timeout: 30_000 })));
     for (const s of ap) {
       const m = byStation.get(s.id);
@@ -327,6 +353,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
   const result = (partial?: boolean): History => ({ v: FORM, at: Date.now(), end: last, days: [...days.values()], gridded, waterFrom, rainFrom: byDistance(rainUsed), snowFrom: byDistance(used), airport, failed, partial });
   await Promise.all([part('temperatures and rain', water().then(() => { if (gridded) onPartial(structuredClone(result(true))); })), part('ice', ice()), part('rain gauge and snow', observers())]);
   if (failed.length === 3) throw new Error('weather history is not responding');
+  setLows(hours);
   await assignSnow(hours);
   assignRain(hours);
   const out = result();
