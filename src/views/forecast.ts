@@ -12,6 +12,10 @@ function zoneNote(city: City, t: number): HTMLElement | null {
 }
 
 const openHours = new Set<number>();
+
+/** Opens one hour and closes the rest, for arriving from the Today tab. */
+export function openOnly(t: number): void { openHours.clear(); openHours.add(t); }
+
 let hoursShown = 72;
 
 export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLElement {
@@ -24,7 +28,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
     const facts: [string, string][] = [['Chance of rain or snow', `${p.pop}%`], ['Wind', `${p.dir} ${p.wind}`]];
     if (p.hum !== null) facts.push(['Humidity', `${Math.round(p.hum)}%`]);
     if (p.dew !== null) facts.push(['Dew point', deg(p.dew)]);
-    return h('details', { cls: 'row', open: openHours.has(p.t), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openHours.add(p.t); else openHours.delete(p.t); } },
+    return h('details', { cls: 'row', 'data-t': p.t, open: openHours.has(p.t), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openHours.add(p.t); else openHours.delete(p.t); } },
       h('summary', null,
         h('span', { cls: 'when' }, p === hours[0] ? 'Now' : hourLabel(p.t, city.tz)),
         svg(weatherIcon(p.icon, p.day, p.text), 'w'),

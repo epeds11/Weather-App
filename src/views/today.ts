@@ -8,9 +8,9 @@ import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
 import { officeNote } from './office';
 
-export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; go: (tab: string) => void; radarSlot: HTMLElement }
+export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
 
-export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx): HTMLElement {
+export function todayView({ city, wx, air, airFailed, go, goHour, radarSlot }: TodayCtx): HTMLElement {
   const t = Date.now();
   const tz = city.tz;
   const now = wx.now;
@@ -38,8 +38,8 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text)))),
     summary ? h('p', { cls: 'summary' }, summary) : null);
 
-  const strip = h('div', { cls: 'strip', role: 'list' }, hours.slice(0, 12).map((p, i) =>
-    h('div', { cls: 'slot', role: 'listitem' },
+  const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
+    h('button', { cls: 'slot', onclick: () => goHour(p.t) },
       h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
       h('b', null, deg(p.temp)), h('span', { cls: 'pop' }, p.pop >= 5 ? `${p.pop}%` : '\u00a0'))));
 
@@ -70,7 +70,7 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
   return h('div', { cls: `view today ${sky}` },
     hero,
     wx.alerts.length ? h('div', { cls: 'alerts' }, wx.alerts.slice(0, 3).map((a) => alertRow(a, tz, wx.alerts)), wx.alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${wx.alerts.length} alerts.`) : null) : null,
-    hours.length ? card('Next few hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
+    hours.length ? card('Next 24 hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
     preview,
     days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
     wx.office ? card('Your local forecasters', ...officeNote(city, wx)) : null,

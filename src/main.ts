@@ -12,7 +12,7 @@ import { openAbout } from './views/about';
 import { airView } from './views/air';
 import { openCities, searchBox } from './views/cities';
 import { problem, skeleton } from './views/common';
-import { dailyView, hourlyView } from './views/forecast';
+import { dailyView, hourlyView, openOnly } from './views/forecast';
 import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
 import type { RadarView } from './views/radar';
@@ -61,6 +61,12 @@ function go(t: string): void {
   main.scrollTop = 0;
 }
 
+function goHour(t: number): void {
+  openOnly(t);
+  go('hourly');
+  main.querySelector(`[data-t="${t}"]`)?.scrollIntoView({ block: 'start' });
+}
+
 function welcome(): void {
   const inst = isInstalled();
   const find = h('section', { cls: 'install' }, h('h3', null, inst ? 'Add your first city or zip code' : 'Or try it in the browser'), searchBox(store, () => {}));
@@ -85,11 +91,13 @@ function render(): void {
   app.dataset.tab = tab;
 
   const y = main.scrollTop;
+  const x = main.querySelector('.strip.hours')?.scrollLeft ?? 0;
   if (tab !== 'radar' && radar?.player.playing) radar.player.pause();
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
-      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, go, radarSlot }) : wait());
+      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, go, goHour, radarSlot }) : wait());
+      if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
       if (wx) placeRadar(radarSlot, false);
       break;
     case 'hourly': main.replaceChildren(wx?.hourly.length ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
