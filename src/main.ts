@@ -15,6 +15,7 @@ import { openAbout } from './views/about';
 import { airView } from './views/air';
 import { openCities, searchBox } from './views/cities';
 import { problem, skeleton } from './views/common';
+import { startOnTemp } from './views/curve';
 import { dailyView, hourlyView, openOnly } from './views/forecast';
 import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
@@ -91,6 +92,7 @@ function go(t: string): void {
   tab = t as Tab;
   if (t === 'radar') radarView?.showRadar(); // tapping Radar always leaves whatever layer was open
   history.replaceState(history.state, '', `#${t}`);
+  if (!same) startOnTemp();
   if (same && t !== 'radar') { main.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   render();
   main.scrollTop = 0;

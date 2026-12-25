@@ -1,11 +1,13 @@
 import { tempStops } from '../colors';
 import { clamp, h, svg } from '../dom';
 import { COMPASS, type Hourly } from '../nws';
-import { hourLabel } from '../time';
+import { dayKey, hourLabel, hourOf, weekday } from '../time';
 import { gustIn, topSpeed, type Gust } from '../wind';
-import { card, deg } from './common';
+import { deg } from './common';
 
 const W = 340, TOP = 26, BASE = 104, LEFT = 14, RIGHT = 14;
+/** 48 hours, with both ends. */
+const HOURS = 49;
 const WIND_LINE = '#5fd0d8', GUST_LINE = '#ffc56b';
 
 type Point = [number, number];
@@ -16,31 +18,62 @@ const smooth = (pts: Point[]): string => pts.map(([a, b], i) => {
   const [c, d] = pts[i - 1]!, m = (a + c) / 2;
   return `C${m.toFixed(1)} ${d.toFixed(1)} ${m.toFixed(1)} ${b.toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)}`;
 }).join('');
-const times = (list: Hourly[], tz: string): string => list.map((p, i) => (i % 6 === 0 ? `<text x="${clamp(across(list.length)(i), 16, W - 18).toFixed(1)}" y="${BASE + 22}" text-anchor="middle" font-size="11.5" fill="#a9b9d3">${i ? hourLabel(p.t, tz) : 'Now'}</text>` : '')).join('');
+/** The hours along the bottom: noon and midnight, with each new day marked by a faint line and its name. */
+const times = (list: Hourly[], tz: string): string => {
+  const x = across(list.length), size = 'font-size="11.5"';
+  return `<text x="${LEFT + 2}" y="${BASE + 22}" text-anchor="middle" ${size} fill="#a9b9d3">Now</text>` + list.map((p, i) => {
+    const at = hourOf(p.t, tz), a = x(i);
+    if (!i || (at !== 0 && at !== 12)) return '';
+    const room = a > LEFT + 34 && a < W - 26;
+    return at === 12 ? (room ? `<text x="${a.toFixed(1)}" y="${BASE + 22}" text-anchor="middle" ${size} fill="#a9b9d3">${hourLabel(p.t, tz)}</text>` : '')
+      : `<path d="M${a.toFixed(1)} ${TOP - 8}V${BASE + 6}" stroke="#fff" stroke-opacity=".16"/>${room ? `<text x="${a.toFixed(1)}" y="${BASE + 22}" text-anchor="middle" ${size} font-weight="700" fill="#dfe8f5">${weekday(p.t, tz)}</text>` : ''}`;
+  }).join('');
+};
 
-/** A card with a drawing to slide a finger along, and a line of text above it for the hour being touched. */
-function scrub(title: string, art: HTMLElement, tall: number, n: number, words: (i: number) => [string, string]): HTMLElement {
-  const mark = h('i', { cls: 'curve-mark', style: `height:${(BASE / tall) * 100}%` });
-  const read = h('p', { cls: 'curve-read' });
+interface Chart { art: HTMLElement; tall: number; about: string; words: (i: number) => string }
+type Kind = 'temp' | 'wind';
+let kind: Kind = 'temp';
+/** Hourly always opens on temperature. */
+export function startOnTemp(): void { kind = 'temp'; }
+
+/** One card for the next 48 hours, switching between temperature and wind. Slide a finger along it to read an hour. */
+export function hourCurve(hours: Hourly[], gusts: Gust[], tz: string): HTMLElement | null {
+  const list = hours.slice(0, HOURS), n = list.length;
+  if (n < 8) return null;
+  const charts: Record<Kind, Chart> = { temp: tempChart(list, tz), wind: windChart(list, gusts, tz) };
+  const mark = h('i', { cls: 'curve-mark' }), read = h('p', { cls: 'curve-read' });
+  const box = h('div', { cls: 'curve-box' });
+  let hour = 0;
   const show = (i: number): void => {
-    const [when, what] = words(i);
+    hour = i;
+    const t = list[i]!.t, day = dayKey(t, tz) === dayKey(list[0]!.t, tz) ? '' : `${weekday(t, tz)} `;
     mark.style.left = `${(across(n)(i) / W) * 100}%`;
-    read.replaceChildren(h('b', null, when), `  ${what}`);
+    read.replaceChildren(h('b', null, i ? day + hourLabel(t, tz) : 'Now'), `  ${charts[kind].words(i)}`);
   };
   const slide = (e: PointerEvent): void => {
     const r = box.getBoundingClientRect();
     const at = (((e.clientX - r.left) / r.width) * W - LEFT) / (W - LEFT - RIGHT);
     show(clamp(Math.round(at * (n - 1)), 0, n - 1));
   };
-  const box = h('div', { cls: 'curve-box', onpointerdown: slide, onpointermove: (e: PointerEvent) => { if (e.buttons || e.pointerType === 'mouse') slide(e); } }, art, mark);
-  show(0);
-  return card(title, read, box);
+  box.onpointerdown = slide;
+  box.onpointermove = (e) => { if (e.buttons || e.pointerType === 'mouse') slide(e); };
+  const pick = (k: Kind): void => {
+    kind = k;
+    const c = charts[k];
+    mark.style.height = `${(BASE / c.tall) * 100}%`;
+    box.replaceChildren(c.art, mark);
+    el.setAttribute('aria-label', c.about);
+    for (const b of buttons) { const on = b.dataset.kind === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', String(on)); }
+    show(hour); // the hour being read stays put
+  };
+  const buttons = ([['temp', 'Temp'], ['wind', 'Wind']] as const).map(([k, name]) => h('button', { 'data-kind': k, onclick: () => pick(k) }, name));
+  const el = h('section', { cls: 'card' }, h('div', { cls: 'curve-head' }, h('h2', null, 'Next 48 hours'), h('div', { cls: 'seg small', role: 'group', 'aria-label': 'Show' }, buttons)), read, box);
+  pick(kind);
+  return el;
 }
 
-/** The next 24 hours as a temperature line, with the chance of rain or snow below when there is any. Slide a finger along it to read an hour. */
-export function dayCurve(hours: Hourly[], tz: string): HTMLElement | null {
-  const list = hours.slice(0, 25);
-  if (list.length < 8) return null;
+/** Temperature as a line, with the chance of rain or snow below when there is any. */
+function tempChart(list: Hourly[], tz: string): Chart {
   const temps = list.map((p) => Math.round(p.temp));
   const lo = Math.min(...temps), hi = Math.max(...temps), span = Math.max(8, hi - lo);
   const mid = (hi + lo) / 2, x = across(list.length);
@@ -51,8 +84,9 @@ export function dayCurve(hours: Hourly[], tz: string): HTMLElement | null {
   const tall = wet ? 188 : 132;
   const stops = tempStops(lo, hi).map(([at, c]) => `<stop offset="${at.toFixed(3)}" stop-color="${c}"/>`).join('');
   const best = temps.indexOf(hi), worst = temps.indexOf(lo);
-  const high = (p: Hourly): number => Math.max(1, p.pop * 0.26);
-  const bars = wet ? list.map((p, i) => `<rect x="${(x(i) - 4).toFixed(1)}" y="${(168 - high(p)).toFixed(1)}" width="8" height="${high(p).toFixed(1)}" rx="2" fill="${p.pop >= 5 ? '#4db5ff' : '#2a3b5a'}"/>`).join('') : '';
+  const high = (p: Hourly): number => Math.max(1, p.pop * 0.21);
+  const wide = list.length > 30 ? 4.5 : 8;
+  const bars = wet ? list.map((p, i) => `<rect x="${(x(i) - wide / 2).toFixed(1)}" y="${(168 - high(p)).toFixed(1)}" width="${wide}" height="${high(p).toFixed(1)}" rx="2" fill="${p.pop >= 5 ? '#4db5ff' : '#2a3b5a'}"/>`).join('') : '';
   const peak = list.reduce((a, p, i) => (p.pop > list[a]!.pop ? i : a), 0);
   const label = (i: number, up: boolean): string => `<text x="${(i ? clamp(x(i), 18, W - 18) : LEFT + 7).toFixed(1)}" y="${(y(temps[i]!) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" fill="#fff">${temps[i]!}°</text><circle cx="${x(i).toFixed(1)}" cy="${y(temps[i]!).toFixed(1)}" r="3.6" fill="#fff"/>`;
   const art = svg(`<svg viewBox="0 0 ${W} ${tall}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(lo).toFixed(1)}" y2="${(y(hi) - 0.01).toFixed(2)}">${stops}</linearGradient><linearGradient id="cf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="${(BASE / tall).toFixed(2)}" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="cm"><rect width="${W}" height="${tall}" fill="url(#cf)"/></mask></defs>`
@@ -61,18 +95,14 @@ export function dayCurve(hours: Hourly[], tz: string): HTMLElement | null {
     + times(list, tz)
     + bars + (wet ? `<text x="${clamp(x(peak), 18, W - 18).toFixed(1)}" y="${(164 - high(list[peak]!)).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a5d8ff">${Math.round(list[peak]!.pop)}%</text><text x="${LEFT - 4}" y="184" font-size="11" fill="#a9b9d3">Chance of rain or snow</text>` : '')
     + '</svg>', 'curve');
-  const c = scrub('Next 24 hours', art, tall, list.length, (i) => {
+  return { art, tall, about: `Temperature over the next 48 hours, from a low of ${lo}° to a high of ${hi}°`, words: (i) => {
     const p = list[i]!;
-    return [i ? hourLabel(p.t, tz) : 'Now', `${deg(p.temp)}, ${p.text}${p.pop >= 5 ? `, ${p.pop}%` : ''}`];
-  });
-  c.setAttribute('aria-label', `Temperature over the next 24 hours, from a low of ${lo}° to a high of ${hi}°`);
-  return c;
+    return `${deg(p.temp)}, ${p.text}${p.pop >= 5 ? `, ${p.pop}%` : ''}`;
+  } };
 }
 
-/** The next 24 hours of wind: the steady speed as a filled line, gusts as a dashed one above it, and arrows showing which way it blows. */
-export function windCurve(hours: Hourly[], gusts: Gust[], tz: string): HTMLElement | null {
-  const list = hours.slice(0, 25);
-  if (list.length < 8) return null;
+/** The steady wind as a filled line, gusts as a dotted one above it, and arrows showing which way it blows. */
+function windChart(list: Hourly[], gusts: Gust[], tz: string): Chart {
   const speeds = list.map((p) => topSpeed(p.wind));
   // A gust forecast below the steady wind is no gust at all.
   const puffs = list.map((p, i) => Math.max(speeds[i]!, gustIn(gusts, p.t, p.end)));
@@ -87,7 +117,7 @@ export function windCurve(hours: Hourly[], gusts: Gust[], tz: string): HTMLEleme
   const dot = (i: number, v: number, up: boolean, fill: string): string => `<text x="${(i ? clamp(x(i), 14, W - 14) : LEFT + 7).toFixed(1)}" y="${(y(v) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" fill="${fill}">${v}</text><circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.6" fill="${fill}"/>`;
   const arrows = list.map((p, i) => {
     const from = COMPASS.indexOf(p.dir);
-    return i % 3 || from < 0 || !speeds[i] ? '' : `<path transform="translate(${x(i).toFixed(1)} ${BASE + 39}) rotate(${from * 22.5 + 180})" d="M0 6V-5M-3.6-1.4 0-5.4 3.6-1.4" fill="none" stroke="#c6d9f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return i % 4 || from < 0 || !speeds[i] ? '' : `<path transform="translate(${x(i).toFixed(1)} ${BASE + 39}) rotate(${from * 22.5 + 180})" d="M0 6V-5M-3.6-1.4 0-5.4 3.6-1.4" fill="none" stroke="#c6d9f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
   }).join('');
   // The steady wind's number goes below its line unless that would run into the hours.
   const low = y(speeds[best]!) + 20 > BASE;
@@ -99,10 +129,8 @@ export function windCurve(hours: Hourly[], gusts: Gust[], tz: string): HTMLEleme
     + times(list, tz) + arrows
     + (gusty ? `<g font-size="11.5" fill="#a9b9d3"><path d="M10 168h16" stroke="${WIND_LINE}" stroke-width="3" stroke-linecap="round"/><text x="32" y="172">Wind, mph</text><path d="M104 168h16" stroke="${GUST_LINE}" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><text x="126" y="172">Gusts</text></g>` : '')
     + '</svg>', 'curve');
-  const c = scrub('Wind, next 24 hours', art, tall, list.length, (i) => {
+  return { art, tall, about: `Wind over the next 48 hours, up to ${speeds[best]!} miles per hour${gusty ? `, with gusts to ${puffs[peak]!}` : ''}`, words: (i) => {
     const p = list[i]!, v = speeds[i]!, g = puffs[i]!;
-    return [i ? hourLabel(p.t, tz) : 'Now', `${v ? `${p.dir} ${v} mph`.trim() : 'Calm'}${g >= v + 5 ? `, gusts to ${g}` : ''}`];
-  });
-  c.setAttribute('aria-label', `Wind over the next 24 hours, up to ${speeds[best]!} miles per hour${gusty ? `, with gusts to ${puffs[peak]!}` : ''}`);
-  return c;
+    return `${v ? `${p.dir} ${v} mph`.trim() : 'Calm'}${g >= v + 5 ? `, gusts to ${g}` : ''}`;
+  } };
 }

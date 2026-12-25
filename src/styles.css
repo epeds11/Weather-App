@@ -239,6 +239,10 @@ thead th { color: var(--dim); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); border-radius: 24px; padding: 4px; }
 .seg button { min-height: 44px; border-radius: 20px; text-align: center; font-weight: 650; color: var(--dim); }
 .seg .on { background: var(--deep); color: #fff; }
+.seg.small { border-radius: 19px; padding: 3px; background: rgb(255 255 255 / .07); }
+.seg.small button { position: relative; min-height: 32px; min-width: 62px; border-radius: 16px; font-size: 14px; }
+.seg.small button::after { content: ''; position: absolute; inset: -9px 0; } /* a full-size touch target */
+.curve-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 0 10px; }
 .seg.three { grid-template-columns: repeat(3, 1fr); }
 .totals.two { grid-template-columns: 1fr 1fr; }
 .totals + .lead { margin-bottom: 6px; }
@@ -391,14 +395,16 @@ thead th { color: var(--dim); }
 @media (max-width: 359px) {
   .totals > div { padding: 10px 8px; }
   .totals b { font-size: 21px; white-space: nowrap; }
-  .row summary { grid-template-columns: 50px 34px 36px 1fr 60px 16px; gap: 6px; padding: 4px 10px; }
+  .row summary { grid-template-columns: 50px 34px 36px minmax(0, 1fr) 60px 16px; gap: 6px; padding: 4px 10px; }
+  .row .chev { width: 16px; height: 16px; }
+  .row:not(.day) .w { width: 34px; }
   .row.day summary { grid-template-columns: 72px 44px 36px 34px 1fr 16px; gap: 5px; }
   .row.day .when { font-size: 14px; }
   .summary { font-size: 15px; padding: 8px 12px; }
   .alert-row small { font-size: 11.5px; letter-spacing: -.2px; }
   .windy, .big .windy { gap: 5px; font-size: 14px; }
   .windy > span:last-child { column-gap: 7px; }
-  .chance { grid-template-columns: 1fr 34px; }
+  .chance { grid-template-columns: minmax(0, 1fr) 34px; }
   .row .wind small { display: none; }
   .status { width: 62px; line-height: 1.2; text-align: right; }
 }
