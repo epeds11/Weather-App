@@ -17,3 +17,6 @@ export function limiter(n: number): <T>(job: () => Promise<T>) => Promise<T> {
     try { return await job(); } finally { const next = queue.shift(); if (next) next(); else active--; }
   };
 }
+
+/** Iowa State's data services turn away visitors who ask for more than a few things at once, so everything shares two places. */
+export const turn = limiter(2);

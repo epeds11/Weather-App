@@ -85,6 +85,31 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .hilo { color: #dbe7f8; margin-top: 2px; white-space: pre-wrap; }
 .hero-art .ico { width: 118px; height: 118px; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .25)); }
 .summary { margin-top: 14px; padding: 13px 16px; border-radius: 16px; background: rgb(8 18 36 / .5); font-size: 17px; font-weight: 600; line-height: 1.35; }
+.soon { margin-top: 14px; padding: 13px 16px 11px; border-radius: 16px; background: rgb(8 18 36 / .6); }
+.soon h2 { font-size: 20px; line-height: 1.25; }
+.soon p { font-size: 15px; color: #d4dff0; margin-top: 2px; }
+.soon-bars { display: flex; align-items: flex-end; gap: 3px; height: 58px; margin-top: 10px; border-bottom: 1px solid rgb(255 255 255 / .25); }
+.soon-bars i { flex: 1; height: 2px; border-radius: 3px 3px 0 0; background: rgb(255 255 255 / .2); }
+.soon-ticks { display: flex; justify-content: space-between; font-size: 12px; color: #b9c9e2; margin-top: 4px; }
+.lead { font-size: 17px; font-weight: 650; line-height: 1.3; }
+.storm-days { margin-bottom: 10px; }
+.lead + .totals { margin-top: 12px; }
+.storm-days td, .storm-days th { font-size: 15px; }
+.storm-days thead th { font-size: 13px; }
+.storm-days tbody th { font-weight: 650; }
+.sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.risk-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 14px 0 10px; font-size: 11px; color: var(--dim); text-align: center; }
+.risk-scale i { display: block; height: 9px; border-radius: 3px; background: var(--c); opacity: .3; margin-bottom: 6px; }
+.risk-scale .on { color: #fff; font-weight: 700; }
+.risk-scale .on i { opacity: 1; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px #fff; }
+.risk-row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid var(--line); font-size: 15px; }
+.risk-row:last-child { margin-bottom: 6px; }
+.risk-chip { background: var(--c); color: #0b1424; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 10px; }
+.uv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+.uv-bars { display: flex; align-items: flex-end; gap: 4px; margin-top: 12px; }
+.uv-bars span { flex: 1; min-width: 0; }
+.uv-bars i { display: block; border-radius: 4px 4px 0 0; background: var(--c); }
+.uv-bars em { display: block; height: 18px; margin-top: 4px; font-size: 11px; color: var(--dim); white-space: nowrap; }
 .alerts { display: grid; gap: 8px; margin-top: 12px; }
 .alert-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--c) 22%, #101b30); box-shadow: inset 0 0 0 1.5px var(--c); }
 .alert-row > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -164,6 +189,14 @@ thead th { color: var(--dim); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); border-radius: 24px; padding: 4px; }
 .seg button { min-height: 44px; border-radius: 20px; text-align: center; font-weight: 650; color: var(--dim); }
 .seg .on { background: var(--deep); color: #fff; }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.totals.two { grid-template-columns: 1fr 1fr; }
+.totals + .lead { margin-bottom: 6px; }
+.chart.hist .plot { position: relative; }
+.plot u { position: absolute; left: 0; right: 0; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--gold); }
+.key { display: flex; align-items: center; gap: 6px; }
+.key i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); }
+.key .line { width: 16px; height: 3px; background: var(--gold); margin-left: 12px; }
 .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .totals > div { background: var(--card-2); border-radius: 14px; padding: 10px 12px; display: grid; }
 .totals span { color: var(--dim); font-size: 13px; }
@@ -220,8 +253,16 @@ thead th { color: var(--dim); }
 .thumb { position: absolute; top: 12px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 8px rgb(0 0 0 / .6); }
 .ticks { position: relative; height: 16px; font-size: 11px; color: var(--dim); }
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.legend-row { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
-.legend { flex: 1; min-width: 0; display: flex; gap: 6px; font-size: 11px; color: var(--dim); }
+.r-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.r-title h2 { font-size: 19px; }
+.r-other > .fine { margin-top: 6px; }
+.r-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.r-layers button { min-height: 72px; border-radius: 14px; background: var(--card-2); display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 15px; font-weight: 650; }
+.r-layers .ico { color: var(--dim); }
+.r-layers .on { box-shadow: inset 0 0 0 2.5px var(--blue); }
+.r-layers .on .ico { color: var(--blue); }
+.r-picker .switch { width: 100%; justify-content: space-between; font-size: 15px; }
+.legend { margin-top: 4px; display: flex; gap: 6px; font-size: 11px; color: var(--dim); }
 .legend > div { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
 .legend i { display: block; height: 7px; border-radius: 4px; margin-bottom: 3px; }
 .ends { display: flex; justify-content: space-between; gap: 4px; }
@@ -302,8 +343,10 @@ thead th { color: var(--dim); }
 @keyframes pulse { to { opacity: .45; } }
 .problem { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 90px 28px; font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
-@media (max-height: 520px) { .r-strip, .r-info, .legend-row { display: none; } }
+@media (max-height: 520px) { .r-strip, .r-info, .legend { display: none; } .r-layers { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 359px) {
+  .totals > div { padding: 10px 8px; }
+  .totals b { font-size: 21px; white-space: nowrap; }
   .row summary { grid-template-columns: 50px 34px 36px 1fr 60px 16px; gap: 6px; padding: 4px 10px; }
   .row.day summary { grid-template-columns: 70px 34px 32px 34px 1fr 36px 16px; gap: 5px; }
   .chance { grid-template-columns: 1fr 34px; }

@@ -90,6 +90,13 @@ function ramp(SCALE: Scale): Uint8Array {
   return out;
 }
 
+/** The map color for one strength, as CSS. */
+export function legendColor(scale: Scale, index: number): string {
+  const d = index * 0.5 - 32.5;
+  const s = [...scale].reverse().find((x) => x[0] <= d) ?? scale[0]!;
+  return `rgb(${s[1]} ${s[2]} ${s[3]})`;
+}
+
 export function legendCss(scale: Scale = SCALE): string {
   const [lo, hi] = scale === SCALE ? [15, 70] : [12, 55];
   const stops = scale.filter((s) => s[0] >= lo && s[0] <= hi).map((s) => `rgb(${s[1]} ${s[2]} ${s[3]}) ${(((s[0] - lo) / (hi - lo)) * 100).toFixed(0)}%`);

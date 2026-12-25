@@ -1,3 +1,4 @@
+import { parseAmounts, type Amount, type RawGrid } from './amounts';
 import { getJson } from './net';
 import { DAY, HOUR, dayKey } from './time';
 import { readCache, writeCache, type City } from './store';
@@ -11,7 +12,7 @@ export interface Now { t: number; station: string; text: string; icon: string; t
 export interface Alert { id: string; event: string; headline: string; area: string; severity: string; desc: string; instruction: string; onset: number; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
 /** The local forecast office responsible for a place. */
 export interface Office { id: string; name: string }
-export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office }
+export interface Weather { updated: number; alertsUpdated: number; now: Now | null; hourly: Hourly[]; daily: Period[]; alerts: Alert[]; issued: number; office?: Office; /** Missing from data saved by older versions. */ amounts?: Amount[] }
 
 const num = (q: Q): number | null => (typeof q?.value === 'number' ? q.value : null);
 const c2f = (c: number | null): number | null => (c === null ? null : (c * 9) / 5 + 32);
@@ -151,7 +152,9 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   const old = cachedWeather(city);
   let info = await pointInfo(city);
   const both = (i: PointInfo) => Promise.allSettled([getJson<RawForecast>(i.hourly), getJson<RawForecast>(i.forecast)]);
-  const [first, obs, here, county] = await Promise.all([both(info), observe(info), cityAlerts(city).catch(() => null), nearbyAlerts(city, info.zones ?? []).catch(() => null)]);
+  const [first, obs, here, county, grid] = await Promise.all([both(info), observe(info), cityAlerts(city).catch(() => null), nearbyAlerts(city, info.zones ?? []).catch(() => null),
+    // Only the storm totals need this larger file, so a failure keeps the last ones.
+    getJson<RawGrid>(info.hourly.replace(/\/forecast\/hourly.*$/, ''), { tries: 2 }).then(parseAmounts).catch(() => null)]);
   const al = here && mergeAlerts(here, county ?? (old?.alerts ?? []).filter((a) => a.near !== undefined));
   let [hr, dy] = first;
   if (hr.status === 'rejected' && dy.status === 'rejected' && navigator.onLine) {
@@ -172,7 +175,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
   if (al && !county) failed.push('nearby warnings');
   const t = Date.now();
   const data: Weather = {
-    office: info.office, updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,
+    office: info.office, amounts: grid ?? old?.amounts, updated: t, alertsUpdated: al ? t : (old?.alertsUpdated ?? 0), hourly, daily,
     now: obs ?? fromHourly(hourly.find((p) => p.end > t)),
     alerts: al ?? (old?.alerts ?? []).filter((a) => a.ends > t),
     issued: hr.status === 'fulfilled' ? Date.parse(hr.value.properties.updateTime) : (old?.issued ?? 0),

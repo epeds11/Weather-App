@@ -2,16 +2,19 @@ import { clamp, h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
 import type { Weather } from '../nws';
 import { TYPES, legendCss } from '../radar/palette';
-import type { RadarMap } from '../radar/map';
-import type { City } from '../store';
+import type { Layer, RadarMap } from '../radar/map';
+import { inLower48, type City } from '../store';
 import { HOUR, MIN, clock, hourLabel, weekday } from '../time';
 import { deg, showAlerts } from './common';
 
+const LAYERS: { id: Layer; name: string; title: string; icon: string; note: string }[] = [
+  { id: 'radar', name: 'Radar', title: 'Radar', icon: UI.radar, note: '' },
+  { id: 'clouds', name: 'Clouds', title: 'Clouds now', icon: UI.cloud, note: 'Brighter means higher, colder clouds. Low clouds and fog may not show.' },
+  { id: 'temp', name: 'Temperature', title: 'Temperature now', icon: UI.temp, note: 'Zoom in to see more stations.' },
+  { id: 'wind', name: 'Wind', title: 'Wind now', icon: UI.air, note: 'Miles per hour. Arrows point the way the wind is blowing.' },
+];
 const BOXES_KEY = 'the-weather.alert-boxes';
 const bar = (css: string) => h('i', { style: `background:${css}` });
-
-/** Forecast radar covers the lower 48 states only. */
-export const inCoverage = (c: City): boolean => c.lat > 24 && c.lat < 50 && c.lon > -125.500 && c.lon < -66;
 
 export class RadarView {
   readonly slot = h('div', { cls: 'radar-slot' });
@@ -29,7 +32,11 @@ export class RadarView {
   private ticks = h('div', { cls: 'ticks', 'aria-hidden': 'true' });
   private live = h('button', { cls: 'chip', onclick: () => this.radar.player.goLive() }, 'Now');
   private legend = h('div', { cls: 'legend' });
-  private boxes = h('button', { cls: 'switch', role: 'switch', 'aria-label': 'Show alert areas on the map' }, h('span', null, 'Alerts'), h('i'));
+  private boxes = h('button', { cls: 'switch', role: 'switch', 'aria-label': 'Show alert areas on the map' }, h('span', null, 'Alert areas'), h('i'));
+  private controls: HTMLElement;
+  private picker = h('div', { cls: 'r-picker' });
+  private other = h('div', { cls: 'r-other' });
+  private picking = false;
   private drawnLegend = '';
   private drawnLoaded = '';
   private drawnTicks = 0;
@@ -67,14 +74,37 @@ export class RadarView {
       if (d) { e.preventDefault(); radar.player.pause(); radar.player.seek(radar.player.t + d * MIN); }
       if (e.key === 'Home') radar.player.goLive();
     });
+    this.controls = h('div', null, this.strip, this.note,
+      h('div', { cls: 'r-head' }, this.play, h('div', { cls: 'r-when' }, h('div', null, this.time, this.kind), this.rel), this.live),
+      h('div', { cls: 'track-wrap' }, this.track, this.ticks),
+      this.legend,
+      this.info);
     this.el = h('div', { cls: 'view radar' }, this.slot,
-      h('div', { cls: 'r-side' }, h('button', { cls: 'icon-btn float', 'aria-label': 'Center on city', onclick: () => radar.recenter() }, svg(UI.target))),
-      h('div', { cls: 'r-panel' }, this.strip, this.note,
-        h('div', { cls: 'r-head' }, this.play, h('div', { cls: 'r-when' }, h('div', null, this.time, this.kind), this.rel), this.live),
-        h('div', { cls: 'track-wrap' }, this.track, this.ticks),
-        h('div', { cls: 'legend-row' }, this.legend, this.boxes),
-        this.info));
+      h('div', { cls: 'r-side' }, h('button', { cls: 'icon-btn float', 'aria-label': 'Map layers', onclick: () => this.pick(!this.picking) }, svg(UI.layers)), h('button', { cls: 'icon-btn float', 'aria-label': 'Center on city', onclick: () => radar.recenter() }, svg(UI.target))),
+      h('div', { cls: 'r-panel' }, this.controls, this.picker, this.other));
+    this.panels();
   }
+
+  /** The panel shows one of three things: the radar timeline, the list of layers, or a note about the layer on the map. */
+  private panels(): void {
+    const l = LAYERS.find((x) => x.id === this.radar.shown)!;
+    this.controls.hidden = this.picking || l.id !== 'radar';
+    this.picker.hidden = !this.picking;
+    this.other.hidden = this.picking || l.id === 'radar';
+    if (this.picking) {
+      this.picker.replaceChildren(
+        h('div', { cls: 'r-title' }, h('h2', null, 'Map layers'), h('button', { cls: 'icon-btn', 'aria-label': 'Close', onclick: () => this.pick(false) }, svg(UI.close))),
+        h('div', { cls: 'r-layers' }, LAYERS.map((x) => h('button', { cls: x === l ? 'on' : '', 'aria-pressed': String(x === l), onclick: () => { this.radar.setLayer(x.id); this.pick(false); } }, svg(x.icon), x.name))),
+        this.boxes);
+    } else if (l.id !== 'radar') {
+      const { layerState: s, layerTime: t } = this.radar;
+      const from = l.id === 'clouds' ? 'Satellite picture' : 'Weather stations';
+      const line = !navigator.onLine ? 'You are offline. This needs a connection.' : s === 'failed' ? 'Not responding right now.' : !t ? (s === 'loading' ? 'Loading…' : from) : `${from}, ${clock(t)}`;
+      this.other.replaceChildren(h('div', { cls: 'r-title' }, h('div', null, h('h2', null, l.title), h('p', { cls: 'fine', role: 'status' }, line)),
+        s === 'failed' ? h('button', { cls: 'chip', onclick: this.retry }, 'Try again') : h('button', { cls: 'chip', onclick: () => this.pick(true) }, 'Layers')), h('p', { cls: 'fine' }, l.note));
+    }
+  }
+  private pick(open: boolean): void { this.picking = open; this.panels(); this.update(); }
 
   /** Height of the controls, so the map can center the city in the space above them. */
   get covered(): number { return this.el.querySelector<HTMLElement>('.r-panel')?.offsetHeight ?? 0; }
@@ -87,11 +117,12 @@ export class RadarView {
       svg(weatherIcon(wx?.now?.icon || p?.icon || '', p?.day ?? true, wx?.now?.text || p?.text), 'w'),
       h('b', null, deg(temp)), h('span', null, wx?.now?.text || p?.text || ''),
       h('span', { cls: 'dim' }, p ? `${p.pop}% chance of rain or snow this hour` : '')]));
-    this.el.classList.toggle('uncovered', !inCoverage(city));
+    this.el.classList.toggle('uncovered', !inLower48(city));
   }
 
   update(): void {
     if (!this.el.isConnected) return;
+    if (this.radar.shown !== 'radar') { if (!this.picking) this.panels(); return; }
     const { loader: L, player: P } = this.radar;
     const tl = L.timeline;
     const span = tl.end - tl.start;

@@ -6,7 +6,9 @@ import { holdTiles } from './gate';
 import { UI } from './icons';
 import { cachedWeather, loadWeather, type Weather } from './nws';
 import type { RadarMap } from './radar/map';
-import { Store, placeName, type City } from './store';
+import type { Soon } from './nowcast';
+import { cachedRisk, loadRisk, riskIsFresh, type Risk } from './risk';
+import { Store, inLower48, placeName, type City } from './store';
 import { MIN, ago } from './time';
 import { openAbout } from './views/about';
 import { airView } from './views/air';
@@ -17,6 +19,7 @@ import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
 import type { RadarView } from './views/radar';
 import { todayView } from './views/today';
+import { cachedYear, loadYear, yearIsCurrent, type Year } from './year';
 
 const TABS = ['today', 'daily', 'hourly', 'radar', 'air', 'history'] as const;
 type Tab = (typeof TABS)[number];
@@ -36,6 +39,13 @@ let hist: History | null = null;
 let histError = false;
 let histLoading = '';
 let histTried = 0;
+let soon: Soon | null = null;
+let soonTried = 0;
+let risk: Risk | null = null;
+let riskTried = 0;
+let year: Year | null = null;
+let yearError = false;
+let yearLoading = '';
 let failed: string[] = [];
 let radar: RadarMap | null = null;
 let radarView: RadarView | null = null;
@@ -96,7 +106,7 @@ function render(): void {
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
-      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, go, goHour, radarSlot }) : wait());
+      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
       if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
       if (wx) placeRadar(radarSlot, false);
       break;
@@ -104,7 +114,7 @@ function render(): void {
     case 'daily': main.replaceChildren(wx?.daily.length ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
     case 'history':
-      main.replaceChildren(hist ? historyView(city, hist) : histError ? problem(navigator.onLine ? 'Past weather is not responding right now.' : 'You are offline, and no past weather is saved for this place yet.', () => { histError = false; histTried = 0; render(); }) : skeleton());
+      main.replaceChildren(hist ? historyView(city, hist, { data: year, failed: yearError, ask: () => void loadThisYear(city) }) : histError ? problem(navigator.onLine ? 'Past weather is not responding right now.' : 'You are offline, and no past weather is saved for this place yet.', () => { histError = false; histTried = 0; render(); }) : skeleton());
       void loadPast(city);
       break;
     case 'radar':
@@ -118,6 +128,41 @@ function render(): void {
   }
   main.scrollTop = y;
   chrome();
+}
+
+/** Extras for the Today tab. They come after the forecast, and nothing waits for them. */
+async function loadExtras(city: City, force: boolean): Promise<void> {
+  if (!inLower48(city) || !navigator.onLine) return;
+  const now = Date.now();
+  const mine = () => store.active?.id === city.id;
+  const jobs: Promise<void>[] = [];
+  if (force || now - soonTried > 4.5 * MIN) {
+    soonTried = now;
+    jobs.push(import('./radar/soon').then((m) => m.loadSoon(city)).then((s) => { if (mine()) { soon = s; if (tab === 'today') render(); } }));
+  }
+  if (!riskIsFresh(risk) && (force || now - riskTried > 10 * MIN)) {
+    riskTried = now;
+    jobs.push(loadRisk(city).then((r) => { if (mine()) { risk = r; if (tab === 'today') render(); } }));
+  }
+  for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Extra failed to load', r.reason);
+}
+
+/** Loads only when "This year" is opened. */
+async function loadThisYear(city: City): Promise<void> {
+  if (yearLoading === city.id || yearError || (year && yearIsCurrent(year, city))) return;
+  yearLoading = city.id;
+  const mine = () => store.active?.id === city.id;
+  try {
+    const work = loadYear(city);
+    holdTiles(work);
+    const y = await work;
+    if (mine()) year = y;
+  } catch (e) {
+    console.warn('This year failed to load', e);
+    if (mine() && !year) yearError = true;
+  }
+  if (yearLoading === city.id) yearLoading = '';
+  if (mine() && tab === 'history') render();
 }
 
 /** History changes once a day, so it loads only when its tab is open. */
@@ -198,10 +243,10 @@ async function refresh(force = false): Promise<void> {
   const now = Date.now();
   const n = ++seq;
   if (radar && (force || now - radarAt > 4.5 * MIN)) { radarAt = now; void radar.refresh(); }
-  if (force) { radarError = false; histError = false; histTried = 0; }
+  if (force) { radarError = false; histError = false; histTried = 0; yearError = false; }
   const needWx = force || !wx || !!wxError || failed.length > 0 || now - wx.updated > 9.5 * MIN;
   const needAir = force || !air || now - air.updated > 55 * MIN;
-  if (!needWx && !needAir) { chrome(); return; }
+  if (!needWx && !needAir) { chrome(); void loadExtras(city, force); return; }
   loading = true;
   chrome();
   const mine = () => n === seq && store.active?.id === city.id;
@@ -212,14 +257,15 @@ async function refresh(force = false): Promise<void> {
   if (!mine()) return;
   loading = false;
   render();
+  void loadExtras(city, force);
 }
 
 function cityChanged(): void {
   const city: City | null = store.active;
   if (city && city.id !== shownCity) {
     shownCity = city.id;
-    wx = cachedWeather(city); air = cachedAir(city); hist = cachedHistory(city);
-    wxError = ''; airError = false; histError = false; histTried = 0; failed = [];
+    wx = cachedWeather(city); air = cachedAir(city); hist = cachedHistory(city); year = cachedYear(city); risk = cachedRisk(city); soon = null;
+    wxError = ''; airError = false; histError = false; histTried = 0; yearError = false; soonTried = 0; riskTried = 0; failed = [];
     radar?.setCity(city);
     render();
     void refresh();

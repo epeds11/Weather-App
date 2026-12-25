@@ -1,4 +1,4 @@
-import { Map as MlMap, Marker, setWorkerUrl, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
+import { Map as MlMap, Marker, setWorkerUrl, type GeoJSONSource, type RasterTileSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { h } from '../dom';
@@ -6,10 +6,14 @@ import { getJson } from '../net';
 import type { City } from '../store';
 import type { Alert } from '../nws';
 import { loadAlertMap, type AlertMap } from './alerts';
+import { cloudProtocol, cloudTiles, cloudTime } from './clouds';
 import { RadarLayer } from './layer';
 import { RadarLoader } from './loader';
 import { Player } from './player';
+import { drawIcon, loadReadings, shapes, type Reading } from './stations';
 import { covers, gridFor } from './timeline';
+
+export type Layer = 'radar' | 'clouds' | 'temp' | 'wind';
 
 setWorkerUrl(workerUrl);
 const STYLE = 'https://tiles.openfreemap.org/styles/dark';
@@ -49,11 +53,20 @@ export class RadarMap {
   private map: MlMap | null = null;
   private alerts: AlertMap | null = null;
   private markers: Marker[] = [];
+  private firstAbove = '';
   private city: City | null = null;
   private full = false;
   private moveTimer = 0;
   private alertsShown = true;
   private alertSeq = 0;
+  /** What the Radar tab shows. The Today preview is always radar. */
+  shown: Layer = 'radar';
+  /** When the clouds or the newest station reading are from, for the layer on screen. */
+  layerTime: number | null = null;
+  layerState: 'loading' | 'ready' | 'failed' = 'ready';
+  private readings: Reading[] = [];
+  private layerSeq = 0;
+  private loadedLayer: Layer = 'radar';
 
   async init(city: City): Promise<void> {
     this.city = city;
@@ -80,6 +93,12 @@ export class RadarMap {
     map.addLayer({ id: 'alert-edge', type: 'line', source: 'alerts', filter: ['get', 'warning'], paint: { 'line-color': '#0a1323', 'line-width': 4.5, 'line-opacity': 0.6 } }, firstAbove);
     map.addLayer({ id: 'alert-line', type: 'line', source: 'alerts', paint: { 'line-color': color, 'line-width': ['case', ['get', 'warning'], 1.8, 0.8], 'line-opacity': ['case', ['get', 'warning'], 0.95, 0.5] } }, firstAbove);
     this.toggleAlerts(this.alertsShown);
+    map.setMissingStyleImageResolver((id) => {
+      const ratio = Math.min(3, Math.ceil(devicePixelRatio));
+      const img = map.hasImage(id) ? null : drawIcon(id, ratio);
+      if (img) map.addImage(id, img, { pixelRatio: ratio });
+    });
+    this.firstAbove = firstAbove;
     map.on('click', (e) => {
       if (!this.full || !this.alertsShown) return;
       const p = e.point;
@@ -119,6 +138,7 @@ export class RadarMap {
     this.map?.resize();
     if (changed) this.map?.setPadding({ top: 0, left: 0, right: 0, bottom: full ? covered : 0 });
     if (changed && full) this.collapseCredits();
+    if (changed) this.applyLayer();
     if (!full && this.map) {
       this.player.goLive();
       if (this.city) this.map.jumpTo({ center: [this.city.lon, this.city.lat], zoom: 6.2 });
@@ -146,13 +166,81 @@ export class RadarMap {
     if (moved) {
       this.map.jumpTo({ center: [city.lon, city.lat], zoom: Math.max(5.5, Math.min(7.5, this.map.getZoom())) });
       void this.refreshAlerts();
+      this.readings = [];
+      if (this.shown === 'temp' || this.shown === 'wind') void this.loadLayer();
     }
+  }
+
+  /** Switches the Radar tab between radar, clouds, temperature and wind. */
+  setLayer(l: Layer): void {
+    this.shown = l;
+    if (l !== 'radar') this.player.pause();
+    this.applyLayer();
+    void this.loadLayer();
+  }
+  private applyLayer(): void {
+    const map = this.map;
+    if (!map) return;
+    const on = this.full ? this.shown : 'radar';
+    const show = (id: string, yes: boolean): void => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', yes ? 'visible' : 'none'); };
+    show(this.layer.id, on === 'radar');
+    show('clouds', on === 'clouds');
+    show('stations', on === 'temp' || on === 'wind');
+  }
+  private async loadLayer(): Promise<void> {
+    const map = this.map, city = this.city, kind = this.shown;
+    const seq = ++this.layerSeq;
+    if (kind === 'radar') this.loadedLayer = kind;
+    if (!map || !city || kind === 'radar') return;
+    const mine = (): boolean => seq === this.layerSeq;
+    this.layerState = 'loading';
+    if (kind !== this.loadedLayer) this.layerTime = null; // a refresh keeps the old time on screen until the new one is in
+    this.loadedLayer = kind;
+    this.onState();
+    try {
+      if (kind === 'clouds') {
+        cloudProtocol();
+        const tiles = [cloudTiles(Math.floor(Date.now() / 300_000))];
+        const src = map.getSource<RasterTileSource>('clouds');
+        if (src) src.setTiles(tiles);
+        else {
+          map.addSource('clouds', { type: 'raster', tiles, tileSize: 256, maxzoom: 5 }); // finer tiles only repeat the same pixels in blocks
+          map.addLayer({ id: 'clouds', type: 'raster', source: 'clouds', paint: { 'raster-fade-duration': 200 } }, this.firstAbove);
+        }
+        this.applyLayer();
+        const t = await cloudTime();
+        if (!mine()) return;
+        this.layerTime = t;
+      } else {
+        const draw = (list: Reading[]): void => {
+          if (!mine()) return;
+          const data = shapes(list, kind, city);
+          const src = map.getSource<GeoJSONSource>('stations');
+          if (src) src.setData(data);
+          else {
+            map.addSource('stations', { type: 'geojson', data });
+            map.addLayer({ id: 'stations', type: 'symbol', source: 'stations', layout: { 'icon-image': ['get', 'icon'], 'icon-padding': 3, 'symbol-sort-key': ['get', 'far'] } });
+          }
+          this.applyLayer();
+          this.layerTime = list.reduce((a, r) => Math.max(a, r.t), 0) || null;
+          this.onState();
+        };
+        draw(this.readings); // whatever is in memory shows at once, for the other of the two
+        this.readings = await loadReadings(city.state, draw);
+        draw(this.readings);
+      }
+      if (mine()) this.layerState = 'ready';
+    } catch (e) {
+      console.warn('Map layer failed', e);
+      if (mine()) this.layerState = 'failed';
+    }
+    if (mine()) this.onState();
   }
   recenter(): void { if (this.city) this.map?.easeTo({ center: [this.city.lon, this.city.lat], zoom: 6.8 }); }
 
   async refresh(): Promise<void> {
     if (!this.map) return;
-    await Promise.all([this.loader.refresh(), this.refreshAlerts()]);
+    await Promise.all([this.loader.refresh(), this.refreshAlerts(), this.full ? this.loadLayer() : null]);
   }
   toggleAlerts(on: boolean): void {
     this.alertsShown = on;

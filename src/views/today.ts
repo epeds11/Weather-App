@@ -6,11 +6,14 @@ import { placeName, type City } from '../store';
 import { rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
+import type { Soon } from '../nowcast';
+import type { Risk } from '../risk';
 import { officeNote } from './office';
+import { riskCard, soonBox, stormCard, uvCard } from './storms';
 
-export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
+export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
 
-export function todayView({ city, wx, air, airFailed, go, goHour, radarSlot }: TodayCtx): HTMLElement {
+export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
   const t = Date.now();
   const tz = city.tz;
   const now = wx.now;
@@ -24,7 +27,7 @@ export function todayView({ city, wx, air, airFailed, go, goHour, radarSlot }: T
   const icon = now?.icon || hours[0]?.icon || '';
   const hi = today?.day?.temp;
   const lo = today?.night?.temp;
-  const summary = rainSummary(wx.hourly, t, tz);
+  const summary = soon ? '' : rainSummary(wx.hourly, t, tz);
   const sky = `sky-${condition(icon, text)}-${isDay ? 'day' : 'night'}`;
 
   const hero = h('header', { cls: 'hero' },
@@ -36,7 +39,7 @@ export function todayView({ city, wx, air, airFailed, go, goHour, radarSlot }: T
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
       ),
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text)))),
-    summary ? h('p', { cls: 'summary' }, summary) : null);
+    soon ? soonBox(soon, wx.hourly, now, tz) : summary ? h('p', { cls: 'summary' }, summary) : null);
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
@@ -70,9 +73,12 @@ export function todayView({ city, wx, air, airFailed, go, goHour, radarSlot }: T
   return h('div', { cls: `view today ${sky}` },
     hero,
     wx.alerts.length ? h('div', { cls: 'alerts' }, wx.alerts.slice(0, 3).map((a) => alertRow(a, tz, wx.alerts)), wx.alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${wx.alerts.length} alerts.`) : null) : null,
+    stormCard(wx.amounts, t, tz),
+    riskCard(risk, t, tz),
     hours.length ? card('Next 24 hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
     preview,
     days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
+    uvCard(air?.uv, t, tz),
     wx.office ? card('Your local forecasters', ...officeNote(city, wx)) : null,
     lv && air
       ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))

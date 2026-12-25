@@ -1,12 +1,13 @@
 import { getJson } from './net';
 import { readCache, writeCache, type City } from './store';
-import { dayKey } from './time';
+import { DAY, dayKey } from './time';
 
 export interface AirHour { t: number; aqi: number }
+export interface UvHour { t: number; uv: number }
 export interface AirDay { key: string; t: number; hours: AirHour[]; peak: AirHour; low: number }
-export interface Air { updated: number; aqi: number | null; parts: { label: string; value: number | null; unit: string }[]; hours: AirHour[] }
+export interface Air { updated: number; aqi: number | null; parts: { label: string; value: number | null; unit: string }[]; hours: AirHour[]; /** Missing from data saved by older versions. */ uv?: UvHour[] }
 
-interface Raw { current: Record<string, number | null>; hourly: { time: number[]; us_aqi: (number | null)[] } }
+interface Raw { current: Record<string, number | null>; hourly: { time: number[]; us_aqi: (number | null)[]; uv_index?: (number | null)[] } }
 
 export interface Level { max: number; name: string; color: string; advice: string }
 export const LEVELS: Level[] = [
@@ -23,7 +24,7 @@ export const cachedAir = (city: City): Air | null => readCache<Air>(`air.${city.
 
 export async function loadAir(city: City): Promise<Air> {
   const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat.toFixed(3)}&longitude=${city.lon.toFixed(3)}`
-    + '&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&hourly=us_aqi'
+    + '&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&hourly=us_aqi,uv_index'
     + `&past_days=7&forecast_days=7&timeformat=unixtime&timezone=${encodeURIComponent(city.tz)}`;
   const j = await getJson<Raw>(url);
   const c = j.current;
@@ -32,6 +33,7 @@ export async function loadAir(city: City): Promise<Air> {
     updated: Date.now(), aqi: c.us_aqi ?? null,
     parts: [part('Fine particles (PM2.5)', 'pm2_5'), part('Coarse particles (PM10)', 'pm10'), part('Ozone', 'ozone'), part('Nitrogen dioxide', 'nitrogen_dioxide'), part('Sulfur dioxide', 'sulphur_dioxide'), part('Carbon monoxide', 'carbon_monoxide')],
     hours: j.hourly.time.flatMap((t, i) => { const v = j.hourly.us_aqi[i]; return typeof v === 'number' ? [{ t: t * 1000, aqi: v }] : []; }),
+    uv: j.hourly.time.flatMap((t, i) => { const v = j.hourly.uv_index?.[i]; return typeof v === 'number' && t * 1000 > Date.now() - DAY ? [{ t: t * 1000, uv: v }] : []; }),
   };
   writeCache(`air.${city.id}`, air);
   return air;

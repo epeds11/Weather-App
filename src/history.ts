@@ -1,9 +1,9 @@
-import { limiter } from './gate';
+import { turn } from './gate';
 import { getJson } from './net';
 import { readCache, writeCache, type City } from './store';
 import { DAY, HOUR, dayKey } from './time';
 
-const IEM = 'https://mesonet.agron.iastate.edu';
+export const IEM = 'https://mesonet.agron.iastate.edu';
 export const SPAN = 30;
 /** Weather services write a trace, too little to measure, as this tiny amount. */
 const TRACE = 0.0001;
@@ -44,7 +44,7 @@ export function pastDays(now: number, tz: string, n = SPAN): string[] {
   const today = Date.parse(`${dayKey(now, tz)}T12:00:00Z`);
   return Array.from({ length: n }, (_, i) => new Date(today - (n - i) * DAY).toISOString().slice(0, 10));
 }
-const shift = (key: string, d: number): string => new Date(Date.parse(`${key}T12:00:00Z`) + d * DAY).toISOString().slice(0, 10);
+export const shift = (key: string, d: number): string => new Date(Date.parse(`${key}T12:00:00Z`) + d * DAY).toISOString().slice(0, 10);
 
 const WORDS: [RegExp, string][] = [[/TS/, 'Thunder'], [/FZ(RA|DZ)/, 'Freezing rain'], [/PL/, 'Sleet'], [/SN|SG/, 'Snow'], [/GR/, 'Hail'], [/(?<!FZ)(RA|DZ)/, 'Rain'], [/(^|[ +-])(FZ)?FG/, 'Fog']];
 export interface AirportDay { ice: number; seen: Set<string>; /** Hours with snow, and with anything falling, before 7 AM and after. */ snow: [number, number]; wet: [number, number] }
@@ -86,7 +86,7 @@ export interface Report { s: Station; m: Map<string, Daily> }
  */
 export const GAUGE_MILES = 3;
 /** Alaska and Hawaii have no estimate to fall back on, only the nearest airport. */
-const GAUGE_MILES_NO_RADAR = 10;
+export const GAUGE_MILES_NO_RADAR = 10;
 
 type Kind = 'wet' | 'snow';
 /** One observer's rain or snow by calendar day. Days the reports do not fully cover are left out. */
@@ -171,9 +171,6 @@ export function afterSeven(amount: number, wet: [number, number] = [0, 0]): numb
   return all ? Math.round((amount * wet[1] * 1000) / all) / 1000 : amount;
 }
 
-// The server turns away visitors who ask for more than a few things at once.
-const turn = limiter(2);
-
 async function stationDays(s: Station, dates: string[]): Promise<Map<string, Daily>> {
   const out = new Map<string, Daily>();
   for (const m of new Set(dates.map((k) => k.slice(0, 7)))) {
@@ -183,7 +180,7 @@ async function stationDays(s: Station, dates: string[]): Promise<Map<string, Dai
   return out;
 }
 
-interface Grid { date: string; mrms_precip_in: number | null; daily_precip_in: number | null; daily_high_f: number | null; daily_low_f: number | null; climate_daily_high_f: number | null; climate_daily_low_f: number | null; climate_daily_precip_in: number | null }
+export interface Grid { date: string; mrms_precip_in: number | null; daily_precip_in: number | null; daily_high_f: number | null; daily_low_f: number | null; climate_daily_high_f: number | null; climate_daily_low_f: number | null; climate_daily_precip_in: number | null }
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
 const FORM = 3;

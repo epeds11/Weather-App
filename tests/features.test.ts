@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import { nextStorm, parseAmounts, partOfDay, stormLine, validTime, type Amount } from '../src/amounts';
+import type { UvHour } from '../src/air';
+import { headline, motion, sample, wait, type Bar, type Field } from '../src/nowcast';
+import type { Hourly, Now } from '../src/nws';
+import { cloudiness } from '../src/radar/clouds';
+import { parseReadings, shapes } from '../src/radar/stations';
+import { outlookStart, riskDayName, threatLine, type RiskDay } from '../src/risk';
+import { HOUR, MIN } from '../src/time';
+import { uvDay, uvLevel } from '../src/uv';
+import { summarize, yearDays, type YearDay } from '../src/year';
+
+const TZ = 'America/Chicago';
+const NOW = Date.UTC(2026, 11, 25, 16); // Friday 10 AM
+const hour = (i: number, pop: number, text = 'Cloudy'): Hourly => ({ t: NOW + i * HOUR, end: NOW + (i + 1) * HOUR, temp: 50, pop, wind: '5 mph', dir: 'N', icon: '', text, day: true, hum: null, dew: null });
+const dryDay = Array.from({ length: 60 }, (_, i) => hour(i, 0));
+const bars = (dbz: number[], type = 1): Bar[] => Array.from({ length: 13 }, (_, i) => ({ t: NOW + i * 15 * MIN, dbz: dbz[i] ?? 0, type, color: '' }));
+const say = (dbz: number[], type = 1, hourly = dryDay, now: Now | null = null) => headline({ at: NOW, bars: bars(dbz, type) }, hourly, now, TZ);
+
+describe('rain timing', () => {
+  it('says when rain starts, peaks and ends', () => {
+    expect(say([0, 0, 25, 28, 45, 30])).toEqual({ title: 'Rain starting in about 30 min', detail: 'Light at first, heaviest around 11 AM, ending near 11:30 AM.', chart: true });
+    expect(say([0, 0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30]).title).toBe('Rain starting in about 1 hr 15 min');
+  });
+  it('is less sure past two hours and about single blips', () => {
+    expect(say([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 30]).title).toBe('Rain possible in about 2 hr 30 min');
+    expect(say([0, 25])).toMatchObject({ title: 'Rain possible in about 15 min', detail: 'Brief and light, if it holds together.' });
+  });
+  it('says when it stops, ignoring a short lull', () => {
+    expect(say([35, 35, 0, 25])).toMatchObject({ title: 'Rain ending in about 1 hr', detail: 'Moderate rain now. Dry by about 11 AM.' });
+    expect(say(Array(13).fill(28), 2).title).toBe('Snow for at least 3 hours');
+    expect(say([30, 0, 0, 0, 30])).toMatchObject({ title: 'Rain on and off', detail: 'Light rain now. Expect breaks until about 11:15 AM.' });
+    expect(say([0, 25, 0, 0, 25, 25])).toMatchObject({ title: 'Rain starting in about 15 min', detail: 'Light, on and off until about 11:30 AM.' });
+  });
+  it('does not promise dry weather when the forecast disagrees', () => {
+    expect(say([]).title).toBe('Dry for the next 3 hours');
+    expect(say([], 1, [hour(0, 0), hour(1, 0), hour(2, 60), ...dryDay.slice(3)])).toMatchObject({ title: 'Dry on radar for now', chart: false });
+    expect(say([], 1, [...dryDay.slice(0, 30), hour(30, 55), ...dryDay.slice(31)]).detail).toBe('Next chance: tomorrow afternoon, 55%.');
+    expect(say([], 1, dryDay, { t: NOW - 20 * MIN, text: 'Light Snow', estimated: false } as Now).title).toBe('Light snow reported nearby');
+  });
+  it('names waiting times', () => expect([15, 60, 105].map((m) => wait(m * MIN))).toEqual(['15 min', '1 hr', '1 hr 45 min']));
+
+  const field = (cx: number, cy: number): Field => {
+    const v = new Float32Array(512 * 512).fill(-32);
+    for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const d = Math.hypot((x - cx) / 30, (y - cy) / 14); if (d < 1) v[y * 512 + x] = 50 - d * 25; }
+    return { v, w: 512, h: 512 };
+  };
+  it('follows moving echoes', () => {
+    expect(motion(field(200, 240), field(220, 232), 256, 256)).toEqual({ dx: 20, dy: -8 });
+    expect(motion(field(20, 20), field(30, 20), 256, 256)).toBeNull();
+    expect(sample(field(220, 232), 220, 232, 1, 0.4)).toBeGreaterThan(45);
+    expect(sample(field(220, 232), 400, 400, 3, 0.4)).toBe(0);
+  });
+});
+
+describe('storm totals', () => {
+  const block = (i: number, snow = 0, ice = 0, water = 0): Amount => ({ t: Date.UTC(2026, 11, 25, 12) + i * 6 * HOUR, end: Date.UTC(2026, 11, 25, 18) + i * 6 * HOUR, snow, ice, water });
+  const plan = (set: Record<number, [number, number, number]>): Amount[] => Array.from({ length: 28 }, (_, i) => block(i, ...(set[i] ?? [0, 0, 0])));
+  it('reads forecast blocks of different lengths', () => {
+    expect(validTime('2026-12-25T06:00:00+00:00/P1DT6H')).toEqual([Date.UTC(2026, 11, 25, 6), Date.UTC(2026, 11, 26, 12)]);
+    const a = parseAmounts({ properties: { snowfallAmount: { values: [{ validTime: '2026-12-25T10:00:00+00:00/PT8H', value: 101.6 }] }, quantitativePrecipitation: { values: [{ validTime: '2026-12-25T12:00:00+00:00/PT6H', value: 25.4 }, { validTime: '2026-12-25T18:00:00+00:00/PT6H', value: null }] } } });
+    expect(a.map((x) => [x.snow, x.water])).toEqual([[1, 0], [3, 1], [0, 0]]);
+  });
+  it('adds up one storm and splits it by local day', () => {
+    const s = nextStorm(plan({ 5: [1, 0, 0.1], 6: [2, 0, 0.2], 8: [0.5, 0.02, 0.1] }), NOW, TZ)!;
+    expect(s.what).toBe('Snow and ice');
+    expect(s.snow).toBeCloseTo(3.5);
+    expect(s.days.map((d) => d.key)).toEqual(['2026-12-26', '2026-12-27']);
+    expect(s.days.reduce((a, d) => a + d.snow, 0)).toBeCloseTo(3.5);
+    expect(stormLine(s, NOW, TZ)).toBe('Snow and ice from tomorrow afternoon to Sunday morning');
+  });
+  it('stays quiet for showers and for storms too far off', () => {
+    expect(nextStorm(plan({ 3: [0, 0, 0.2] }), NOW, TZ)).toBeNull();
+    expect(nextStorm(plan({ 20: [6, 0, 0.5] }), NOW, TZ)).toBeNull();
+    expect(nextStorm(plan({ 3: [0, 0, 0.1], 9: [0, 0, 1.2] }), NOW, TZ)).toMatchObject({ what: 'Rain' });
+  });
+  it('names parts of the day', () => {
+    expect([2, 9, 13, 28].map((i) => partOfDay(NOW + i * HOUR, NOW, TZ))).toEqual(['this afternoon', 'this evening', 'tonight', 'tomorrow afternoon']);
+  });
+});
+
+describe('severe storm outlook', () => {
+  it('uses outlook days, moving on once the next one is out', () => {
+    expect(outlookStart(Date.UTC(2026, 11, 25, 16))).toBe(Date.UTC(2026, 11, 25, 12));
+    expect(outlookStart(Date.UTC(2026, 11, 26, 5))).toBe(Date.UTC(2026, 11, 25, 12));
+    expect(outlookStart(Date.UTC(2026, 11, 26, 10))).toBe(Date.UTC(2026, 11, 26, 12));
+  });
+  it('names days and threats', () => {
+    const d = (n: number, threats: RiskDay['threats'] = []): RiskDay => ({ start: Date.UTC(2026, 11, 25 + n, 12), end: Date.UTC(2026, 11, 26 + n, 12), level: 2, threats });
+    expect([0, 1, 2].map((n) => riskDayName(d(n), NOW, TZ))).toEqual(['Today', 'Tomorrow', 'Sun']);
+    expect(riskDayName(d(0), Date.UTC(2026, 11, 26, 7), TZ)).toBe('Overnight');
+    expect(threatLine(d(0, [{ kind: 'hail', p: 0.05 }, { kind: 'wind', p: 0.15 }, { kind: 'tornado', p: 0.02 }]))).toBe('Main threats: damaging wind, large hail and an isolated tornado.');
+    expect(threatLine(d(0))).toBe('');
+  });
+});
+
+describe('UV', () => {
+  const at = (i: number): number => Date.UTC(2026, 6, 1, 5) + i * HOUR; // midnight in Chicago
+  const sun = (peak: number): UvHour[] => Array.from({ length: 48 }, (_, i) => ({ t: at(i), uv: Math.max(0, peak * Math.sin(((i % 24) - 6) / 14 * Math.PI)) * ((i % 24) >= 6 && (i % 24) <= 20 ? 1 : 0) }));
+  it('finds the peak and when to cover up', () => {
+    const d = uvDay(sun(9), at(8), TZ)!;
+    expect(d).toMatchObject({ today: true, advice: 'Cover up or use sunscreen from 8 AM to 6 PM.' });
+    expect(d.peak.t).toBe(at(13));
+    expect(uvDay(sun(9), at(12), TZ)!.advice).toBe('Cover up or use sunscreen until 6 PM.');
+    expect(uvDay(sun(9), at(22), TZ)!.today).toBe(false);
+    expect(uvDay(sun(2), at(8), TZ)!.advice).toContain('No sun protection');
+    expect(uvDay([], at(8), TZ)).toBeNull();
+  });
+  it('names levels on whole numbers', () => expect([2.4, 2.6, 6, 8, 11].map((v) => uvLevel(v).name)).toEqual(['low', 'moderate', 'high', 'very high', 'extreme']));
+});
+
+describe('this year', () => {
+  it('runs from January 1 through yesterday', () => {
+    expect(yearDays(NOW, TZ).length).toBe(358);
+    const newYear = yearDays(Date.UTC(2027, 0, 1, 18), TZ);
+    expect([newYear[0], newYear.length]).toEqual(['2026-01-01', 365]);
+  });
+  it('compares only days that have a figure', () => {
+    const d = (key: string, water: number | null, high = 50): YearDay => ({ key, high, low: high - 20, water, usual: 0.1 });
+    const y = summarize([d('2026-01-30', 1), d('2026-01-31', null), d('2026-02-01', 0.5, 70), d('2026-02-02', 0, 20)]);
+    expect(y.months.map((m) => [m.month, m.water, m.missing])).toEqual([[1, 1, 1], [2, 0.5, 0]]);
+    expect(y.usual).toBeCloseTo(0.3);
+    expect(y).toMatchObject({ wettest: { key: '2026-01-30' }, hottest: { v: 70 }, coldest: { v: 0 } });
+  });
+});
+
+describe('map layers', () => {
+  it('keeps recent, believable readings', () => {
+    const r = (tmpf: number | null, minutes: number, sknt: number | null = 10) => ({ lat: 40, lon: -90, tmpf, sknt, drct: 270, utc_valid: new Date(NOW - minutes * MIN).toISOString() });
+    const list = parseReadings([r(31.6, 10), r(50, 200), r(900, 5), r(null, 5, 0)], NOW);
+    expect(list.map((x) => x.temp)).toEqual([31.6, null, null]);
+    const home = { id: 'a', name: 'A', state: 'IL', lat: 40, lon: -90, tz: TZ };
+    expect(shapes(list, 'temp', home).features.map((f) => f.properties!.icon)).toEqual(['temp:32']);
+    expect(shapes(list, 'wind', home).features.map((f) => f.properties!.icon)).toEqual(['wind:12:90', 'wind:12:90', 'wind:0:']);
+  });
+  it('sees cloud in cold and tinted pixels, not in warm ground', () => expect([cloudiness(120, 120, 120), cloudiness(250, 250, 250), cloudiness(120, 0, 255)]).toEqual([0, 1, 1]));
+});

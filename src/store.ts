@@ -13,6 +13,9 @@ function isCity(c: unknown): c is City {
 /** "Denver 80210" for a zip code, "Denver, CO" for a city. */
 export const placeName = (c: City): string => (c.zip ? `${c.name} ${c.zip}` : `${c.name}, ${c.state}`);
 
+/** Radar and the storm outlook cover the lower 48 states only. */
+export const inLower48 = (c: City): boolean => c.lat > 24 && c.lat < 50 && c.lon > -125.5 && c.lon < -66;
+
 export function parseSaved(raw: string | null): Saved {
   try {
     const j = JSON.parse(raw ?? '') as Partial<Saved>;
@@ -50,7 +53,7 @@ export class Store {
     this.s.cities = this.s.cities.filter((c) => c.id !== id);
     if (this.s.defaultId === id) this.s.defaultId = this.s.cities[0]?.id ?? null;
     if (this.activeId === id) this.activeId = this.s.defaultId;
-    for (const k of ['pt', 'wx', 'air', 'afd', 'hist']) localStorage.removeItem(`${CACHE}${k}.${id}`);
+    for (const k of ['pt', 'wx', 'air', 'afd', 'hist', 'risk', 'year']) localStorage.removeItem(`${CACHE}${k}.${id}`);
     this.commit();
   }
   move(from: number, to: number): void {

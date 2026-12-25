@@ -11,20 +11,21 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
-- **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports
+- **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports, and this year's rain compared with normal
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
-- **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
+- **Today:** current conditions, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, the next 24 hours, and a radar preview
 - **Daily:** 7-day forecast
 - **Hourly:** about 6 days, hour by hour
-- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
 ## Limits
 
 - It cannot alert you when it is closed. Keep emergency alerts turned on in your phone settings.
 - Forecast radar shows the general pattern, not exact storm positions.
-- Radar covers the lower 48 states.
+- Rain timing follows radar echoes. It works best for organized storms and usually misses ones that pop up suddenly.
+- Radar, rain timing and the severe storm outlook cover the lower 48 states.
 - Air quality numbers are model estimates for a wide area and can miss local smoke.
 
 Your cities are stored only on your phone. They are never in this repository.
@@ -46,9 +47,9 @@ npm run build
 
 ## Data
 
-- [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics and HRRR model images
+- [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics, HRRR model and GOES satellite images, station readings, storm outlooks and daily records
 - [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
-- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search and air quality, using CAMS data
+- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search, air quality and UV, using CAMS data
 - [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau: city names and zip code locations
 - [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)
 

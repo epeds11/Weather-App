@@ -3,9 +3,10 @@ import { GAUGE_MILES, SNOW_MILES, inches, total, type HistDay, type History, typ
 import { UI, weatherIcon } from '../icons';
 import type { City } from '../store';
 import { ago, longDate, weekday } from '../time';
-import { card, deg } from './common';
+import type { Mark, Year } from '../year';
+import { card, deg, skeleton } from './common';
 
-let span: 7 | 30 = 7;
+let span: 7 | 30 | 365 = 7;
 const openDays = new Set<string>();
 const noon = (k: string): number => Date.parse(`${k}T12:00:00Z`);
 const shortDate = (k: string): string => longDate(noon(k), 'UTC').replace(/^\w+, /, '');
@@ -37,9 +38,56 @@ function commonest(days: HistDay[]): Place | null {
   return days.reduce<Place | null>((a, d) => (d.gauge && (!a || n.get(d.gauge.name)! > n.get(a.name)!) ? d.gauge : a), null);
 }
 
-export function historyView(city: City, x: History): HTMLElement {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function monthChart(y: Year): HTMLElement {
+  const top = STEPS.find((s) => s >= Math.max(...y.months.map((m) => Math.max(m.water, m.usual ?? 0)))) ?? 100;
+  const root = h('div');
+  const draw = (n: number): void => {
+    const sel = y.months.find((m) => m.month === n);
+    root.replaceChildren(
+      y.usual === null ? '' : h('p', { cls: 'key fine' }, h('i'), 'This year', h('i', { cls: 'line' }), 'Usual'),
+      h('div', { cls: 'chart hist' },
+        h('div', { cls: 'grid', 'aria-hidden': 'true' }, [top, top / 2, 0].map((v) => h('span', { style: `bottom:${(v / top) * 100}%` }, h('em', null, String(v))))),
+        h('div', { cls: 'cols' }, MONTHS.map((name, i) => {
+          const m = y.months.find((q) => q.month === i + 1);
+          return h('button', { cls: `col${m && m === sel ? ' on' : ''}`, disabled: !m, 'aria-pressed': String(!!m && m === sel), 'aria-label': m ? `${name}, ${m.water.toFixed(2)} inches` : name, onclick: () => draw(i + 1) },
+            h('span', { cls: 'plot' }, m && m.water >= 0.01 ? h('i', { style: `height:${Math.max(1.5, (m.water / top) * 100)}%;--c:var(--blue)` }) : null, m && m.usual !== null ? h('u', { style: `bottom:${(m.usual / top) * 100}%` }) : null),
+            h('span', { cls: 'tick' }, name[0]!));
+        }))),
+      h('p', { cls: 'fine center', 'aria-live': 'polite' }, sel ? `${MONTHS[n - 1]!}: ${sel.water.toFixed(2)} in${sel.usual === null ? '' : `, usual ${sel.usual.toFixed(2)} in`}` : ''));
+  };
+  draw(y.months[y.months.length - 1]!.month);
+  return root;
+}
+
+function yearCards(y: Year): (HTMLElement | null)[] {
+  const off = y.usual === null ? 0 : y.water - y.usual;
+  const about = y.usual !== null && Math.abs(off) < Math.max(0.25, y.usual * 0.03);
+  const mark = (name: string, m: Mark | null, text: (v: number) => string): HTMLElement | null => m && h('div', null, h('dt', null, name), h('dd', null, text(m.v), h('small', null, ` ${shortDate(m.key)}`)));
+  const days = y.months.length ? y.gaugeDays : 0;
+  const source = !y.gridded ? 'Measured at the nearest airport and rain gauge.' : y.gauge ? `Measured at rain gauges on ${days} ${days === 1 ? 'day' : 'days'}, mostly one ${away(y.gauge)}. Other days are estimated from radar.` : `Estimated from radar, since no reliable rain gauge within ${GAUGE_MILES} miles is reporting.`;
+  return [
+    card(`Jan 1 to ${shortDate(y.end)}, ${y.year}`,
+      h('div', { cls: 'totals two' }, h('div', null, h('span', null, 'Rain*'), h('b', null, y.water.toFixed(1), h('small', null, ' in'))), y.usual === null ? null : h('div', null, h('span', null, 'Usual by now'), h('b', null, y.usual.toFixed(1), h('small', null, ' in')))),
+      y.usual === null ? null : h('p', { cls: 'lead' }, about ? 'About as wet as usual' : `${Math.abs(off).toFixed(1)} in ${off < 0 ? 'drier' : 'wetter'} than usual`),
+      h('p', { cls: 'fine' }, `*Includes melted snow. ${source}${y.missing ? ` ${y.missing} ${y.missing === 1 ? 'day is' : 'days are'} missing.` : ''}`)),
+    card('Month by month, inches', monthChart(y)),
+    y.hottest || y.coldest ? card('Standouts', h('dl', { cls: 'facts one' }, mark('Wettest day', y.wettest, (v) => `${v.toFixed(2)} in`), mark('Hottest', y.hottest, deg), mark('Coldest', y.coldest, deg))) : null,
+  ];
+}
+
+export interface YearState { data: Year | null; failed: boolean; ask: () => void }
+
+export function historyView(city: City, x: History, year: YearState): HTMLElement {
   const root = h('div', { cls: 'view plain' });
   const draw = (): void => {
+    const seg = h('div', { cls: 'seg three', role: 'group', 'aria-label': 'How far back' }, ([7, 30, 365] as const).map((n) => h('button', { cls: n === span ? 'on' : '', 'aria-pressed': String(n === span), onclick: () => { span = n; draw(); } }, n === 7 ? 'Week' : n === 30 ? 'Month' : 'This year')));
+    if (span === 365) {
+      year.ask(); // does nothing when this year is already loaded and current
+      root.replaceChildren(h('h1', null, 'Past weather'), seg, ...(year.data ? yearCards(year.data).filter((e): e is HTMLElement => e !== null) : year.failed ? [card('This year', h('p', { cls: 'fine' }, 'This year\'s records are not responding right now. Tap Updated at the top to try again.'))] : [skeleton()]));
+      return;
+    }
     const days = x.days.slice(-span);
     const water = total(days, 'water'), snow = total(days, 'snow'), ice = total(days, 'ice');
     const temps = days.filter((d) => d.high !== null && d.low !== null);
@@ -79,7 +127,7 @@ export function historyView(city: City, x: History): HTMLElement {
 
     root.replaceChildren(...[
       h('h1', null, 'Past weather'),
-      h('div', { cls: 'seg', role: 'group', 'aria-label': 'How far back' }, ([7, 30] as const).map((n) => h('button', { cls: n === span ? 'on' : '', 'aria-pressed': String(n === span), onclick: () => { span = n; draw(); } }, n === 7 ? 'Past week' : 'Past month'))),
+      seg,
       card(`${shortDate(days[0]!.key)} to ${shortDate(days[days.length - 1]!.key)}`,
         h('div', { cls: 'totals' }, stat('Rain*', water, 2, '--'), stat('Snow', snow, 1, '--'), stat('Ice', ice, 2, '--')),
         h('p', { cls: 'fine' }, `*Includes melted snow. ${how}${usual !== null ? ` Usual for these dates: ${usual.toFixed(2)} in.` : ''} ${gaps}`),
