@@ -123,6 +123,11 @@ describe('UV', () => {
 });
 
 describe('this year', () => {
+  it('averages highs and lows by month, next to what is usual', () => {
+    const d = (key: string, high: number | null, usualHigh: number | null = 40): YearDay => ({ key, high, low: high === null ? null : high - 20, water: 0, usual: 0, snow: 0, usualHigh, usualLow: usualHigh === null ? null : 20 });
+    const { months } = summarize([d('2026-01-01', 30), d('2026-01-02', 50), d('2026-01-03', null), d('2026-02-01', 60, null), d('2026-03-01', null)]);
+    expect(months.map((m) => m.temps)).toEqual([{ high: 40, low: 20, usualHigh: 40, usualLow: 20 }, { high: 60, low: 40, usualHigh: null, usualLow: null }, null]);
+  });
   it('runs from January 1 through yesterday', () => {
     expect(yearDays(NOW, TZ).length).toBe(358);
     const newYear = yearDays(Date.UTC(2027, 0, 1, 18), TZ);

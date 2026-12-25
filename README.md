@@ -11,7 +11,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
-- **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports, and this year's rain compared with normal and snowfall by month
+- **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, radar, observers and airports, and this year's rain compared with normal and snowfall by month, plus a graph of highs and lows next to what is usual
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
 - **Today:** current conditions over a moving sky that matches the weather and turns orange and pink at sunrise and sunset, how today compares with yesterday, the next big change ahead, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, a sun and moon card, the next 24 hours, and a radar preview

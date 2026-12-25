@@ -285,6 +285,12 @@ thead th { color: var(--dim); }
 .totals .ico { margin: -2px 0 2px -5px; }
 .totals b { font-size: 26px; line-height: 1.2; white-space: nowrap; }
 .totals small { font-size: 14px; font-weight: 400; color: var(--dim); }
+.chart.temps .plot i { position: absolute; left: max(1px, calc(50% - 7px)); right: max(1px, calc(50% - 7px)); width: auto; border-radius: 4px; }
+.chart.temps .plot s { position: absolute; left: 0; right: 0; background: #2c3f63; }
+.key .heat { background: linear-gradient(0deg, #4db5ff, #ffc93f); }
+.key .band { background: #2c3f63; margin-left: 12px; }
+.picked { color: var(--dim); font-size: 14px; text-align: center; text-wrap: balance; }
+.picked b { color: #fff; font-size: 20px; white-space: nowrap; }
 .chart-title { font-size: 14px; color: var(--dim); font-weight: 600; margin-top: 6px; }
 .card > div + div > .chart-title { margin-top: 18px; }
 .chart.hist .plot, .chart.hist .grid { height: 110px; }

@@ -1,9 +1,10 @@
 import { h, svg } from '../dom';
 import { GAUGE_MILES, SNOW_MILES, inches, total, type HistDay, type History, type Place } from '../history';
+import { tempStops } from '../colors';
 import { UI, weatherIcon } from '../icons';
 import type { City } from '../store';
 import { ago, longDate, weekday } from '../time';
-import type { Mark, Month, Year } from '../year';
+import type { Mark, Month, Temps, Year } from '../year';
 import { card, deg, skeleton } from './common';
 
 let span: 7 | 30 | 365 = 7;
@@ -12,6 +13,9 @@ const noon = (k: string): number => Date.parse(`${k}T12:00:00Z`);
 const shortDate = (k: string): string => longDate(noon(k), 'UTC').replace(/^\w+, /, '');
 const away = (p: Place): string => (p.miles < 1 ? 'under a mile away' : `${Math.round(p.miles)} ${Math.round(p.miles) === 1 ? 'mile' : 'miles'} away`);
 const STEPS = [0.2, 0.5, 1, 2, 3, 4, 6, 10, 20, 30, 50, 100];
+
+/** The date and amount for the bar that was tapped. */
+const picked = (when: string, amount: string, note = ''): HTMLElement => h('p', { cls: 'picked', 'aria-live': 'polite' }, `${when}: `, h('b', null, amount), note);
 
 function chart(title: string, days: HistDay[], k: 'water' | 'snow', places: 1 | 2, guessed: (d: HistDay) => boolean = () => false): HTMLElement {
   const top = STEPS.find((s) => s >= Math.max(...days.map((d) => d[k] ?? 0)))!;
@@ -24,12 +28,41 @@ function chart(title: string, days: HistDay[], k: 'water' | 'snow', places: 1 | 
         h('div', { cls: 'grid', 'aria-hidden': 'true' }, [top, top / 2, 0].map((v) => h('span', { style: `bottom:${(v / top) * 100}%` }, h('em', null, String(v))))),
         h('div', { cls: 'cols' }, days.map((d, i) => h('button', { cls: `col${d === sel ? ' on' : ''}`, 'aria-pressed': String(d === sel), 'aria-label': `${longDate(noon(d.key), 'UTC')}, ${inches(d[k], places)}`, onclick: () => draw(d) },
           h('span', { cls: 'plot' }, d[k] ? h('i', { style: `height:${Math.max(1.5, (d[k]! / top) * 100)}%;--c:var(--blue)` }) : null),
-          h('span', { cls: 'tick' }, days.length <= 7 ? weekday(noon(d.key), 'UTC') : (days.length - 1 - i) % 7 === 0 ? shortDate(d.key) : ''))))),
-      h('p', { cls: 'fine center', 'aria-live': 'polite' }, `${longDate(noon(sel.key), 'UTC')}: ${inches(sel[k], places)}${sel[k] !== null && guessed(sel) ? ' (estimated)' : ''}`));
+          h('span', { cls: 'tick' }, tick(days, i)))))),
+      picked(longDate(noon(sel.key), 'UTC'), inches(sel[k], places), sel[k] !== null && guessed(sel) ? ' (estimated)' : ''));
   };
   draw(best);
   return root;
 }
+
+interface TempBar { name: string; tick: string; t: Temps | null }
+/** Bars from low to high, colored by temperature, over a band that shows what is usual. Opens on the latest. */
+function tempChart(bars: TempBar[]): HTMLElement {
+  const all = bars.flatMap(({ t }) => (t ? [t.high, t.low, t.usualHigh ?? t.high, t.usualLow ?? t.low] : []));
+  const lowest = Math.min(...all), highest = Math.max(...all);
+  const step = [10, 20, 30, 40].find((s) => Math.ceil(highest / s) - Math.floor(lowest / s) <= 4) ?? 50;
+  const bottom = Math.floor(lowest / step) * step, top = Math.max(bottom + step, Math.ceil(highest / step) * step);
+  const at = (v: number): number => ((v - bottom) / (top - bottom)) * 100;
+  const between = (low: number, high: number): string => `bottom:${at(low).toFixed(1)}%;top:${(100 - at(high)).toFixed(1)}%`;
+  const both = (high: number, low: number): string => `${deg(high)} / ${deg(low)}`;
+  const usual = (t: Temps): string => (t.usualHigh === null || t.usualLow === null ? '' : both(t.usualHigh, t.usualLow));
+  const root = h('div');
+  const draw = (sel: TempBar): void => {
+    root.replaceChildren(
+      bars.some(({ t }) => t && usual(t)) ? h('p', { cls: 'key fine' }, h('i', { cls: 'heat' }), 'Low to high', h('i', { cls: 'band' }), 'Usual') : '',
+      h('div', { cls: 'chart hist temps' },
+        h('div', { cls: 'grid', 'aria-hidden': 'true' }, Array.from({ length: (top - bottom) / step + 1 }, (_, i) => bottom + i * step).map((v) => h('span', { style: `bottom:${at(v)}%` }, h('em', null, deg(v))))),
+        h('div', { cls: 'cols' }, bars.map((b) => h('button', { cls: `col${b === sel ? ' on' : ''}`, disabled: !b.t, 'aria-pressed': String(b === sel), 'aria-label': b.t ? `${b.name}, high ${deg(b.t.high)}, low ${deg(b.t.low)}` : b.name, onclick: () => draw(b) },
+          h('span', { cls: 'plot' }, b.t && usual(b.t) ? h('s', { style: between(b.t.usualLow!, b.t.usualHigh!) }) : null,
+            b.t ? h('i', { style: `${between(b.t.low, b.t.high)};background:linear-gradient(0deg,${tempStops(b.t.low, b.t.high).map(([p, c]) => `${c} ${Math.round(p * 100)}%`).join(',')})` }) : null),
+          h('span', { cls: 'tick' }, b.tick))))),
+      picked(sel.name, both(sel.t!.high, sel.t!.low)),
+      usual(sel.t!) ? h('p', { cls: 'fine center' }, `Usual ${usual(sel.t!)}`) : '');
+  };
+  draw(bars.filter((b) => b.t).at(-1)!);
+  return root;
+}
+const tick = (days: HistDay[], i: number): string => (days.length <= 7 ? weekday(noon(days[i]!.key), 'UTC') : (days.length - 1 - i) % 7 === 0 ? shortDate(days[i]!.key) : '');
 
 /** The gauge behind most of these days. */
 function commonest(days: HistDay[]): Place | null {
@@ -58,7 +91,7 @@ function monthChart(y: Year, k: 'water' | 'snow'): HTMLElement {
             h('span', { cls: 'plot' }, m && m[k] >= 0.01 ? h('i', { style: `height:${Math.max(1.5, (m[k] / top) * 100)}%;--c:var(--blue)` }) : null, m && usual(m) !== null ? h('u', { style: `bottom:${(usual(m)! / top) * 100}%` }) : null),
             h('span', { cls: 'tick' }, name[0]!));
         }))),
-      h('p', { cls: 'fine center', 'aria-live': 'polite' }, sel ? `${MONTHS[n - 1]!}: ${sel[k].toFixed(places)} in${usual(sel) === null ? '' : `, usual ${usual(sel)!.toFixed(2)} in`}` : ''));
+      sel ? picked(MONTHS[n - 1]!, `${sel[k].toFixed(places)} in`, usual(sel) === null ? '' : `, usual ${usual(sel)!.toFixed(2)} in`) : '');
   };
   // Snow opens on its biggest month, since the latest is often bare.
   draw((k === 'snow' ? y.months.reduce((a, m) => (m.snow > a.snow ? m : a)) : y.months[y.months.length - 1]!).month);
@@ -91,6 +124,7 @@ function yearCards(y: Year): (HTMLElement | null)[] {
       h('p', { cls: 'fine' }, `*Includes melted snow. ${source}${y.missing ? ` ${y.missing} ${y.missing === 1 ? 'day is' : 'days are'} missing.` : ''}`)),
     card('Rain and melted snow by month, inches', monthChart(y, 'water')),
     yearSnowCard(y),
+    y.months.some((m) => m.temps) ? card('Average high and low by month', tempChart(MONTHS.map((name, i) => ({ name, tick: name[0]!, t: y.months.find((m) => m.month === i + 1)?.temps ?? null })))) : null,
     y.hottest || y.coldest ? card('Standouts', h('dl', { cls: 'facts one' }, mark('Wettest day', y.wettest, (v) => `${v.toFixed(2)} in`), mark('Hottest', y.hottest, deg), mark('Coldest', y.coldest, deg))) : null,
   ];
 }
@@ -152,6 +186,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
         h('p', { cls: 'fine' }, `Snowfall is new snow as it fell. *Rain includes melted snow. ${how}${usual !== null ? ` Usual for these dates: ${usual.toFixed(2)} in.` : ''} ${gaps}`),
         temps.length ? h('dl', { cls: 'facts' }, [['Warmest', temps.reduce((a, d) => (d.high! > a.high! ? d : a)), 'high'], ['Coldest', temps.reduce((a, d) => (d.low! < a.low! ? d : a)), 'low']].map(([k, d, f]) => h('div', null, h('dt', null, k as string), h('dd', null, deg((d as HistDay)[f as 'high' | 'low']!), h('small', null, ` ${shortDate((d as HistDay).key)}${f === 'low' ? ' night' : ''}`))))) : null),
       water.sum || snow.sum ? card('Day by day', snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null, water.sum ? chart('Rain and melted snow, inches', days, 'water', 2, (d) => x.gridded && !d.gauge) : null) : null,
+      temps.length ? card('High and low temperatures', tempChart(days.map((d, i) => ({ name: longDate(noon(d.key), 'UTC'), tick: tick(days, i), t: d.high === null || d.low === null ? null : { high: d.high, low: d.low, usualHigh: d.usualHigh, usualLow: d.usualLow } })))) : null,
       h('section', { cls: 'card list' }, [...days].reverse().map(row)),
       x.partial ? null : card('Where these numbers come from', h('ul', { cls: 'credits' },
         h('li', null, x.gridded ? `Temperature: worked out for ${city.zip ? 'your zip code' : 'the city center'} from nearby weather stations. Each day's low is from the night that followed.` : x.waterFrom ? `Rain and temperature: measured at ${x.waterFrom.name}, ${away(x.waterFrom)}, with rain from a nearby observer when there is one. Each day's low is from the night that followed.` : 'Rain and temperature: unavailable.'),

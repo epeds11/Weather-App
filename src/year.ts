@@ -4,8 +4,9 @@ import { IEM, getJson } from './net';
 import { readCache, writeCache, type City } from './store';
 import { HOUR, dayKey } from './time';
 
-/** Rain and melted snow for one month. `usual` covers the same days as `water`. */
-export interface Month { month: number; water: number; usual: number | null; missing: number; /** New snow, before melting. */ snow: number }
+/** One month. `water` is rain and melted snow, and `usual` covers the same days. `temps` are daily highs and lows, averaged. */
+export interface Month { month: number; water: number; usual: number | null; missing: number; /** New snow, before melting. */ snow: number; temps: Temps | null }
+export interface Temps { high: number; low: number; usualHigh: number | null; usualLow: number | null }
 export interface Mark { key: string; v: number }
 export interface Year {
   v: number; at: number; year: number; end: string; months: Month[]; water: number; usual: number | null; missing: number;
@@ -20,7 +21,7 @@ export interface Year {
   /** NOAA's estimates by morning. Old ones no longer change, so they are asked for only once. */
   noaa: Record<string, number>;
 }
-export interface YearDay { key: string; high: number | null; low: number | null; water: number | null; usual: number | null; snow: number | null }
+export interface YearDay { key: string; high: number | null; low: number | null; water: number | null; usual: number | null; snow: number | null; usualHigh?: number | null; usualLow?: number | null }
 
 /** January 1 through yesterday. On January 1 that is still all of last year. */
 export function yearDays(now: number, tz: string): string[] {
@@ -30,12 +31,20 @@ export function yearDays(now: number, tz: string): string[] {
   return out;
 }
 
+function averages(days: YearDay[]): Temps | null {
+  const known = days.filter((d) => d.high !== null && d.low !== null);
+  if (!known.length) return null;
+  const mean = (f: (d: YearDay) => number): number => known.reduce((a, d) => a + f(d), 0) / known.length;
+  const usual = known.every((d) => d.usualHigh != null && d.usualLow != null);
+  return { high: mean((d) => d.high!), low: mean((d) => d.low!), usualHigh: usual ? mean((d) => d.usualHigh!) : null, usualLow: usual ? mean((d) => d.usualLow!) : null };
+}
+
 export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usual' | 'missing' | 'wettest' | 'hottest' | 'coldest' | 'snow' | 'snowiest' | 'snowMissing'> {
   const months: Month[] = [];
   for (const d of days) {
     const n = Number(d.key.slice(5, 7));
     let m = months[months.length - 1];
-    if (m?.month !== n) months.push((m = { month: n, water: 0, usual: 0, missing: 0, snow: 0 }));
+    if (m?.month !== n) months.push((m = { month: n, water: 0, usual: 0, missing: 0, snow: 0, temps: averages(days.filter((x) => x.key.slice(0, 7) === d.key.slice(0, 7))) }));
     if (d.water === null) m.missing++; else m.water += d.water;
     m.snow += d.snow ?? 0;
     // Days without a figure are left out of the usual amount as well, so the two stay comparable.
@@ -50,7 +59,7 @@ export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usu
   };
 }
 
-const FORM = 2;
+const FORM = 3;
 export const cachedYear = (city: City): Year | null => { const y = readCache<Year>(`year.${city.id}`); return y?.v === FORM ? y : null; };
 export const yearIsCurrent = (y: Year, city: City, now = Date.now()): boolean => y.end === shift(dayKey(now, city.tz), -1) && y.snowState === 'ready' && now - y.at < 6 * HOUR;
 
@@ -77,7 +86,7 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
         for (const g of j.data) {
           const d = days.get(g.date);
           if (!d) continue;
-          Object.assign(d, { high: g.daily_high_f, low: g.daily_low_f, usual: g.climate_daily_precip_in });
+          Object.assign(d, { high: g.daily_high_f, low: g.daily_low_f, usual: g.climate_daily_precip_in, usualHigh: g.climate_daily_high_f, usualLow: g.climate_daily_low_f });
           estimate.set(g.date, g.mrms_precip_in ?? g.daily_precip_in);
         }
       } else {
@@ -108,7 +117,7 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
   const main = [...count.values()].sort((a, b) => b.n - a.n)[0]?.from ?? null;
   const result = (snow: Pick<Year, 'snowState' | 'snowFrom' | 'snowObservers' | 'snowEstimated' | 'noaa'>): Year =>
     ({ v: FORM, at: Date.now(), year: Number(first.slice(0, 4)), end: last, ...summarize([...days.values()]), gaugeDays: got.size, gauge: main, gridded, ...snow });
-  const none = { snowFrom: null, snowObservers: 0, snowEstimated: 0, noaa: cachedYear(city)?.noaa ?? {} };
+  const none = { snowFrom: null, snowObservers: 0, snowEstimated: 0, noaa: readCache<Year>(`year.${city.id}`)?.noaa ?? {} }; // still good when the rest of what is saved is from an older version
   onPartial(result({ ...none, snowState: 'loading' }));
   const month = await recent();
   for (const x of month) { const d = days.get(x.key); if (d && x.water !== null) d.water = x.water < 0.005 ? 0 : x.water; }
