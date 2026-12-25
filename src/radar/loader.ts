@@ -1,12 +1,12 @@
 import { tilesAllowed } from '../gate';
-import { getJson } from '../net';
 import { HOUR, MIN } from '../time';
 import { decode } from './decoder';
 import type { Image } from './layer';
 import type { TypeSource } from './observed';
-import { RUN_URL, buildTimeline, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
+import { expectedRun, findRun } from './run';
+import { buildTimeline, fcstPicture, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
 
-const MAX_REQUESTS = 6;
+const MAX_REQUESTS = 6; // as many as a browser opens to this server
 const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
 const MAX_IMAGES = 14; // decoded frames kept, about 1 MB each on a phone
 
@@ -39,6 +39,8 @@ export class RadarLoader {
   private queue: (() => void)[] = [];
   private seq = 0;
   private gen = 0;
+  /** Off when the server stops giving whole pictures, and tiles are used instead. */
+  private pictures = true;
   private onlyNow = true;
   private at = this.timeline.latest;
 
@@ -51,16 +53,19 @@ export class RadarLoader {
   }
   isMissing(f: Frame): boolean { return this.missing.has(f.t); }
 
-  /** Finds the newest finished model run. The time comes from the server, so any publishing delay is allowed for. */
+  /** Finds the newest finished model run and loads what is new. The time comes from the server, so any publishing delay is allowed for. */
   async refresh(): Promise<void> {
+    const n = ++this.asks;
+    const { run, late } = await findRun();
+    if (n !== this.asks) return;
+    // Without an answer, start on the run that should be there. Frames fall back to older runs if it is not.
+    if (run === null) void late.then((r) => { if (r && r !== this.run && n === this.asks) void this.renew(r); });
+    await this.renew(run ?? Math.max(this.run ?? 0, expectedRun(Date.now())));
+  }
+  private asks = 0;
+  private async renew(run: number): Promise<void> {
     const prev = this.run;
-    try {
-      const j = await getJson<{ model_init_utc: string }>(RUN_URL, { cache: 'no-cache' });
-      const t = Date.parse(j.model_init_utc);
-      if (Number.isFinite(t)) this.run = t;
-    } catch {
-      this.run ??= floorTo(Date.now(), HOUR) - 2 * HOUR; // a guess; frames fall back to older runs if it is wrong
-    }
+    this.run = run;
     this.timeline = buildTimeline(Date.now());
     const keep = new Set(this.timeline.frames.map((f) => f.t));
     const kinds = new Map(this.timeline.frames.map((f) => [f.t, f.kind]));
@@ -116,10 +121,11 @@ export class RadarLoader {
     list = list.filter((f) => !this.ready.has(f.t));
     if (this.onlyNow && this.ready.has(tl.latest)) list = [];
     let errors = 0;
+    const enough = this.onlyNow ? 4 : MAX_REQUESTS + 2; // one hiccup can fail everything under way at once
     let next = 0;
-    // Two frames at a time keeps the order meaningful while tiles still download in parallel.
+    // Downloads wait in one line, so frames still arrive in order while the line never runs empty.
     const lane = async (): Promise<void> => {
-      while (next < list.length && gen === this.gen && errors < 4) {
+      while (next < list.length && gen === this.gen && errors < enough) {
         const f = list[next++]!;
         try {
           const got = await this.fetchFrame(f, grid, signal);
@@ -136,19 +142,31 @@ export class RadarLoader {
         this.onChange();
       }
     };
-    await Promise.all(this.onlyNow ? [lane()] : [lane(), lane()]);
+    await Promise.all(Array.from({ length: this.onlyNow ? 1 : MAX_REQUESTS }, lane));
     if (gen !== this.gen) return;
     this.settled = !this.onlyNow;
-    this.offline = errors >= 4 || (this.ready.size === 0 && list.length > 0);
+    this.offline = errors >= enough || (this.ready.size === 0 && list.length > 0);
     this.trim();
     this.onChange();
   }
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<Loaded> {
-    const run = this.run!;
-    if (f.kind === 'fcst') return { blobs: await this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(f.t, run - n * HOUR, k)), grid, signal), source: null }; // older runs fill gaps in the newest
-    const [blobs, source] = await Promise.all([this.fetchSet([(k) => obsUrl(f.t, k)], grid, signal), this.fetchTypes(f.t, grid, signal)]);
+    if (f.kind === 'fcst') return { blobs: await this.fetchModel(f.t, this.run!, grid, signal), source: null };
+    const [blobs, source] = await Promise.all([Promise.all(tilesOf(grid).map((k) => this.fetchTile(obsUrl(f.t, k), signal))), this.fetchTypes(f.t, grid, signal)]);
     return { blobs, source };
+  }
+
+  /** One forecast frame. Older runs fill gaps in the newest. */
+  private async fetchModel(t: number, run: number, grid: Grid, signal: AbortSignal): Promise<(Blob | null)[]> {
+    const whole = this.pictures ? fcstPicture(t, run, grid) : null;
+    if (whole) {
+      try { return [await this.fetchTile(whole, signal)]; } catch { signal.throwIfAborted(); }
+    }
+    const newest = (k: Tile): string | null => fcstUrl(t, run, k);
+    const tiles = await this.fetchSet([newest, ...[1, 2, 3].map((n) => (k: Tile) => fcstUrl(t, run - n * HOUR, k))], grid, signal);
+    // The newest run was there after all, so it is the picture service that is not answering.
+    if (whole && this.tiles.has(newest(tilesOf(grid)[0]!)!)) this.pictures = false;
+    return tiles;
   }
 
   /** Finds out what was falling at a past time. Null when neither source answers, and the frame then shows strength only. */
@@ -157,11 +175,11 @@ export class RadarLoader {
     let model = this.modelTypes.get(slot);
     if (!model) {
       const run = Math.min(this.run!, floorTo(slot, HOUR) - HOUR);
-      model = this.fetchSet([0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(slot, run - n * HOUR, k)), grid, signal).catch(() => { this.modelTypes.delete(slot); return null; });
+      model = this.fetchModel(slot, run, grid, signal).catch(() => { this.modelTypes.delete(slot); return null; });
       this.modelTypes.set(slot, model);
     }
     const { url, old } = noaaUrl(t, Date.now(), grid);
-    const [m, noaa] = await Promise.all([model, this.fetchTile(url, signal).catch(() => null)]);
+    const [m, noaa] = await Promise.all([model, this.fetchTile(url, signal, true).catch(() => null)]);
     signal.throwIfAborted();
     return m || noaa ? { noaa, model: m, old, z: grid.z } : null;
   }
@@ -184,13 +202,16 @@ export class RadarLoader {
     throw new Missing();
   }
 
-  private async fetchTile(url: string, signal: AbortSignal): Promise<Blob> {
+  /** NOAA is a different server, so its pictures do not wait behind Iowa State's tiles. */
+  private async fetchTile(url: string, signal: AbortSignal, elsewhere = false): Promise<Blob> {
     const hit = this.tiles.get(url);
     if (hit) { this.tiles.delete(url); this.tiles.set(url, hit); return hit; }
-    if (this.active >= MAX_REQUESTS) await new Promise<void>((r) => this.queue.push(r));
-    this.active++;
+    if (!elsewhere) {
+      if (this.active >= MAX_REQUESTS) await new Promise<void>((r) => this.queue.push(r));
+      this.active++;
+    }
     try {
-      await tilesAllowed();
+      if (!elsewhere) await tilesAllowed();
       signal.throwIfAborted();
       const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : signal };
       let r: Response;
@@ -206,8 +227,10 @@ export class RadarLoader {
       this.tiles.set(url, b);
       return b;
     } finally {
-      this.active--;
-      this.queue.shift()?.();
+      if (!elsewhere) {
+        this.active--;
+        this.queue.shift()?.();
+      }
     }
   }
 

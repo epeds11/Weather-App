@@ -10,10 +10,12 @@ import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, nightLows,
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
+import { Player } from '../src/radar/player';
+import { expectedRun } from '../src/radar/run';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
 import { readFileSync } from 'node:fs';
-import { RAMP_ROWS, TYPES, buildInverse, buildTypeInverse, dbzToIndex, rampPixels } from '../src/radar/palette';
-import { noaaUrl, bracket, buildTimeline, covers, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
+import { RAMP_ROWS, TYPES, dbzToIndex, rampPixels, strengthTable, typeTable } from '../src/radar/palette';
+import { noaaUrl, bracket, buildTimeline, covers, fcstPicture, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
 
 const NOW = Date.UTC(2026, 11, 25, 17, 7); // 12:07 PM in New York
 const TZ = 'America/New_York';
@@ -71,11 +73,11 @@ describe('radar timeline', () => {
 
 describe('radar colors', () => {
   it('turns every table color back into its own intensity', () => {
-    const inv = buildInverse();
+    const inv = strengthTable();
     let off = 0;
     for (let i = 1; i < 256; i++) {
       const n = parseInt(N0Q_TABLE.slice(i * 6, i * 6 + 6), 16);
-      off = Math.max(off, Math.abs(inv[((n >> 18) << 12) | (((n >> 10) & 63) << 6) | ((n >> 2) & 63)]! - i));
+      off = Math.max(off, Math.abs(inv.at(((n >> 18) << 12) | (((n >> 10) & 63) << 6) | ((n >> 2) & 63)) - i));
     }
     expect(off).toBeLessThanOrEqual(3); // 1.5 dBZ, too small to see
   });
@@ -88,12 +90,12 @@ describe('radar colors', () => {
 
 describe('rain and snow colors', () => {
   it('reads type and strength back from every official color', () => {
-    const inv = buildTypeInverse();
+    const inv = typeTable();
     TYPES.forEach(({ source }, t) => {
       expect(source).toHaveLength(22 * 6);
       for (let k = 2; k < 22; k++) { // the server never draws below 5 dBZ
         const n = parseInt(source.slice(k * 6, k * 6 + 6), 16);
-        const v = inv[((n >> 18) << 12) | (((n >> 10) & 63) << 6) | ((n >> 2) & 63)]!;
+        const v = inv.at(((n >> 18) << 12) | (((n >> 10) & 63) << 6) | ((n >> 2) & 63));
         expect([source.slice(k * 6, k * 6 + 6), v >> 8]).toEqual([source.slice(k * 6, k * 6 + 6), t + 1]);
         expect(Math.abs((v & 255) - dbzToIndex(k * 2.5 + 1.25))).toBeLessThanOrEqual(5);
       }
@@ -103,6 +105,16 @@ describe('rain and snow colors', () => {
     const r = rampPixels();
     expect(r).toHaveLength(RAMP_ROWS * 1024);
     expect(r.slice(1024, 2048)).toEqual(r.slice(0, 1024));
+  });
+  it('expects a forecast run about two hours after it starts', () => {
+    const at = (h: number, m: number): number => Date.UTC(2026, 11, 25, h, m);
+    expect([expectedRun(at(20, 5)), expectedRun(at(20, 15)), expectedRun(at(1, 0))]).toEqual([at(17, 0), at(18, 0), at(-2, 0)]);
+  });
+  it('asks for a whole forecast picture of the same area, run and minute', () => {
+    const run = Date.UTC(2026, 11, 25, 6), g = { z: 6, x0: 0, y0: 0, nx: 64, ny: 32 };
+    const u = new URL(fcstPicture(run + 3.5 * HOUR, run, g)!).searchParams;
+    expect(['year', 'month', 'day', 'hour', 'f', 'WIDTH', 'HEIGHT', 'BBOX'].map((k) => u.get(k))).toEqual(['2026', '12', '25', '06', '0210', '16384', '8192', '-20037508.34,0.00,20037508.34,20037508.34']);
+    expect([fcstPicture(run - HOUR, run, g), fcstPicture(run + 18.25 * HOUR, run, g), fcstPicture(run + 7 * MIN, run, g), fcstPicture(run + HOUR, run, { ...g, z: 5 })]).toEqual([null, null, null, null]);
   });
   it('asks for forecast tiles that carry the type', () => expect(fcstUrl(HOUR * 5, 0, { z: 4, x: 3, y: 5 })).toContain('REFP-F0300'));
 });
@@ -335,4 +347,25 @@ describe('other logic', () => {
     expect(condition('', 'Partly Cloudy')).toBe('few');
   });
   it('writes ages', () => expect(ago(0, 90 * MIN)).toBe('2 hr ago'));
+});
+
+describe('drawing the radar', () => {
+  const frame = (t: number) => ({ t, kind: 'obs' as const });
+  const setup = (have: number[]) => {
+    const shown: [number, number, number][] = [];
+    const source = { timeline: { now: 0, start: -10, end: 10, latest: 0, frames: [] }, readyFrames: () => [frame(0), frame(10)], peek: (f: { t: number }) => (have.includes(f.t) ? f.t + 1 : null), image: () => new Promise<number | null>(() => {}) };
+    const player = new Player<number>(source, { shown: [null, null], show: (a, b, mix) => shown.push([a, b, mix]) });
+    return { player, shown };
+  };
+  it('shows a frame as soon as it is ready, without waiting for the next one', () => {
+    const { player, shown } = setup([0]);
+    expect(player.draw()).toBe(true);
+    expect(shown).toEqual([[1, 1, 0]]);
+  });
+  it('waits for both frames when it stands between them', () => {
+    const { player, shown } = setup([0]);
+    player.t = 5;
+    expect(player.draw()).toBe(false);
+    expect(shown).toEqual([]);
+  });
 });

@@ -1,11 +1,11 @@
 import { STEPS, TRACKED, motion, sample, wetLevel, type Bar, type Field, type Soon } from '../nowcast';
 import { limiter } from '../gate';
-import { getJson } from '../net';
 import type { City } from '../store';
 import { HOUR, MIN } from '../time';
 import { decode } from './decoder';
 import { TYPES, dbzToIndex, legendColor } from './palette';
-import { RUN_URL, fcstUrl, floorTo, obsUrl, type Tile } from './timeline';
+import { expectedRun, findRun } from './run';
+import { fcstUrl, floorTo, obsUrl, type Tile } from './timeline';
 
 const Z = 6;
 const slot = limiter(5); // the radar map is usually loading from the same server
@@ -42,7 +42,7 @@ export async function loadSoon(city: City): Promise<Soon> {
 
   const at: Tile = { z: Z, x: Math.floor(px / 256), y: Math.floor(py / 256) };
   const mx = px - at.x * 256, my = py - at.y * 256;
-  const run = await getJson<{ model_init_utc: string }>(RUN_URL, { cache: 'no-cache' }).then((j) => Date.parse(j.model_init_utc) || NaN).catch(() => floorTo(now, HOUR) - 2 * HOUR);
+  const run = (await findRun()).run ?? expectedRun(now);
   /** One model picture: strength and type. Null when no recent run has it. */
   const model = async (t: number): Promise<{ f: Field; type: Uint8Array } | null> => {
     for (const r of [run, run - HOUR, run - 2 * HOUR]) {

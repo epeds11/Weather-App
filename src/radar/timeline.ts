@@ -36,22 +36,31 @@ export function fcstUrl(t: number, run: number, k: Tile): string | null {
   if (m < 0 || m > 18 * 60 || m % 15) return null;
   return `${IEM}/cache/tile.py/1.0.0/hrrr::REFP-F${String(m).padStart(4, '0')}-${stamp(run)}/${k.z}/${k.x}/${k.y}.png`;
 }
+const EDGE = 20037508.342789;
+const mapBox = (g: Grid): string => {
+  const x = (v: number) => ((v / 2 ** g.z) * 2 - 1) * EDGE;
+  return [x(g.x0), -x(g.y0 + g.ny), x(g.x0 + g.nx), -x(g.y0)].map((v) => v.toFixed(2)).join(',');
+};
+/** The same forecast as fcstUrl, but as one picture of the whole view, so a frame costs one request instead of a dozen. Null seen from farther
+ * out than zoom 6, where the server simplifies wide pictures. Closer in, every dot was checked to be the same as in the tiles. */
+export function fcstPicture(t: number, run: number, g: Grid): string | null {
+  const m = Math.round((t - run) / MIN), s = stamp(run);
+  if (g.z < 6 || m < 0 || m > 18 * 60 || m % 15) return null;
+  return `${IEM}/cgi-bin/wms/hrrr/refp.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=refp-t&STYLES=&SRS=EPSG:3857&FORMAT=image/png&TRANSPARENT=TRUE`
+    + `&BBOX=${mapBox(g)}&WIDTH=${g.nx * 256}&HEIGHT=${g.ny * 256}&year=${s.slice(0, 4)}&month=${s.slice(4, 6)}&day=${s.slice(6, 8)}&hour=${s.slice(8, 10)}&f=${String(m).padStart(4, '0')}`;
+}
 /** NOAA keeps about two hours of observed precipitation type. */
 const TYPE_KEPT = 110 * MIN;
-const EDGE = 20037508.342789;
 /** Address of NOAA's type picture for a frame, and whether it had to settle for a later time. */
 export function noaaUrl(t: number, now: number, g: Grid): { url: string; old: boolean } {
   const oldest = floorTo(now - TYPE_KEPT, 10 * MIN) + 10 * MIN;
   const at = Math.max(oldest, floorTo(t, 10 * MIN));
-  const x = (v: number) => ((v / 2 ** g.z) * 2 - 1) * EDGE;
-  const box = [x(g.x0), -x(g.y0 + g.ny), x(g.x0 + g.nx), -x(g.y0)].map((v) => v.toFixed(2)).join(',');
   return {
     old: at - t > 10 * MIN,
     url: 'https://opengeo.ncep.noaa.gov/geoserver/conus/conus_pcpn_typ/ows?service=WMS&version=1.1.1&request=GetMap&layers=conus_pcpn_typ&styles=&format=image/png&transparent=true'
-      + `&srs=EPSG:3857&bbox=${box}&width=${g.nx * 128}&height=${g.ny * 128}&time=${new Date(at).toISOString().slice(0, 19)}Z`,
+      + `&srs=EPSG:3857&bbox=${mapBox(g)}&width=${g.nx * 128}&height=${g.ny * 128}&time=${new Date(at).toISOString().slice(0, 19)}Z`,
   };
 }
-export const RUN_URL = `${IEM}/data/gis/images/4326/hrrr/refd_1080.json`;
 
 /** Load order: the frame on screen, then hourly, half-hourly and quarter-hourly, nearest to now first. */
 export function loadOrder(frames: Frame[], latest: number, at: number): Frame[] {

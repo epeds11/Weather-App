@@ -120,7 +120,10 @@ export class RadarMap {
     this.map = map;
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
-    await new Promise<void>((r) => map.once('load', () => r()));
+    // The radar starts downloading while the map is still being drawn.
+    this.syncGrid();
+    const radar = this.loader.refresh();
+    await new Promise<void>((r) => map.once('style.load', () => r()));
     this.drawn = map;
     map.addLayer(this.layer, firstAbove);
     map.addLayer(this.clouds, firstAbove);
@@ -180,8 +183,8 @@ export class RadarMap {
     this.applyLayer();
     this.applyInteractive();
     this.setCity(this.city);
-    this.syncGrid();
-    void this.refresh();
+    this.loader.onChange(); // anything that arrived early
+    void Promise.all([radar, this.refreshAlerts(), this.refreshStorms()]);
   }
 
   private syncGrid(force = false): void {

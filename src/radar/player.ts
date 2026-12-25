@@ -75,6 +75,8 @@ export class Player<T> {
     const br = bracket(ready, this.t);
     if (!br) return false;
     if (this.whole) br.mix = br.mix < 0.5 ? 0 : 1;
+    // Exactly on a frame, that frame is all there is to show, so it never waits for its neighbor.
+    if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b;
     const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
     const i = ready.indexOf(br.b);
     if (this.playing) for (const f of ready.slice(i + 1, i + 4)) void this.loader.image(f);

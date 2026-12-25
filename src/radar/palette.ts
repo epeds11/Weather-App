@@ -2,26 +2,37 @@ import { FIRST_INDEX, LAST_INDEX, N0Q_TABLE } from './n0q-table';
 
 export const dbzToIndex = (dbz: number): number => Math.round((dbz + 32.5) * 2);
 
-/** Maps a tile color (6 bits per channel) back to its radar intensity index. 0 means no data. */
-export function buildInverse(): Uint8Array {
-  const rgb: [number, number, number, number][] = [];
-  for (let i = FIRST_INDEX; i <= LAST_INDEX; i++) {
-    const n = parseInt(N0Q_TABLE.slice(i * 6, i * 6 + 6), 16);
-    rgb.push([n >> 16, (n >> 8) & 255, n & 255, i]);
+type Row = [r: number, g: number, b: number, value: number];
+const key6 = (r: number, g: number, b: number): number => ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+const UNSEEN = 0xffff;
+
+/**
+ * Finds what a tile color (6 bits per channel) stands for: the exact table color, or else the nearest one. Each color is worked
+ * out the first time it shows up. A picture has a few hundred, and doing all 262,144 up front held up the first radar for seconds.
+ */
+export class ColorTable {
+  private seen = new Uint16Array(1 << 18).fill(UNSEEN);
+  constructor(private rows: Row[]) { for (const [r, g, b, v] of rows) this.seen[key6(r, g, b)] = v; }
+  at(k: number): number {
+    const v = this.seen[k]!;
+    return v === UNSEEN ? (this.seen[k] = this.nearest(k)) : v;
   }
-  const lut = new Uint8Array(1 << 18);
-  for (let k = 0; k < lut.length; k++) {
+  private nearest(k: number): number {
     const r = ((k >> 12) & 63) * 4 + 2, g = ((k >> 6) & 63) * 4 + 2, b = (k & 63) * 4 + 2;
-    let best = Infinity;
-    for (const [R, G, B, i] of rgb) {
+    let best = Infinity, value = 0;
+    for (const [R, G, B, v] of this.rows) {
       const d = (R - r) ** 2 + (G - g) ** 2 + (B - b) ** 2;
-      if (d < best) { best = d; lut[k] = i; }
+      if (d < best) { best = d; value = v; }
     }
+    return value;
   }
-  // Exact table colors win over the nearest match.
-  for (const [R, G, B, i] of rgb) lut[((R >> 2) << 12) | ((G >> 2) << 6) | (B >> 2)] = i;
-  return lut;
 }
+
+/** Observed tile colors to radar intensity index. 0 means no data. */
+export const strengthTable = (): ColorTable => new ColorTable(Array.from({ length: LAST_INDEX - FIRST_INDEX + 1 }, (_, n): Row => {
+  const i = FIRST_INDEX + n, c = parseInt(N0Q_TABLE.slice(i * 6, i * 6 + 6), 16);
+  return [c >> 16, (c >> 8) & 255, c & 255, i];
+}));
 
 /** Our own color scale, used for observed AND forecast radar. [dBZ, r, g, b, alpha] */
 export const SCALE: [number, number, number, number, number][] = [
@@ -42,29 +53,14 @@ export const TYPES: { name: string; scale: Scale; source: string }[] = [
   { name: 'Ice', scale: ICE, source: 'ffeee6fee6dafedecffdd0bcfcc2aafcb499fca588fc9576fc8767fb7858fb694af7593ff24734ec382bde2b25d11e1fc4161cb61319a81016940b137c051067000d' },
 ];
 
-const key6 = (r: number, g: number, b: number): number => ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
-
 /**
  * Maps a precipitation-type tile color to (type << 8 | intensity index). Each type has 22 colors, one per 2.5 dBZ from 0.
  * Source: radar_ptype() in https://github.com/akrherz/pyIEM (src/pyiem/plot/colormaps.py)
  */
-export function buildTypeInverse(): Uint16Array {
-  const rows: [number, number, number, number][] = TYPES.flatMap(({ source }, t) => Array.from({ length: 22 }, (_, k) => {
-    const n = parseInt(source.slice(k * 6, k * 6 + 6), 16);
-    return [n >> 16, (n >> 8) & 255, n & 255, ((t + 1) << 8) | dbzToIndex(k * 2.5 + 1.25)] as [number, number, number, number];
-  }));
-  const lut = new Uint16Array(1 << 18);
-  for (let i = 0; i < lut.length; i++) {
-    const r = ((i >> 12) & 63) * 4 + 2, g = ((i >> 6) & 63) * 4 + 2, b = (i & 63) * 4 + 2;
-    let best = Infinity;
-    for (const [R, G, B, v] of rows) {
-      const d = (R - r) ** 2 + (G - g) ** 2 + (B - b) ** 2;
-      if (d < best) { best = d; lut[i] = v; }
-    }
-  }
-  for (const [R, G, B, v] of rows) lut[key6(R, G, B)] = v;
-  return lut;
-}
+export const typeTable = (): ColorTable => new ColorTable(TYPES.flatMap(({ source }, t) => Array.from({ length: 22 }, (_, k): Row => {
+  const n = parseInt(source.slice(k * 6, k * 6 + 6), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255, ((t + 1) << 8) | dbzToIndex(k * 2.5 + 1.25)];
+})));
 
 export const RAMP_ROWS = TYPES.length + 1;
 /** One row of colors per type. Row 0, for unknown type, matches rain and all observed radar. */

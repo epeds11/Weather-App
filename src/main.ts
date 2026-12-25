@@ -243,7 +243,13 @@ function warmPast(city: City): void {
   const key = `${city.id} ${dayKey(Date.now(), city.tz)}`;
   if (warmed === key || !navigator.onLine || document.hidden || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
   warmed = key;
-  setTimeout(() => { if (store.active?.id === city.id) loadPast(city, true); }, 2500);
+  let waits = 15;
+  const start = (): void => {
+    if (store.active?.id !== city.id) return;
+    // Both use the same server, and someone looking at the radar should not wait for History.
+    if (tab === 'radar' && !radarError && !radar?.active.loader.settled && waits-- > 0) setTimeout(start, 2000); else loadPast(city, true);
+  };
+  setTimeout(start, 2500);
 }
 async function fetchPast(city: City, quiet: boolean): Promise<void> {
   const mine = () => store.active?.id === city.id;
