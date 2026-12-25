@@ -1,4 +1,4 @@
-import { Map as MlMap, Marker, setWorkerUrl, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
+import { Map as MlMap, Marker, setWorkerUrl, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { h } from '../dom';
@@ -21,6 +21,10 @@ export type Layer = 'radar' | 'clouds' | 'temp' | 'wind';
 setWorkerUrl(workerUrl);
 const STYLE = 'https://tiles.openfreemap.org/styles/dark';
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
+
+/** The parts of a storm that stay hidden until it is tapped. */
+const STORM_PARTS = [['storm-cone', 'cone'], ['storm-cone-edge', 'cone'], ['storm-watch-edge', 'watch'], ['storm-watch', 'watch'], ['storm-past', 'past'], ['storm-track-edge', 'track'], ['storm-track', 'track'], ['storm-spots', 'spot']] as const;
+const only = (kind: string, storm?: string | null): FilterSpecification => (storm === undefined ? ['==', ['get', 'kind'], kind] : ['all', ['==', ['get', 'kind'], kind], ['==', ['get', 'storm'], storm ?? '']]);
 
 /** Recolors the free dark map to match the app, and puts state lines and labels above the radar. */
 function restyle(s: StyleSpecification): { style: StyleSpecification; firstAbove: string } {
@@ -75,7 +79,6 @@ export class RadarMap {
   /** The temperature on the Today tab (null for now) or the Hourly tab at a given hour. */
   homeTemp: (t: number | null) => number | null = () => null;
   onAlertTap: (a: Alert[]) => void = () => {};
-  onStormTap: (s: TrackedStorm) => void = () => {};
   onState: () => void = () => {};
   private map: MlMap | null = null;
   /** The map while its layers exist. Null before the first load and after the phone takes back graphics memory. */
@@ -89,6 +92,8 @@ export class RadarMap {
   private alertSeq = 0;
   private stormsShown = true;
   private stormsLoading = false;
+  /** The storm someone tapped. Only this one shows its name, cone and track. */
+  picked: TrackedStorm | null = null;
   /** Active hurricanes and tropical storms. Null until asked for. */
   tropics: Tropics | null = null;
   stormsFailed = false;
@@ -133,11 +138,11 @@ export class RadarMap {
       const at = (layers: string[], reach: number) => map.queryRenderedFeatures([[x - reach, y - reach], [x + reach, y + reach]], { layers: layers.filter((l) => map.getLayer(l)) }).map((f) => f.properties);
       const storm = (hits: Record<string, unknown>[]): boolean => {
         const s = this.stormsShown && this.tropics?.storms.find((v) => hits.some((h) => h.storm === v.id));
-        if (s) this.onStormTap(s);
+        if (s) this.pickStorm(s);
         return !!s;
       };
       // A storm marker is small and exact, so it comes first. The wide cone comes after any warning under the finger.
-      if (storm(at(['storm-now', 'storm-spots'], 10))) return;
+      if (storm(at(['storm-now'], 12)) || storm(at(['storm-spots'], 8))) return;
       const list = this.alertsShown ? [...new Set(at(['alert-fill'], 6).map((f) => String(f.id)))].flatMap((id) => this.alerts?.byId.get(id) ?? []) : [];
       if (list.length) this.onAlertTap(list); else storm(at(['storm-cone'], 0));
     });
@@ -198,6 +203,7 @@ export class RadarMap {
     if (changed) this.map?.setPadding({ top: 0, left: 0, right: 0, bottom: full ? covered : 0 });
     if (changed && full) this.collapseCredits();
     if (changed) { this.applyLayer(); if (full) { this.active.player.draw(); this.syncGrid(true); void this.refreshStorms(); } }
+    if (!full) this.pickStorm(null);
     if (!full && this.map) {
       this.player.goLive();
       if (this.city) this.map.jumpTo({ center: [this.city.lon, this.city.lat], zoom: 6.2 });
@@ -290,11 +296,10 @@ export class RadarMap {
   private addStorms(map: MlMap, under: string): void {
     map.addSource('storms', { type: 'geojson', data: this.tropics?.shapes ?? EMPTY });
     const get = (name: string) => ['get', name] as unknown as string;
-    const is = (kind: string) => ['==', ['get', 'kind'], kind] as unknown as ['==', string, string];
     const line = (id: string, kind: string, color: string, width: number, dash?: number[]): void => {
-      map.addLayer({ id, type: 'line', source: 'storms', filter: is(kind), layout: { 'line-cap': dash ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, ...(dash ? { 'line-dasharray': dash } : {}) } }, under);
+      map.addLayer({ id, type: 'line', source: 'storms', filter: only(kind, null), layout: { 'line-cap': dash ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, ...(dash ? { 'line-dasharray': dash } : {}) } }, under);
     };
-    map.addLayer({ id: 'storm-cone', type: 'fill', source: 'storms', filter: is('cone'), paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.13 } }, under);
+    map.addLayer({ id: 'storm-cone', type: 'fill', source: 'storms', filter: only('cone', null), paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.13 } }, under);
     line('storm-cone-edge', 'cone', 'rgba(255,255,255,0.75)', 1.4);
     line('storm-watch-edge', 'watch', '#0a1323', 7);
     line('storm-watch', 'watch', get('color'), 4);
@@ -303,23 +308,40 @@ export class RadarMap {
     line('storm-track', 'track', '#ffffff', 2, [2.2, 1.6]);
     const text = { 'text-field': get('label'), 'text-font': ['Noto Sans Regular'], 'text-optional': true, 'text-anchor': 'left' as const };
     const paint = { 'text-color': '#ffffff', 'text-halo-color': 'rgba(8,15,28,0.95)', 'text-halo-width': 1.8 };
-    map.addLayer({ id: 'storm-spots', type: 'symbol', source: 'storms', filter: is('spot'), layout: { ...text, 'icon-image': get('icon'), 'icon-padding': 1, 'text-size': 12, 'text-offset': [1.1, 0], 'symbol-sort-key': ['get', 'order'] }, paint });
-    map.addLayer({ id: 'storm-now', type: 'symbol', source: 'storms', filter: is('now'), layout: { ...text, 'icon-image': get('icon'), 'icon-allow-overlap': true, 'text-size': 16, 'text-offset': [1.3, 0] }, paint });
+    map.addLayer({ id: 'storm-spots', type: 'symbol', source: 'storms', filter: only('spot', null), layout: { ...text, 'icon-image': get('icon'), 'icon-padding': 1, 'text-size': 12, 'text-offset': [1.1, 0], 'symbol-sort-key': ['get', 'order'] }, paint });
+    map.addLayer({ id: 'storm-now', type: 'symbol', source: 'storms', filter: only('now'), layout: { ...text, 'text-field': '', 'icon-image': get('icon'), 'icon-allow-overlap': true, 'text-size': 16, 'text-offset': [1.3, 0] }, paint });
+    this.drawPicked();
   }
   toggleStorms(on: boolean): void {
     this.stormsShown = on;
+    if (!on) this.pickStorm(null);
     this.showStorms();
     if (on) void this.refreshStorms();
     this.onState();
   }
   /** Storms belong to the full map. The small preview on Today stays simple. */
   private showStorms(): void {
-    for (const l of ['storm-cone', 'storm-cone-edge', 'storm-watch-edge', 'storm-watch', 'storm-past', 'storm-track-edge', 'storm-track', 'storm-spots', 'storm-now'])
+    for (const l of [...STORM_PARTS.map((x) => x[0]), 'storm-now'])
       if (this.drawn?.getLayer(l)) this.drawn.setLayoutProperty(l, 'visibility', this.stormsShown && this.full ? 'visible' : 'none');
   }
   get storms(): TrackedStorm[] { return this.stormsShown ? this.tropics?.storms ?? [] : []; }
-  /** Moves the map to show a storm and where it is headed. */
-  showStorm(s: TrackedStorm): void { if (this.city) this.map?.fitBounds(stormView(s, this.city), { padding: { top: 64, bottom: 36, left: 36, right: 64 }, maxZoom: 6 }); }
+  /** Brings up one storm's cone, track and coastal warnings, and moves the map to show where it is headed. Null clears it. */
+  pickStorm(s: TrackedStorm | null): void {
+    if (!s && !this.picked) return;
+    this.picked = s;
+    this.drawPicked();
+    if (s) this.host.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); // its corner is needed
+    this.onState();
+    if (!s || !this.city || !this.map) return;
+    const room = this.host.clientHeight - (this.map.getPadding().bottom ?? 0); // the storm's card takes the top of it
+    this.map.fitBounds(stormView(s, this.city), { padding: { top: Math.min(165, room * 0.55), bottom: 24, left: 36, right: 60 }, maxZoom: 6 });
+  }
+  private drawPicked(): void {
+    const map = this.drawn, id = this.picked?.id ?? null;
+    if (!map?.getLayer('storm-now')) return;
+    for (const [layer, kind] of STORM_PARTS) map.setFilter(layer, only(kind, id));
+    map.setLayoutProperty('storm-now', 'text-field', ['case', ['==', ['get', 'storm'], id ?? ''], ['get', 'label'], '']);
+  }
   /** Forecasts for storms come out every three to six hours, so asking every 10 minutes is plenty. */
   private async refreshStorms(): Promise<void> {
     if (!this.map || !this.full || !this.stormsShown || this.stormsLoading || (this.tropics && !this.stormsFailed && Date.now() - this.tropics.at < 10 * MIN)) return;
@@ -328,6 +350,8 @@ export class RadarMap {
       this.tropics = await loadTropics();
       this.stormsFailed = false;
       this.drawn?.getSource<GeoJSONSource>('storms')?.setData(this.tropics.shapes);
+      this.picked = this.tropics.storms.find((s) => s.id === this.picked?.id) ?? null; // it may have ended
+      this.drawPicked();
     } catch (e) { this.stormsFailed = true; console.warn('Hurricane tracks failed to load', e); }
     this.stormsLoading = false;
     this.onState();

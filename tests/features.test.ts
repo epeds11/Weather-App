@@ -446,6 +446,12 @@ describe('hurricane tracks', () => {
     const kinds = stormShapes(parseStorms(rows, now), [cone(72), cone(120)], [], [], [coast]).features.map((f) => f.properties!.kind);
     expect(kinds).toEqual(['cone', 'watch', 'now', 'spot', 'spot', 'spot']);
   });
+  it('gives a past track to its own storm, even when two oceans share a number', () => {
+    const two = parseStorms([spot(0, '09/0000', 140, [-86.5, 23.4], { binnumber: 'AT1' }), spot(0, '09/0000', 60, [-120, 15], { basin: 'EP', binnumber: 'EP2', stormname: 'Tropical Storm Test' })], now);
+    const track = (p: object) => ({ type: 'Feature' as const, geometry: { type: 'LineString' as const, coordinates: [] }, properties: { stormnum: 14, ...p } });
+    const owners = stormShapes(two, [], [], [track({ binnumber: 'EP2' }), track({ binnumber: 'AT1' }), track({})], []).features.filter((f) => f.properties!.kind === 'past').map((f) => f.properties!.storm);
+    expect(owners).toEqual(['EP14', 'AL14']);
+  });
   it('fades the satellite picture only past the lower 48', () => {
     for (const [lat, lon] of [[48.4, -124.7], [24.5, -81.8], [32.5, -117.1], [25.9, -97.4], [49.4, -95.2], [47.4, -68.3], [44.8, -66.9], [40.4, -124.4]] as const) expect(edgeFade(...satelliteCell(lat, lon))).toBe(1);
     expect(edgeFade(0, 1200)).toBe(0);

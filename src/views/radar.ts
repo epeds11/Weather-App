@@ -34,10 +34,10 @@ export class RadarView {
   private live = h('button', { cls: 'chip', onclick: () => this.radar.active.player.goLive() }, 'Now');
   private legend = h('div', { cls: 'legend' });
   private boxes = this.toggle('Alert areas', BOXES_KEY, true, (on) => this.radar.toggleAlerts(on));
-  private storms = this.toggle('Hurricane tracks', STORMS_KEY, true, (on) => { this.radar.toggleStorms(on); this.stormsOn = on; this.update(); });
+  private storms = this.toggle('Hurricanes', STORMS_KEY, true, (on) => { this.radar.toggleStorms(on); this.stormsOn = on; this.update(); });
   private stormsOn = true;
   private stormInfo = h('div', { cls: 'storm-info' });
-  private stormChip = h('button', { cls: 'storm-chip', hidden: true, onclick: () => { const all = this.radar.storms; if (all.length === 1) this.radar.showStorm(all[0]!); else this.pick(true); } });
+  private stormCard = h('div', { cls: 'storm-card', hidden: true, role: 'status' });
   private drawnStorms = '';
   private keySwitch = this.toggle('Color key on the radar', KEY_KEY, false, (on) => { this.showKey = on; });
   private showKey = false;
@@ -52,7 +52,6 @@ export class RadarView {
   constructor(private radar: RadarMap, private tz: () => string, private retry: () => void) {
     this.play.addEventListener('click', () => radar.active.player.toggle());
     radar.onAlertTap = (a) => showAlerts(a, this.tz());
-    radar.onStormTap = showStorm;
     this.track.append(h('i', { cls: 'bar past' }), h('i', { cls: 'bar next' }), this.loaded, this.nowMark, this.thumb);
     let down = false;
     let resume = false;
@@ -76,7 +75,7 @@ export class RadarView {
       h('div', { cls: 'r-head' }, this.play, h('div', { cls: 'r-when' }, h('div', null, this.time, this.kind), this.rel), this.live),
       h('div', { cls: 'track-wrap' }, this.track, this.ticks),
       this.legend);
-    this.el = h('div', { cls: 'view radar' }, this.slot, this.stormChip,
+    this.el = h('div', { cls: 'view radar' }, this.slot, this.stormCard,
       h('div', { cls: 'r-side' }, h('button', { cls: 'icon-btn float', 'aria-label': 'Map layers', onclick: () => this.pick(!this.picking) }, svg(UI.layers)), h('button', { cls: 'icon-btn float', 'aria-label': 'Center on city', onclick: () => radar.recenter() }, svg(UI.target))),
       h('div', { cls: 'r-panel' }, this.controls, this.picker));
     this.panels();
@@ -185,19 +184,23 @@ export class RadarView {
       this.ticks.replaceChildren(...marks);
     }
   }
-  /** Active storms, listed under their switch and named on the map. Out of season it just says there are none. */
+  /** Active storms, listed under their switch, and a card for the one that was tapped. Until then the map only has their symbols. */
   private listStorms(): void {
-    const { tropics, stormsFailed: failed } = this.radar, all = this.radar.storms;
-    const look = JSON.stringify([this.stormsOn, this.picking, failed, !!tropics, all.map((s) => [s.name, s.spots[0]])]);
+    const { tropics, stormsFailed: failed } = this.radar, all = this.radar.storms, picked = this.radar.picked;
+    const look = JSON.stringify([this.stormsOn, this.picking, picked, failed, !!tropics, all.map((s) => [s.name, s.spots[0]])]);
     if (look === this.drawnStorms) return;
     this.drawnStorms = look;
-    this.stormChip.hidden = !all.length || this.picking;
-    const lead = all[0];
-    if (lead) this.stormChip.replaceChildren(h('i', { style: `background:${STRENGTHS[lead.spots[0]!.level].color}` }), h('span', { cls: 'cut' }, all.length === 1 ? lead.name : `${all.length} active storms`));
+    this.stormCard.hidden = !picked || this.picking;
+    if (picked) {
+      const at = picked.spots[0]!;
+      this.stormCard.replaceChildren(
+        h('button', { cls: 'storm-open', onclick: () => showStorm(picked) }, h('b', null, picked.name), h('span', null, strengthName(at)), h('span', null, `Winds ${at.mph} mph`), picked.moving ? h('span', null, picked.moving) : null, h('span', { cls: 'go' }, 'Full forecast', svg(UI.right))),
+        h('button', { cls: 'icon-btn', 'aria-label': 'Clear this storm', onclick: () => this.radar.pickStorm(null) }, svg(UI.close)));
+    }
     this.stormInfo.hidden = !this.stormsOn;
     this.stormInfo.replaceChildren(...(all.length
-      ? all.map((s) => h('button', { onclick: () => { this.pick(false); this.radar.showStorm(s); } }, h('i', { style: `background:${STRENGTHS[s.spots[0]!.level].color}` }), h('span', null, h('b', null, s.name), h('small', null, `${strengthName(s.spots[0]!)}, winds ${s.spots[0]!.mph} mph`)), svg(UI.right)))
-      : [h('p', { cls: 'fine' }, failed && !tropics ? 'Storm tracks are not responding right now.' : tropics ? 'No active tropical storms or hurricanes right now.' : 'Checking for active storms…')]));
+      ? all.map((s) => h('button', { onclick: () => { this.pick(false); this.radar.pickStorm(s); } }, h('i', { style: `background:${STRENGTHS[s.spots[0]!.level].color}` }), h('span', null, h('b', null, s.name), h('small', null, `${strengthName(s.spots[0]!)}, winds ${s.spots[0]!.mph} mph`)), svg(UI.right)))
+      : [h('p', { cls: 'fine' }, failed && !tropics ? 'Storm tracks are not responding right now.' : tropics ? 'No active hurricanes or tropical storms right now.' : 'Checking for active storms…')]));
   }
   private said = '';
   private uncovered = false;

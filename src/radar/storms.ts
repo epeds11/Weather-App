@@ -16,10 +16,10 @@ export const STRENGTHS: Record<Strength, { name: string; color: string }> = {
 export const strength = (knots: number): Strength => (knots >= 137 ? '5' : knots >= 113 ? '4' : knots >= 96 ? '3' : knots >= 83 ? '2' : knots >= 64 ? '1' : knots >= 34 ? 'S' : 'D');
 
 export interface StormSpot { t: number; lat: number; lon: number; mph: number; gust: number; level: Strength; /** No longer a tropical system, though its wind can still be strong. */ post: boolean; now: boolean }
-export interface TrackedStorm { id: string; name: string; short: string; moving: string; advisory: string; spots: StormSpot[] }
+export interface TrackedStorm { id: string; /** The hurricane center's own slot for the storm, such as AT1. Past tracks are labeled only with this. */ bin: string; name: string; short: string; moving: string; advisory: string; spots: StormSpot[] }
 export interface Tropics { at: number; storms: TrackedStorm[]; shapes: FeatureCollection }
 
-export interface RawSpot { stormname: string; stormnum: number; basin: string; tau: number; validtime: string; maxwind: number; gust: number; stormsrc: string; tcdir: number; tcspd: number; advdate: string }
+export interface RawSpot { stormname: string; stormnum: number; basin: string; tau: number; validtime: string; maxwind: number; gust: number; stormsrc: string; tcdir: number; tcspd: number; advdate: string; binnumber?: string | null }
 type Raw = Feature<Geometry, Record<string, unknown>>;
 
 /** "09/1200" is the 9th at 12:00 UTC, in whichever month puts it closest to now. */
@@ -51,7 +51,7 @@ export function parseStorms(rows: Raw[], now: number): TrackedStorm[] {
     if (!first.spot.now || now - first.spot.t > DAY) return []; // an old advisory left behind
     const name = first.p.stormname.trim(), dir = Number(first.p.tcdir), speed = Number(first.p.tcspd);
     const moving = !(speed < 200) ? '' : speed < 1 ? 'Not moving much' : dir <= 360 ? `Moving ${COMPASS[Math.round(dir / 45) % 8]} at ${Math.round(speed * KNOT)} mph` : '';
-    return [{ id, name, short: name.split(' ').pop()!, moving, advisory: advisoryTime(first.p.advdate), spots: list.map((x) => x.spot).filter((s) => s.now || s.t > now) }];
+    return [{ id, bin: first.p.binnumber ?? '', name, short: name.split(' ').pop()!, moving, advisory: advisoryTime(first.p.advdate), spots: list.map((x) => x.spot).filter((s) => s.now || s.t > now) }];
   }).sort((a, b) => b.spots[0]!.mph - a.spots[0]!.mph);
 }
 
@@ -69,7 +69,12 @@ export function stormShapes(storms: TrackedStorm[], cones: Raw[], tracks: Raw[],
     return list.filter((f) => f.geometry && Number(f.properties.fcstprd ?? 0) === longest.get(id(f.properties))).map((f) => ({ type: 'Feature', geometry: f.geometry, properties: { kind, storm: id(f.properties), ...more(f.properties) } }));
   };
   return { type: 'FeatureCollection', features: [
-    ...of(cones, 'cone'), ...of(past, 'past'), ...of(tracks, 'track'),
+    ...of(cones, 'cone'),
+    ...past.flatMap((f): Feature[] => {
+      const { binnumber: bin, stormnum } = f.properties, same = storms.filter((s) => (bin && s.bin ? s.bin === bin : s.id.replace(/^\D+/, '') === String(stormnum)));
+      return f.geometry && same.length === 1 ? [{ type: 'Feature', geometry: f.geometry, properties: { kind: 'past', storm: same[0]!.id } }] : [];
+    }),
+    ...of(tracks, 'track'),
     ...of(watches.filter((f) => WATCHES[String(f.properties.tcww)]), 'watch', (p) => ({ color: WATCHES[String(p.tcww)]!.color })),
     ...storms.flatMap((s) => s.spots.map((x, i): Feature => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: { kind: x.now ? 'now' : 'spot', storm: s.id, order: i, icon: `cyclone:${x.level}:${x.now ? 'now' : ''}`, label: x.now ? s.short : `${weekday(x.t)} ${hourLabel(x.t)}` } }))),
   ] };
@@ -82,10 +87,10 @@ export async function loadTropics(now = Date.now()): Promise<Tropics> {
     if (!Array.isArray(j.features)) throw new Error('the hurricane map is not responding'); // it reports problems with a normal status
     return j.features;
   };
-  const storms = parseStorms(await get(5, 'stormname,stormnum,basin,tau,validtime,maxwind,gust,stormsrc,tcdir,tcspd,advdate'), now);
+  const storms = parseStorms(await get(5, 'stormname,stormnum,basin,tau,validtime,maxwind,gust,stormsrc,tcdir,tcspd,advdate,binnumber'), now);
   if (!storms.length) return { at: now, storms, shapes: { type: 'FeatureCollection', features: [] } };
   const shape = 'stormnum,basin,fcstprd';
-  const [cones, tracks, watches, past] = await Promise.all([get(7, shape), get(6, shape), get(8, `${shape},tcww`), get(11, 'stormnum').catch((): Raw[] => [])]);
+  const [cones, tracks, watches, past] = await Promise.all([get(7, shape), get(6, shape), get(8, `${shape},tcww`), get(11, 'stormnum,binnumber').catch((): Raw[] => [])]);
   return { at: now, storms, shapes: stormShapes(storms, cones, tracks, past, watches) };
 }
 
