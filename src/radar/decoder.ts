@@ -1,5 +1,5 @@
-import { assemble, assembleObserved } from './decode';
-import type { TypeSource } from './observed';
+import type { Flow } from './ahead';
+import { between, run, type Task } from './decode';
 import type { Done, Job } from './worker';
 import DecodeWorker from './worker?worker';
 
@@ -21,13 +21,22 @@ function start(): Worker {
   return w;
 }
 
-/** Turns downloaded tiles into radar values off the main thread, or on it for phones whose workers cannot draw. */
-export function decode(tiles: (Blob | null)[], nx: number, ny: number, typed: boolean, source: TypeSource | null = null): Promise<Uint8Array> {
-  if (typeof OffscreenCanvas === 'undefined') return source ? assembleObserved(tiles, nx, ny, source) : assemble(tiles, nx, ny, typed);
+function ask(job: Job extends infer J ? (J extends Job ? Omit<J, 'id'> : never) : never): Promise<Done> {
   worker ??= start();
   const id = ++seq;
-  return new Promise((res, rej) => {
-    jobs.set(id, (d) => (d.data ? res(d.data) : rej(new Error(d.error))));
-    worker!.postMessage({ id, tiles, nx, ny, typed, source } satisfies Job);
-  });
+  return new Promise((res) => { jobs.set(id, res); worker!.postMessage({ id, ...job }); });
+}
+const here = typeof OffscreenCanvas === 'undefined';
+
+/** Turns downloaded tiles into radar values off the main thread, or on it for phones whose workers cannot draw. */
+export async function decode(tiles: Task['tiles'], nx: number, ny: number, typed: boolean, more: Omit<Task, 'tiles' | 'nx' | 'ny' | 'typed'> = {}): Promise<Uint8Array> {
+  const task: Task = { tiles, nx, ny, typed, ...more };
+  if (here) return run(task);
+  const d = await ask({ task });
+  if (!d.data) throw new Error(d.error);
+  return d.data;
+}
+/** How things moved between two pictures decoded under these names. */
+export async function motionBetween(a: string, b: string, minutes: number): Promise<Flow | null> {
+  return here ? between(a, b, minutes) : (await ask({ pair: [a, b, minutes] })).flow ?? null;
 }

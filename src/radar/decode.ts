@@ -1,12 +1,14 @@
+import { ahead, flow, rough, type Flow, type Rough, type Start } from './ahead';
 import { classify, noaaClass, type TypeSource } from './observed';
 import { dbzToIndex, strengthTable, typeTable, type ColorTable } from './palette';
+import type { Grid } from './timeline';
 
 let strengths: ColorTable | null = null;
 let types: ColorTable | null = null;
 let ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null = null;
 
 /** Stitches PNG tiles, or a single picture of the whole area, into one image of radar intensity. Typed tiles give two bytes per pixel: intensity, then type. */
-export async function assemble(tiles: (Blob | null)[], nx: number, ny: number, typed: boolean): Promise<Uint8Array> {
+async function assemble(tiles: (Blob | null)[], nx: number, ny: number, typed: boolean): Promise<Uint8Array> {
   const table = typed ? (types ??= typeTable()) : (strengths ??= strengthTable());
   const bitmaps = await Promise.all(tiles.map((b) => (b ? createImageBitmap(b) : null)));
   const w = nx * 256;
@@ -57,7 +59,7 @@ async function readNoaa(b: Blob, w: number, h: number): Promise<Uint8Array | nul
 }
 
 /** Observed radar strength combined with the type of precipitation, in the same two-byte form as typed forecast tiles. */
-export async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, src: TypeSource): Promise<Uint8Array> {
+async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, src: TypeSource): Promise<Uint8Array> {
   const power = await assemble(tiles, nx, ny, false);
   const W = nx * 256, w = nx * 128, h = ny * 128;
   let model: Uint8Array | null = null;
@@ -79,4 +81,38 @@ export async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: n
     out[i * 2 + 1] = type[j]!;
   }
   return out;
+}
+
+type Tiles = (Blob | null)[];
+/** Everything needed to move the newest radar ahead. `key` names it, so it is worked out once for all the forecast frames. */
+export interface Lead { key: string; t: number; grid: Grid; now: Tiles; source: TypeSource | null; around: Grid; wide: Tiles; before: Tiles; gap: number }
+let start: { key: string; made: Promise<Start> } | null = null;
+async function prepare(l: Lead): Promise<Start> {
+  const { grid, around: r } = l;
+  const [data, wide, before] = [await (l.source ? assembleObserved(l.now, grid.nx, grid.ny, l.source) : assemble(l.now, grid.nx, grid.ny, false)), await assemble(l.wide, r.nx, r.ny, false), await assemble(l.before, r.nx, r.ny, false)];
+  return { typed: !!l.source, data, grid, wide, around: r, flow: flow(rough(before, r.nx * 256, r.ny * 256, r.z), rough(wide, r.nx * 256, r.ny * 256, r.z), l.gap) };
+}
+/** A forecast frame that starts from the real radar. Without that, it is the model alone. */
+async function assembleAhead(tiles: Tiles, l: Lead, minutes: number): Promise<Uint8Array> {
+  if (start?.key !== l.key) start = { key: l.key, made: prepare(l) };
+  const [model, from] = await Promise.all([assemble(tiles, l.grid.nx, l.grid.ny, true), start.made.catch(() => null)]);
+  return from ? ahead(from, model, minutes) : model;
+}
+
+/** A picture to decode. `source` goes with observed radar, `lead` with a forecast that starts from it. */
+export interface Task { tiles: Tiles; nx: number; ny: number; typed: boolean; source?: TypeSource | null; lead?: { from: Lead; minutes: number } | null; /** Remembers a rough copy under this name, for `between`. */ name?: string; z?: number }
+export async function run({ tiles, nx, ny, typed, source, lead, name, z = 0 }: Task): Promise<Uint8Array> {
+  const d = await (source ? assembleObserved(tiles, nx, ny, source) : lead ? assembleAhead(tiles, lead.from, lead.minutes) : assemble(tiles, nx, ny, typed));
+  if (name) {
+    copies.delete(name);
+    copies.set(name, rough(d, nx * 256, ny * 256, z, d.length / (nx * ny * 65536)));
+    for (const k of copies.keys()) { if (copies.size <= 40) break; copies.delete(k); }
+  }
+  return d;
+}
+const copies = new Map<string, Rough>();
+/** How things moved from one picture to the next, or null when either is not at hand. */
+export function between(a: string, b: string, minutes: number): Flow | null {
+  const A = copies.get(a), B = copies.get(b);
+  return A && B && A.w === B.w && A.h === B.h ? flow(A, B, minutes) : null;
 }

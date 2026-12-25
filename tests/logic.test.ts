@@ -10,12 +10,13 @@ import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, nightLows,
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
+import { ahead, flow, rough, shares, speed } from '../src/radar/ahead';
 import { Player } from '../src/radar/player';
 import { expectedRun } from '../src/radar/run';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
 import { readFileSync } from 'node:fs';
 import { RAMP_ROWS, TYPES, dbzToIndex, rampPixels, strengthTable, typeTable } from '../src/radar/palette';
-import { noaaUrl, bracket, buildTimeline, covers, fcstPicture, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
+import { noaaUrl, bracket, buildTimeline, covers, fcstPicture, fcstUrl, around, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
 
 const NOW = Date.UTC(2026, 11, 25, 17, 7); // 12:07 PM in New York
 const TZ = 'America/New_York';
@@ -367,5 +368,46 @@ describe('drawing the radar', () => {
     player.t = 5;
     expect(player.draw()).toBe(false);
     expect(shown).toEqual([]);
+  });
+});
+
+describe('radar moved ahead', () => {
+  const W = 256, grid = { z: 6, x0: 15, y0: 23, nx: 1, ny: 1 };
+  /** Round storms at these spots, strongest in the middle. */
+  const storms = (...at: [number, number][]): Uint8Array => Uint8Array.from({ length: W * W }, (_, i) => Math.max(0, ...at.map(([x, y]) => { const d = Math.hypot((i % W) - x, Math.floor(i / W) - y); return d < 24 ? 160 - d * 2 : 0; })));
+  const typed = (v: Uint8Array, type: number): Uint8Array => Uint8Array.from({ length: v.length * 2 }, (_, i) => (i & 1 ? (v[i >> 1] ? type : 0) : v[i >> 1]!));
+  const now = storms([120, 120], [70, 160]), before = storms([100, 128], [50, 168]);
+  const start = { typed: true, data: typed(now, 2), grid, wide: now, around: grid, flow: flow(rough(before, W, W, 6), rough(now, W, W, 6), 30) };
+  const at = (d: Uint8Array, x: number, y: number): [number, number] => [d[(y * W + x) * 2]!, d[(y * W + x) * 2 + 1]!];
+  it('finds which way storms are going', () => {
+    const [x, y] = speed(start.flow, 120, 120);
+    expect(x * 30).toBeCloseTo(20, 0);
+    expect(y * 30).toBeCloseTo(-8, 0);
+  });
+  it('stays still when there is nothing to follow', () => {
+    const none = new Uint8Array(W * W);
+    expect(speed(flow(rough(none, W, W, 6), rough(none, W, W, 6), 30), 100, 100)).toEqual([0, 0]);
+  });
+  it('carries a storm on, with its type, and brings the model in slowly', () => {
+    const model = typed(storms([200, 60]), 1);
+    const soon = ahead(start, model, 30), late = ahead(start, model, 300);
+    expect(at(soon, 140, 112)[0]).toBeGreaterThan(150);
+    expect(at(soon, 140, 112)[1]).toBe(2);
+    expect(at(soon, 200, 60)[0]).toBeLessThan(90); // still too faint to see
+    expect(at(late, 200, 60)).toEqual([160, 1]);
+    expect(late).toEqual(model);
+  });
+  it('hands over from radar to model without a gap or a jump', () => {
+    expect(shares(0)).toEqual({ radar: 1, model: 0 });
+    expect(shares(300)).toEqual({ radar: 0, model: 1 });
+    for (let m = 0; m < 300; m += 15) {
+      const a = shares(m), b = shares(m + 15);
+      expect(Math.max(b.radar, b.model)).toBeGreaterThan(0.6);
+      expect(Math.max(Math.abs(b.radar - a.radar), Math.abs(b.model - a.model))).toBeLessThan(0.16);
+    }
+  });
+  it('looks beyond a close-up view for storms on their way in', () => {
+    expect(around({ z: 7, x0: 33, y0: 48, nx: 3, ny: 3 })).toEqual({ z: 6, x0: 16, y0: 23, nx: 3, ny: 3 });
+    expect(around(grid)).toBe(grid);
   });
 });

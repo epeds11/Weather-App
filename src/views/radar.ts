@@ -12,7 +12,7 @@ const LAYERS: { id: Layer; name: string; icon: string; latest: string; note: str
   { id: 'radar', name: 'Radar', icon: UI.radar, latest: 'Latest radar', note: '' },
   { id: 'clouds', name: 'Clouds', icon: UI.cloud, latest: 'Latest satellite picture', note: 'Past clouds are from satellite, and higher clouds look brighter. The forecast shows how much of the sky will be covered.' },
   { id: 'temp', name: 'Temperature', icon: UI.temp, latest: 'Latest readings', note: 'Zoom in to see more stations. The forecast is for the same spots.' },
-  { id: 'wind', name: 'Wind', icon: UI.air, latest: 'Latest readings', note: 'Miles per hour. Arrows point the way the wind is blowing. The forecast is for the same spots.' },
+  { id: 'wind', name: 'Wind', icon: UI.breeze, latest: 'Latest readings', note: 'Miles per hour. Arrows point the way the wind is blowing. The forecast is for the same spots.' },
 ];
 const BOXES_KEY = 'the-weather.alert-boxes';
 const STORMS_KEY = 'the-weather.hurricane-tracks';

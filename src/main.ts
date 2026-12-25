@@ -26,7 +26,7 @@ import { cachedYear, loadYear, yearIsCurrent, type Year } from './year';
 
 const TABS = ['today', 'daily', 'hourly', 'radar', 'air', 'history'] as const;
 type Tab = (typeof TABS)[number];
-const NAMES: Record<Tab, string> = { today: 'Today', daily: 'Daily', hourly: 'Hourly', radar: 'Radar', air: 'Air', history: 'History' };
+const NAMES: Record<Tab, string> = { today: 'Today', daily: 'Daily', hourly: 'Hourly', radar: 'Radar', air: 'Air Quality', history: 'History' };
 
 const platform = (document.documentElement.dataset.platform ?? 'android') as Platform;
 const store = new Store();

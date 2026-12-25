@@ -69,15 +69,15 @@ export function loadOrder(frames: Frame[], latest: number, at: number): Frame[] 
   return [...frames].sort((a, b) => (a === near ? -1 : b === near ? 1 : tier(a) - tier(b) || Math.abs(a.t - latest) - Math.abs(b.t - latest)));
 }
 
-/** The loaded frames on either side of t, and how far between them t sits (0 to 1). */
-export function bracket(ready: Frame[], t: number): { a: Frame; b: Frame; mix: number } | null {
+/** The loaded frames on either side of t, how far between them t sits (0 to 1), and how much of the second to show there. */
+export function bracket(ready: Frame[], t: number): { a: Frame; b: Frame; x: number; mix: number } | null {
   if (!ready.length) return null;
   let i = 0;
   while (i < ready.length - 1 && ready[i + 1]!.t <= t) i++;
   const a = ready[i]!;
   const b = ready[i + 1] ?? a;
   const x = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
-  return { a, b, mix: x * x * (3 - 2 * x) };
+  return { a, b, x, mix: x * x * (3 - 2 * x) };
 }
 
 export interface Grid { z: number; x0: number; y0: number; nx: number; ny: number }
@@ -108,6 +108,15 @@ export function clip(v: View, to: View): View {
 export function covers(outer: Grid, inner: Grid): boolean {
   return outer.z === inner.z && outer.x0 <= inner.x0 && outer.y0 <= inner.y0
     && outer.x0 + outer.nx >= inner.x0 + inner.nx && outer.y0 + outer.ny >= inner.y0 + inner.ny;
+}
+/** The tiles around a view, wide enough that storms can move in from outside it. Seen from farther out, the view itself is enough. */
+export function around(g: Grid): Grid {
+  if (g.z < 7) return g;
+  const k = 2 ** (g.z - 6), n = 2 ** 6, out = 0.45; // tiles beyond the view, about 200 km
+  const lo = (v: number, from: number): number => Math.max(Math.floor(from * n), Math.floor(v / k - out)), hi = (v: number, to: number): number => Math.min(Math.floor(to * n), Math.ceil(v / k + out) - 1);
+  const x0 = lo(g.x0, (RADAR_AREA.west + 180) / 360), x1 = hi(g.x0 + g.nx, (RADAR_AREA.east + 180) / 360);
+  const y0 = lo(g.y0, mercY(RADAR_AREA.north)), y1 = hi(g.y0 + g.ny, mercY(RADAR_AREA.south));
+  return { z: 6, x0, y0, nx: Math.max(1, x1 - x0 + 1), ny: Math.max(1, y1 - y0 + 1) };
 }
 export const tilesOf = (g: Grid): Tile[] =>
   Array.from({ length: g.nx * g.ny }, (_, i) => ({ z: g.z, x: g.x0 + (i % g.nx), y: g.y0 + Math.floor(i / g.nx) }));

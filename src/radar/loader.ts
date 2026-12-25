@@ -1,10 +1,12 @@
 import { tilesAllowed } from '../gate';
 import { HOUR, MIN } from '../time';
-import { decode } from './decoder';
+import { LEAD, type Flow } from './ahead';
+import type { Lead } from './decode';
+import { decode, motionBetween } from './decoder';
 import type { Image } from './layer';
 import type { TypeSource } from './observed';
 import { expectedRun, findRun } from './run';
-import { buildTimeline, fcstPicture, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
+import { around, buildTimeline, fcstPicture, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
 
 const MAX_REQUESTS = 6; // as many as a browser opens to this server
 const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
@@ -123,6 +125,9 @@ export class RadarLoader {
     let errors = 0;
     const enough = this.onlyNow ? 4 : MAX_REQUESTS + 2; // one hiccup can fail everything under way at once
     let next = 0;
+    let newest = (): void => {};
+    const seen = new Promise<void>((r) => { newest = r; });
+    if (!list.some((f) => f.t === tl.latest)) newest();
     // Downloads wait in one line, so frames still arrive in order while the line never runs empty.
     const lane = async (): Promise<void> => {
       while (next < list.length && gen === this.gen && errors < enough) {
@@ -139,10 +144,14 @@ export class RadarLoader {
           if (e instanceof Missing) this.missing.add(f.t);
           else errors++;
         }
+        if (f.t === tl.latest) newest();
         this.onChange();
       }
     };
-    await Promise.all(Array.from({ length: this.onlyNow ? 1 : MAX_REQUESTS }, lane));
+    const first = lane();
+    this.lead = this.onlyNow ? null : seen.then(() => this.findLead(grid, tl.latest, signal)).catch(() => null);
+    await Promise.all([first, ...Array.from({ length: this.onlyNow ? 0 : MAX_REQUESTS - 1 }, lane)]);
+    newest(); // if loading gave up before that frame's turn
     if (gen !== this.gen) return;
     this.settled = !this.onlyNow;
     this.offline = errors >= enough || (this.ready.size === 0 && list.length > 0);
@@ -154,6 +163,18 @@ export class RadarLoader {
     if (f.kind === 'fcst') return { blobs: await this.fetchModel(f.t, this.run!, grid, signal), source: null };
     const [blobs, source] = await Promise.all([Promise.all(tilesOf(grid).map((k) => this.fetchTile(obsUrl(f.t, k), signal))), this.fetchTypes(f.t, grid, signal)]);
     return { blobs, source };
+  }
+
+  /** The newest radar and how it is moving. The first forecast frames start from it. */
+  private lead: Promise<Lead | null> | null = null;
+  private async findLead(grid: Grid, latest: number, signal: AbortSignal): Promise<Lead | null> {
+    const t = Math.max(...[...this.ready.keys()].filter((k) => this.kind.get(k) === 'obs' && k <= latest));
+    if (!(latest - t <= 20 * MIN)) return null;
+    const { blobs, source } = this.ready.get(t)!;
+    const area = around(grid), before = floorTo(t - 25 * MIN, 15 * MIN); // the time of a frame, so often here already
+    const scan = (at: number): Promise<Blob[]> => Promise.all(tilesOf(area).map((k) => this.fetchTile(obsUrl(at, k), signal)));
+    const [wide, old] = await Promise.all([scan(t), scan(before)]);
+    return { key: `${t}@${gridKey(grid)}`, t, grid, now: blobs, source, around: area, wide, before: old, gap: (t - before) / MIN };
   }
 
   /** One forecast frame. Older runs fill gaps in the newest. */
@@ -246,7 +267,9 @@ export class RadarLoader {
     this.images.delete(k); this.images.set(k, img);
     return img;
   }
-  private key(f: Frame): string { return `${f.t}@${this.grid ? gridKey(this.grid) : ''}`; }
+  /** Forecast frames that start from the newest radar are made again when there is newer radar. */
+  private led(f: Frame): boolean { return f.kind === 'fcst' && f.t - this.timeline.latest < LEAD; }
+  private key(f: Frame): string { return `${f.t}@${this.grid ? gridKey(this.grid) : ''}${this.led(f) ? `+${this.timeline.latest}` : ''}`; }
 
   image(f: Frame): Promise<Image | null> {
     const have = this.peek(f);
@@ -256,15 +279,31 @@ export class RadarLoader {
     if (!p) this.pending.set(k, (p = this.decode(f, k).finally(() => this.pending.delete(k))));
     return p;
   }
+  private names = new WeakMap<Image, { name: string; t: number }>();
+  private moves = new WeakMap<Image, { to: Image; flow: Flow | null | undefined }>();
+  /** How everything moved from one picture to the next. Undefined while that is being worked out, null when it cannot be. */
+  between(a: Image, b: Image): Flow | null | undefined {
+    const had = this.moves.get(a);
+    if (had?.to === b) return had.flow;
+    const A = this.names.get(a), B = this.names.get(b);
+    if (!A || !B || B.t - A.t > 30 * MIN || gridKey(a.grid) !== gridKey(b.grid)) return null; // too far apart to follow
+    const move: { to: Image; flow: Flow | null | undefined } = { to: b, flow: undefined };
+    this.moves.set(a, move);
+    void motionBetween(A.name, B.name, (B.t - A.t) / MIN).then((f) => { move.flow = f; this.onChange(); });
+    return undefined;
+  }
   private async decode(f: Frame, k: string): Promise<Image | null> {
     const got = this.ready.get(f.t);
     const grid = this.grid;
     if (!got || !grid) return null;
     const typed = !!got.source || f.kind === 'fcst';
     try {
-      const data = await decode(got.blobs, grid.nx, grid.ny, typed, got.source);
+      let from: Lead | null = null;
+      if (this.led(f)) for (let wait = null; wait !== this.lead;) from = await (wait = this.lead); // loading may have started over meanwhile
+      const data = await decode(got.blobs, grid.nx, grid.ny, typed, { source: got.source, lead: from && { from, minutes: (f.t - from.t) / MIN }, name: k, z: grid.z });
       if (this.ready.get(f.t) !== got) return null; // replaced while decoding
       const img: Image = { grid, typed, data, tex: null };
+      this.names.set(img, { name: k, t: f.t });
       this.images.set(k, img);
       const used = this.inUse();
       for (const [ok, o] of this.images) {

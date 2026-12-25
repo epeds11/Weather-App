@@ -1,4 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MlMap } from 'maplibre-gl';
+import type { Flow } from './ahead';
 import { RAMP_ROWS, rampPixels } from './palette';
 import type { Grid } from './timeline';
 
@@ -8,15 +9,22 @@ export interface Image { grid: Grid; typed: boolean; px?: number; keep?: boolean
 const VERT = `#version 300 es
 uniform mat4 u_m; in vec2 a; out highp vec2 p;
 void main() { p = a; gl_Position = u_m * vec4(a, 0.0, 1.0); }`;
-// Both frames are sampled in one pass, so rain that is in both keeps its full strength through the fade.
+// Both frames are sampled in one pass, so rain that is in both keeps its full strength through the fade. With a flow, the first is
+// moved on and the second moved back to where everything would be at this moment, so storms slide instead of fading out and in.
 const FRAG = `#version 300 es
 precision highp float;
 #define ROWS ${RAMP_ROWS}.0
 in highp vec2 p; out vec4 o;
 uniform sampler2D u_a, u_b, u_ramp; uniform vec4 u_ra, u_rb; uniform float u_mix, u_opacity;
-vec4 look(sampler2D s, vec4 r) {
+uniform highp sampler2D u_flow; uniform vec4 u_to; uniform vec2 u_move;
+bool outside(vec2 q) { return q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0; }
+vec4 look(sampler2D s, vec4 r, float move) {
   vec2 q = p * r.zw + r.xy;
-  if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0);
+  if (outside(q)) return vec4(0.0);
+  if (move != 0.0) {
+    vec2 from = q - texture(u_flow, q * u_to.xy + u_to.zw).rg * move;
+    if (!outside(from)) q = from;
+  }
   float v = texture(s, q).r;
   if (v == 0.0) return vec4(0.0);
   float i = v * (255.0 / 256.0) + 0.5 / 256.0;
@@ -33,7 +41,7 @@ vec4 look(sampler2D s, vec4 r) {
   }
   return n > 0.001 ? sum / n : texture(u_ramp, vec2(i, 0.5 / ROWS));
 }
-void main() { o = mix(look(u_a, u_ra), look(u_b, u_rb), u_mix) * u_opacity; }`;
+void main() { o = mix(look(u_a, u_ra, u_move.x), look(u_b, u_rb, u_move.y), u_mix) * u_opacity; }`;
 
 interface Box { x: number; y: number; w: number; h: number }
 const box = (g: Grid): Box => { const n = 2 ** g.z; return { x: g.x0 / n, y: g.y0 / n, w: g.nx / n, h: g.ny / n }; };
@@ -45,6 +53,10 @@ export class RadarLayer implements CustomLayerInterface {
   private a: Image | null = null;
   private b: Image | null = null;
   private mix = 0;
+  private x = 0;
+  private flow: Flow | null = null;
+  private flowTex: WebGLTexture | null = null;
+  private flowIn: Flow | null = null;
   private map: MlMap | null = null;
   private prog: WebGLProgram | null = null;
   private quad: WebGLBuffer | null = null;
@@ -54,7 +66,7 @@ export class RadarLayer implements CustomLayerInterface {
 
   constructor(readonly id = 'radar', private colors: () => Uint8Array = rampPixels, private opacity = 0.86) {}
 
-  show(a: Image, b: Image, mix: number): void { this.a = a; this.b = b; this.mix = mix; this.map?.triggerRepaint(); }
+  show(a: Image, b: Image, mix: number, x = mix, flow: Flow | null = null): void { this.a = a; this.b = b; this.mix = mix; this.x = x; this.flow = flow; this.map?.triggerRepaint(); }
   clear(): void { this.a = this.b = null; this.map?.triggerRepaint(); }
   get shown(): (Image | null)[] { return [this.a, this.b]; }
   drop(img: Image): void { if (img.tex) this.trash.push(img.tex); img.tex = null; img.data = null; }
@@ -62,6 +74,7 @@ export class RadarLayer implements CustomLayerInterface {
   onAdd(map: MlMap, gl0: WebGLRenderingContext | WebGL2RenderingContext): void {
     const gl = gl0 as WebGL2RenderingContext;
     this.map = map;
+    this.flowTex = this.flowIn = null;
     this.trash = []; // anything left belongs to a graphics context that is gone
     const prog = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
@@ -73,7 +86,7 @@ export class RadarLayer implements CustomLayerInterface {
     gl.bindAttribLocation(prog, 0, 'a');
     gl.linkProgram(prog);
     this.prog = prog;
-    for (const n of ['u_m', 'u_a', 'u_b', 'u_ramp', 'u_ra', 'u_rb', 'u_mix', 'u_opacity']) this.u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['u_m', 'u_a', 'u_b', 'u_ramp', 'u_ra', 'u_rb', 'u_mix', 'u_opacity', 'u_flow', 'u_to', 'u_move']) this.u[n] = gl.getUniformLocation(prog, n);
     this.quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -93,6 +106,21 @@ export class RadarLayer implements CustomLayerInterface {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
+  }
+  /** Puts the flow on the graphics chip, as the share of the picture everything moves between the two frames. */
+  private uploadFlow(gl: WebGL2RenderingContext, f: Flow, w: number, h: number): void {
+    gl.activeTexture(gl.TEXTURE3);
+    if (!this.flowTex) {
+      gl.bindTexture(gl.TEXTURE_2D, (this.flowTex = gl.createTexture()));
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    } else gl.bindTexture(gl.TEXTURE_2D, this.flowTex);
+    if (this.flowIn === f) return;
+    this.flowIn = f;
+    const d = new Float32Array(f.nx * f.ny * 2);
+    for (let i = 0; i < f.vx.length; i++) { d[i * 2] = (f.vx[i]! * f.minutes) / w; d[i * 2 + 1] = (f.vy[i]! * f.minutes) / h; }
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, f.nx, f.ny, 0, gl.RG, gl.FLOAT, d);
   }
   private upload(gl: WebGL2RenderingContext, img: Image): boolean {
     if (!img.tex && img.data) {
@@ -123,6 +151,14 @@ export class RadarLayer implements CustomLayerInterface {
     gl.uniform4f(this.u.u_rb!, (x - B.x) / B.w, (y - B.y) / B.h, w / B.w, hh / B.h);
     gl.uniform1f(this.u.u_mix!, this.mix);
     gl.uniform1f(this.u.u_opacity!, this.opacity);
+    const f = this.flow;
+    if (f) {
+      const pw = a.grid.nx * 256, ph = a.grid.ny * 256;
+      this.uploadFlow(gl, f, pw, ph);
+      gl.uniform4f(this.u.u_to!, pw / f.step / f.nx, ph / f.step / f.ny, 0.5 / f.nx, 0.5 / f.ny);
+    }
+    gl.uniform2f(this.u.u_move!, f ? this.x : 0, f ? this.x - 1 : 0);
+    gl.uniform1i(this.u.u_flow!, 3);
     [a.tex, b.tex, this.ramp].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
     gl.uniform1i(this.u.u_a!, 0); gl.uniform1i(this.u.u_b!, 1); gl.uniform1i(this.u.u_ramp!, 2);
     gl.bindVertexArray(null);
