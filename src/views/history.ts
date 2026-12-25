@@ -184,17 +184,21 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       // Snow fell, or nobody has said yet and it was cold enough.
       const melted = d.snow === null ? (d.high !== null && d.high <= 34) || (d.seen.includes('Snow') && !d.seen.includes('Rain')) : d.snow > 0;
       const facts: [string, string][] = [
-        ['Snowfall', x.partial ? 'Loading…' : inches(d.snow, 1)], ...(d.snow ? [['Snow source', d.snowBy ? `Observer ${away(d.snowBy)}` : 'NOAA estimate'] as [string, string]] : []), ['Rain and melted snow', x.partial ? 'Loading…' : inches(d.water, 2)], ...(d.water !== null && x.gridded ? [['Rain source', d.gauge ? `Rain gauge ${away(d.gauge)}` : 'Radar estimate'] as [string, string]] : []), ...(d.gauge && d.estimate !== null ? [['Radar estimate here', inches(d.estimate, 2)] as [string, string]] : []),
+        ['Rain and melted snow', x.partial ? 'Loading…' : inches(d.water, 2)], ...(d.water !== null && x.gridded ? [['Rain source', d.gauge ? `Rain gauge ${away(d.gauge)}` : 'Radar estimate'] as [string, string]] : []), ...(d.gauge && d.estimate !== null ? [['Radar estimate here', inches(d.estimate, 2)] as [string, string]] : []),
+        ['Snowfall', x.partial ? 'Loading…' : inches(d.snow, 1)], ...(d.snow ? [['Snow source', d.snowBy ? `Observer ${away(d.snowBy)}` : 'NOAA estimate'] as [string, string]] : []),
         [d.iceAt ? `Ice buildup, at an airport ${away(d.iceAt)}` : 'Ice buildup', x.airport ? inches(d.ice, 2) : x.partial ? 'Loading…' : 'No sensor nearby'],
         ...(d.usualHigh !== null && d.usualLow !== null ? [['Usual high / low', `${deg(d.usualHigh)} / ${deg(d.usualLow)}`] as [string, string]] : [])];
+      // On a day with only snow, the melted amount goes under the snow it came from.
+      const rainy = d.seen.includes('Rain');
+      const fell = snowy ? h('span', null, h('b', null, d.snow!.toFixed(1)), ' in snow', x.gridded && !d.snowBy ? ' (est.)' : '')
+        : wet && melted && !x.partial ? h('span', null, d.snow === null ? 'Snow not reported' : 'Trace of snow') : null;
+      const rain = wet ? h('span', { cls: melted && !rainy ? 'dim' : '' }, melted && !rainy ? `${d.water!.toFixed(2)} in melted` : [h('b', null, d.water!.toFixed(2)), melted ? ' in rain*' : ' in rain'], x.gridded && !d.gauge ? ' (est.)' : '') : null;
       return h('details', { cls: 'row past', open: openDays.has(d.key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(d.key); else openDays.delete(d.key); } },
         h('summary', null,
           h('span', { cls: 'when' }, weekday(noon(d.key), 'UTC'), h('small', null, shortDate(d.key))),
           snowy || (wet && melted) ? svg(weatherIcon('', true, 'snow'), 'w') : wet ? svg(weatherIcon('', true, d.seen.includes('Thunder') ? 'thunder' : 'rain'), 'w') : h('span'),
           h('span', { cls: 'amounts' },
-            snowy ? h('span', null, h('b', null, d.snow!.toFixed(1)), ' in snow', x.gridded && !d.snowBy ? ' (est.)' : '')
-              : wet && melted && !x.partial ? h('span', null, d.snow === null ? 'Snow not reported' : 'Trace of snow') : null,
-            wet ? h('span', { cls: melted ? 'dim' : '' }, melted ? `${d.water!.toFixed(2)} in ${d.seen.includes('Rain') ? 'rain and melted snow' : 'melted'}` : [h('b', null, d.water!.toFixed(2)), ' in rain'], x.gridded && !d.gauge ? ' (est.)' : '') : null,
+            ...(rainy ? [rain, fell] : [fell, rain]),
             d.ice ? h('span', null, h('b', null, d.ice.toFixed(2)), ' in ice') : null,
             !wet && !snowy && !d.ice ? h('span', { cls: 'dim' }, x.partial ? 'Loading…' : d.water === null ? 'Not in yet' : 'Dry') : null),
           h('span', { cls: 'num' }, h('b', null, d.high === null ? '--' : deg(d.high)), h('small', null, d.low === null ? '' : ` ${deg(d.low)}`)),
@@ -207,11 +211,11 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       h('h1', null, 'Past weather'),
       seg,
       card(`${shortDate(days[0]!.key)} to ${shortDate(days[days.length - 1]!.key)}`,
-        h('div', { cls: 'totals' }, stat('snow', 'Snowfall', snow, 1, '--'), stat('rain', 'Rain*', water, 2, '--'), stat('fzra', 'Ice', ice, 2, '--')),
+        h('div', { cls: 'totals' }, stat('rain', 'Rain*', water, 2, '--'), stat('snow', 'Snowfall', snow, 1, '--'), stat('fzra', 'Ice', ice, 2, '--')),
         norms ? h('p', { cls: 'usual left' }, 'Usual for these dates: ', h('b', null, norms)) : null,
-        h('p', { cls: 'fine' }, `Snowfall is new snow as it fell. *Rain includes melted snow. ${how} ${gaps}`),
+        h('p', { cls: 'fine' }, `*Rain includes melted snow. Snowfall is new snow as it fell. ${how} ${gaps}`),
         temps.length ? h('dl', { cls: 'facts' }, [['Warmest', temps.reduce((a, d) => (d.high! > a.high! ? d : a)), 'high'], ['Coldest', temps.reduce((a, d) => (d.low! < a.low! ? d : a)), 'low']].map(([k, d, f]) => h('div', null, h('dt', null, k as string), h('dd', null, deg((d as HistDay)[f as 'high' | 'low']!), h('small', null, ` ${shortDate((d as HistDay).key)}${f === 'low' ? ' night' : ''}`))))) : null),
-      water.sum || snow.sum ? card('Day by day', snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null, water.sum ? chart('Rain and melted snow, inches', days, 'water', 2, (d) => x.gridded && !d.gauge) : null) : null,
+      water.sum || snow.sum ? card('Day by day', water.sum ? chart('Rain and melted snow, inches', days, 'water', 2, (d) => x.gridded && !d.gauge) : null, snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null) : null,
       temps.length ? card('High and low temperatures', tempChart(days.map((d, i) => ({ name: longDate(noon(d.key), 'UTC'), tick: tick(days, i), t: d.high === null || d.low === null ? null : { high: d.high, low: d.low, usualHigh: d.usualHigh, usualLow: d.usualLow } })))) : null,
       h('section', { cls: 'card list' }, [...days].reverse().map(row)),
       x.partial ? null : card('Where these numbers come from', h('ul', { cls: 'credits' },
