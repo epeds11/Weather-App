@@ -173,7 +173,7 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
     return prev;
   };
   const hourly = got(hr, parseHourly, old?.hourly ?? [], 'hourly forecast');
-  const daily = got(dy, parseDaily, old?.daily ?? [], '7-day forecast');
+  const daily = got(dy, parseDaily, old?.daily ?? [], 'daily forecast');
   if (!al) failed.push('warnings');
   if (failed.length === 3) throw new Error('weather.gov is not responding');
   if (al && !county) failed.push('nearby warnings');

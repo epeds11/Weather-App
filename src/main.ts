@@ -71,7 +71,17 @@ new ResizeObserver(() => main.style.setProperty('--view-h', `${main.clientHeight
 const backdrop = h('div', { cls: 'backdrop', 'aria-hidden': 'true' });
 main.addEventListener('scroll', () => fadeSky(), { passive: true });
 // Phones flash a scroll line when a screen opens. The styles hide it until that screen has been scrolled.
-document.addEventListener('scroll', (e) => { if (e.target instanceof HTMLElement) e.target.classList.toggle('moved', e.target.scrollTop > 0); }, { capture: true, passive: true });
+document.addEventListener('scroll', (e) => { scrolledAt = Date.now(); if (e.target instanceof HTMLElement) e.target.classList.toggle('moved', e.target.scrollTop > 0); }, { capture: true, passive: true });
+let scrolledAt = 0, touching = false, queued = 0;
+for (const [on, yes] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]] as const) document.addEventListener(on, () => { touching = yes; }, { capture: true, passive: true });
+/** Shows newly loaded data on these tabs. Several arrive in the first seconds, so they are drawn together, and never under a moving finger or while a tab is still easing in. */
+function redraw(...on: Tab[]): void {
+  if (!on.includes(tab)) return;
+  const busy = (): boolean => touching || Date.now() - scrolledAt < 250 || main.classList.contains('enter');
+  const draw = (): void => { if (busy()) queued = window.setTimeout(draw, 120); else render(); };
+  clearTimeout(queued);
+  queued = window.setTimeout(draw, 150);
+}
 /** The moving sky fades as Today scrolls, and rests once it is gone. */
 function fadeSky(): void {
   const c = backdrop.querySelector('canvas');
@@ -130,6 +140,7 @@ function welcome(): void {
 const ahead = (p: { end: number }): boolean => p.end > Date.now();
 
 function render(): void {
+  clearTimeout(queued);
   const city = store.active;
   if (!city) { shownCity = ''; radar?.pause(); welcome(); return; }
   if (!tabs.isConnected) {
@@ -153,7 +164,7 @@ function render(): void {
       if (wx) placeRadar(radarSlot, false);
       break;
     case 'hourly': main.replaceChildren(wx?.hourly.some(ahead) ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
-    case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx, outlook, outlookError) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx, outlook, outlookError) : wx ? problem('The daily forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
     case 'history':
       loadPast(city);
@@ -183,17 +194,17 @@ async function loadExtras(city: City, force: boolean): Promise<void> {
   const jobs: Promise<void>[] = [];
   if (!outlookIsFresh(outlook) && (force || now - outlookTried > 10 * MIN)) {
     outlookTried = now;
-    jobs.push(loadOutlook(city).then((x) => { if (mine()) { outlook = x; outlookError = false; if (tab === 'today' || tab === 'daily') render(); } },
-      (e) => { if (mine()) { outlookError = true; if (tab === 'daily') render(); } throw e; }));
+    jobs.push(loadOutlook(city).then((x) => { if (mine()) { outlook = x; outlookError = false; redraw('today', 'daily'); } },
+      (e) => { if (mine()) { outlookError = true; redraw('daily'); } throw e; }));
   }
   const near = inLower48(city); // the radar and storm outlooks only cover these states
   if (near && (force || now - soonTried > 4.5 * MIN)) {
     soonTried = now;
-    jobs.push(import('./radar/soon').then((m) => m.loadSoon(city)).then((s) => { if (mine()) { soon = s; if (tab === 'today') render(); } }));
+    jobs.push(import('./radar/soon').then((m) => m.loadSoon(city)).then((s) => { if (mine()) { soon = s; redraw('today'); } }));
   }
   if (near && !riskIsFresh(risk) && (force || now - riskTried > 10 * MIN)) {
     riskTried = now;
-    jobs.push(loadRisk(city).then((r) => { if (mine()) { risk = r; if (tab === 'today') render(); } }));
+    jobs.push(loadRisk(city).then((r) => { if (mine()) { risk = r; redraw('today'); } }));
   }
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Extra failed to load', r.reason);
 }
@@ -206,7 +217,7 @@ async function loadThisYear(city: City): Promise<void> {
   const mine = () => store.active?.id === city.id;
   try {
     const recent = async () => { await past; return mine() && hist && !hist.partial ? hist.days : []; };
-    const work = loadYear(city, recent, (y) => { if (mine() && year?.end !== y.end) { year = y; if (tab === 'history') render(); } });
+    const work = loadYear(city, recent, (y) => { if (mine() && year?.end !== y.end) { year = y; redraw('history'); } });
     holdTiles(work);
     const y = await work;
     if (mine()) year = y;
@@ -215,7 +226,7 @@ async function loadThisYear(city: City): Promise<void> {
     if (mine() && !year) yearError = true;
   }
   if (yearLoading === city.id) yearLoading = '';
-  if (mine() && tab === 'history') render();
+  if (mine()) redraw('history');
 }
 
 /** History changes once a day, so it loads only when its tab is open. */
@@ -237,7 +248,7 @@ function warmPast(city: City): void {
 async function fetchPast(city: City, quiet: boolean): Promise<void> {
   const mine = () => store.active?.id === city.id;
   try {
-    const work = loadHistory(city, (x) => { if (mine() && !hist) { hist = x; if (tab === 'history') render(); } });
+    const work = loadHistory(city, (x) => { if (mine() && !hist) { hist = x; redraw('history'); } });
     if (!quiet) holdTiles(work);
     const x = await work;
     if (mine()) hist = x;
@@ -246,7 +257,7 @@ async function fetchPast(city: City, quiet: boolean): Promise<void> {
     if (mine()) { if (hist?.partial) hist = null; if (quiet) histTried = 0; else histError = true; } // opening the tab tries again
   }
   if (histLoading === city.id) histLoading = '';
-  if (mine() && (tab === 'history' || (tab === 'today' && hist))) render(); // Today compares with yesterday
+  if (mine()) redraw('history', ...(hist ? ['today' as const] : [])); // Today compares with yesterday
 }
 
 function placeRadar(slot: HTMLElement, full: boolean): void {
@@ -272,7 +283,7 @@ async function startRadar(): Promise<void> {
     document.body.append(hold);
     try { await r.init(city); } finally { hold.remove(); }
     radar = r;
-    radarView = new RadarView(r, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => void r.refresh());
+    radarView = new RadarView(r, () => store.active?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone, () => void r.refresh());
     r.onState = () => radarView!.update();
     radarAt = Date.now();
     if (store.active) r.setCity(store.active);
@@ -281,7 +292,7 @@ async function startRadar(): Promise<void> {
     radarError = true;
   }
   radarStarting = false;
-  if (tab === 'radar' || tab === 'today') render();
+  if (tab === 'radar') render(); else redraw('today');
 }
 
 function chrome(): void {
@@ -312,7 +323,7 @@ async function refresh(force = false): Promise<void> {
   const needWx = force || !wx || !!wxError || failed.length > 0 || now - wx.updated > 9.5 * MIN;
   const needAir = force || !air || now - air.updated > 55 * MIN;
   if (!needWx && !needAir) { chrome(); void loadExtras(city, force).then(() => warmPast(city)); return; }
-  const n = ++seq;
+  const n = ++seq, first = !wx || !!wxError; // nothing is on screen yet, so show it the moment it arrives
   loading = true;
   chrome();
   const mine = () => n === seq && store.active?.id === city.id;
@@ -322,7 +333,8 @@ async function refresh(force = false): Promise<void> {
   ]);
   if (!mine()) return;
   loading = false;
-  render();
+  chrome();
+  if (first) render(); else redraw(...TABS);
   void loadExtras(city, force).then(() => warmPast(city));
 }
 

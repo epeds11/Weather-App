@@ -8,7 +8,8 @@ import { expectedCloud, lookup, seenCloud, edgeFade } from '../src/radar/clouds'
 import { SOLID, pictureTime, satelliteCell, soften } from '../src/radar/goes';
 import { newest, readBox, unpackTile } from '../src/radar/grids';
 import { atHour, parsePast, parseReadings, shapes } from '../src/radar/stations';
-import { ahead, forecastDays } from '../src/days';
+import { ahead, forecastDays, hoursAhead } from '../src/days';
+import { joinLines } from '../src/discussion';
 import { readOutlook, type Outlook, type OutlookDay } from '../src/outlook';
 import { hourlyTimeline } from '../src/radar/steps';
 import { RADAR_AREA, clip, gridFor } from '../src/radar/timeline';
@@ -465,5 +466,21 @@ describe('hurricane tracks', () => {
     const g = gridFor(clip({ west: -170, east: -20, north: 75, south: -40 }, RADAR_AREA), 1.5);
     expect(g.z).toBe(3);
     expect(g.nx * g.ny).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('small things that must agree', () => {
+  const hour = (t: number, temp: number): Hourly => ({ t, end: t + HOUR, temp, pop: 0, wind: '5 mph', dir: 'N', icon: '/day/few', text: 'Sunny', day: true, hum: 50, dew: 30 });
+  const wx = (now: Partial<Now> | null): Weather => ({ hourly: [hour(0, 40), hour(HOUR, 46), hour(2 * HOUR, 47)], now } as unknown as Weather);
+  it('shows the measured weather for the hour under way, and the forecast after it', () => {
+    const h = hoursAhead(wx({ temp: 48.2, text: 'Light Rain', icon: '/day/rain' }), 1.5 * HOUR);
+    expect(h.map((p) => [p.temp, p.text])).toEqual([[48.2, 'Light Rain'], [47, 'Sunny']]);
+    expect(hoursAhead(wx({ temp: 48, text: '', icon: '' }), 1.5 * HOUR)[0]).toMatchObject({ temp: 48, text: 'Sunny', icon: '/day/few' });
+    expect(hoursAhead(wx(null), 1.5 * HOUR)[0]!.temp).toBe(46);
+    expect(hoursAhead(wx({ temp: 48 }), 9 * HOUR)).toEqual([]);
+  });
+  it('mends words split at the end of a line', () => {
+    expect(joinLines('flooding of low-\nlying areas\nand mid- \nlevel or upper-\n  level clouds')).toBe('flooding of low-lying areas and mid- level or upper-level clouds');
+    expect(joinLines('mid-\nand upper levels')).toBe('mid- and upper levels');
   });
 });

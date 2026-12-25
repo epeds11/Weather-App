@@ -2,19 +2,19 @@ import { LEVELS, airDays, levelOf, type Air, type AirDay } from '../air';
 import { h, svg } from '../dom';
 import { UI } from '../icons';
 import type { City } from '../store';
-import { ago, dayKey, dayName, hourLabel, weekday } from '../time';
+import { HOUR, ago, dayKey, dayName, hourLabel, weekday } from '../time';
 import { card } from './common';
 
 let picked: string | null = null;
 
 /** Column chart. Columns carry the category color; the wording beside the chart always names the category too. */
-function columns<T>(items: T[], o: { value: (x: T) => number; label: (x: T, i: number) => string; aria: (x: T) => string; future: (x: T) => boolean; selected: (x: T) => boolean; showValue: (x: T) => boolean; pick: (x: T) => void; cls: string }): HTMLElement {
+function columns<T>(items: T[], o: { value: (x: T) => number; label: (x: T, i: number) => string; aria: (x: T) => string; future: (x: T) => boolean; now?: (x: T) => boolean; selected: (x: T) => boolean; showValue: (x: T) => boolean; pick: (x: T) => void; cls: string }): HTMLElement {
   const top = Math.max(100, Math.ceil(Math.max(...items.map(o.value)) / 50) * 50);
   return h('div', { cls: `chart ${o.cls}` },
     h('div', { cls: 'grid', 'aria-hidden': 'true' }, [top, top / 2, 0].map((v) => h('span', { style: `bottom:${(v / top) * 100}%` }, h('em', null, String(v))))),
     h('div', { cls: 'cols' }, items.map((x, i) => {
       const v = o.value(x);
-      return h('button', { cls: `col${o.future(x) ? ' future' : ''}${o.selected(x) ? ' on' : ''}`, 'aria-label': o.aria(x), 'aria-pressed': String(o.selected(x)), onclick: () => o.pick(x) },
+      return h('button', { cls: `col${o.future(x) ? ' future' : ''}${o.selected(x) ? ' on' : ''}${o.now?.(x) ? ' now' : ''}`, 'aria-label': o.aria(x), 'aria-pressed': String(o.selected(x)), onclick: () => o.pick(x) },
         h('span', { cls: 'plot' }, h('i', { style: `height:${Math.max(2, (v / top) * 100)}%;--c:${levelOf(v).color}` }, o.showValue(x) ? h('b', null, String(Math.round(v))) : null)),
         h('span', { cls: 'tick' }, o.label(x, i)));
     })));
@@ -49,11 +49,11 @@ export function airView(city: City, air: Air): HTMLElement {
         h('p', { cls: 'fine' }, 'Highest AQI each day. Faded columns are the forecast. Tap a day for its hours.'),
         columns(days, {
           cls: 'days', value: (d) => d.peak.aqi, future: (d) => d.key > todayKey, selected: (d) => d === sel, showValue: (d) => d === sel,
-          label: (d) => (d.key === todayKey ? 'Today' : weekday(d.t, tz)), aria: (d) => `${name(d)}, ${kind(d)}, peak ${Math.round(d.peak.aqi)}, ${levelOf(d.peak.aqi).name}`,
+          now: (d) => d.key === todayKey, label: (d) => weekday(d.t, tz), aria: (d) => `${name(d)}, ${kind(d)}, peak ${Math.round(d.peak.aqi)}, ${levelOf(d.peak.aqi).name}`,
           pick: (d) => { picked = d.key; hour = null; draw(); },
         }),
         h('div', { cls: 'detail', 'aria-live': 'polite' }, h('h3', null, `${name(sel)}  •  ${levelOf(sel.peak.aqi).name}`),
-          h('p', null, hr ? `${hourLabel(hr.t, tz)}: AQI ${Math.round(hr.aqi)}, ${levelOf(hr.aqi).name.toLowerCase()}${hr.t > t ? ' (forecast)' : ''}` : `${sel.key < todayKey ? 'Peaked' : 'Peaks'} at ${Math.round(sel.peak.aqi)} around ${hourLabel(sel.peak.t, tz)}. Low of ${Math.round(sel.low)}.`)),
+          h('p', null, hr ? `${hourLabel(hr.t, tz)}: AQI ${Math.round(hr.aqi)}, ${levelOf(hr.aqi).name.toLowerCase()}${hr.t > t ? ' (forecast)' : ''}` : `${sel.peak.t + HOUR < t ? 'Peaked' : 'Peaks'} at ${Math.round(sel.peak.aqi)} around ${hourLabel(sel.peak.t, tz)}. Low of ${Math.round(sel.low)}.`)),
         columns(sel.hours, {
           cls: 'hours', value: (x) => x.aqi, future: (x) => x.t > t, selected: (x) => x.t === hour, showValue: (x) => x.t === (hour ?? sel.peak.t),
           label: (x, i) => (i % 6 === 0 ? hourLabel(x.t, tz) : ''), aria: (x) => `${hourLabel(x.t, tz)}, AQI ${Math.round(x.aqi)}`, pick: (x) => { hour = x.t; draw(); },

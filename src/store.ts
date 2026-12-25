@@ -57,7 +57,7 @@ export class Store {
     this.s.cities = this.s.cities.filter((c) => c.id !== id);
     if (this.s.defaultId === id) this.s.defaultId = this.s.cities[0]?.id ?? null;
     if (this.activeId === id) this.activeId = this.s.defaultId;
-    try { for (const k of ['pt', 'wx', 'air', 'afd', 'hist', 'risk', 'year']) localStorage.removeItem(`${CACHE}${k}.${id}`); } catch { /* nothing was saved */ }
+    try { for (const k of ['pt', 'wx', 'air', 'afd', 'hist', 'risk', 'year', 'far']) localStorage.removeItem(`${CACHE}${k}.${id}`); } catch { /* nothing was saved */ }
     this.commit();
   }
   move(from: number, to: number): void {

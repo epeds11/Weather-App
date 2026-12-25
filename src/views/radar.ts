@@ -4,7 +4,7 @@ import { TYPES, legendCss } from '../radar/palette';
 import type { Layer, RadarMap } from '../radar/map';
 import { STRENGTHS } from '../radar/storms';
 import { inLower48, readSaved, save, type City } from '../store';
-import { HOUR, MIN, clock, hourLabel, weekday } from '../time';
+import { HOUR, MIN, clock, hourLabel, hourOf, weekday, zoneName } from '../time';
 import { showAlerts } from './common';
 import { showStorm, strengthName } from './cyclone';
 
@@ -46,7 +46,7 @@ export class RadarView {
   private picking = false;
   private drawnLegend = '';
   private drawnLoaded = '';
-  private drawnTicks = 0;
+  private drawnTicks = '';
   readonly el: HTMLElement;
 
   constructor(private radar: RadarMap, private tz: () => string, private retry: () => void) {
@@ -122,14 +122,15 @@ export class RadarView {
     const at = P.at;
     const past = at <= tl.latest;
     const shown = past ? Math.min(tl.latest, Math.round(at / (5 * MIN)) * 5 * MIN) : Math.max(tl.latest + 5 * MIN, Math.round(at / (5 * MIN)) * 5 * MIN);
-    const other = weekday(shown) !== weekday(tl.now) ? `${weekday(shown)} ` : '';
-    set(this.time, other + clock(shown));
+    const tz = this.tz(), other = weekday(shown, tz) !== weekday(tl.now, tz) ? `${weekday(shown, tz)} ` : '';
+    set(this.time, other + clock(shown, tz));
     set(this.kind, past ? 'Observed' : 'Forecast');
     this.kind.classList.toggle('fc', !past);
     const m = Math.round((shown - tl.now) / (5 * MIN)) * 5; // relative to the clock, not to the newest scan
     const a = Math.abs(m), hrs = Math.floor(a / 60);
     const when = shown === tl.latest ? layer.latest : m === 0 ? 'About now' : `${[hrs ? `${hrs} hr` : '', a % 60 ? `${a % 60} min` : ''].filter(Boolean).join(' ')} ${m < 0 ? 'ago' : 'ahead'}`;
-    set(this.rel, [radar || shown === tl.latest ? when : `${layer.name}, ${when}`, !L.settled && !(radar && this.uncovered) ? `loading ${Math.round(L.progress * 100)}%` : ''].filter(Boolean).join(', '));
+    const name = [radar || shown === tl.latest ? when : `${layer.name}, ${when}`, clock(shown) === clock(shown, tz) ? '' : `(${zoneName(shown, tz)})`].filter(Boolean).join(' ');
+    set(this.rel, !L.settled && !(radar && this.uncovered) ? `${name}, loading…` : name);
     const unknown = !!radar && past && radar.typeUnknown(at);
     const look = !radar || !this.showKey ? 'none' : unknown ? 'unknown' : 'types';
     if (look !== this.drawnLegend) {
@@ -143,7 +144,7 @@ export class RadarView {
     this.nowMark.style.left = `${pct(tl.now)}%`;
     this.track.style.setProperty('--now', `${pct(tl.now)}%`);
     this.track.setAttribute('aria-valuemin', '-360'); this.track.setAttribute('aria-valuemax', '720'); this.track.setAttribute('aria-valuenow', String(m));
-    this.track.setAttribute('aria-valuetext', `${clock(shown)}, ${past ? 'observed' : 'forecast'}`);
+    this.track.setAttribute('aria-valuetext', `${clock(shown, tz)}, ${past ? 'observed' : 'forecast'}`);
     if (this.play.dataset.on !== String(P.playing)) {
       this.play.dataset.on = String(P.playing);
       this.play.replaceChildren(svg(P.playing ? UI.pause : UI.play));
@@ -155,12 +156,12 @@ export class RadarView {
     const n = ready.size;
     // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
     const miss = tl.frames.filter((f) => (radar && L.settled ? !ready.has(f) : L.isMissing(f))).length;
-    const name = layer.name.toLowerCase();
+    const what = layer.name.toLowerCase();
     if (this.uncovered && radar) this.say('Radar here covers the lower 48 states only.');
     else if (this.uncovered && layer.id === 'clouds' && past) this.say('Satellite covers the lower 48 states only. Slide ahead for the forecast.');
-    else if (!navigator.onLine) this.say(n ? `You are offline. Showing ${name} that already loaded.` : `You are offline. The ${name} map needs a connection.`);
-    else if (L.offline) this.say(`The ${name} map is not responding.`, true);
-    else if (!n || (P.waiting && !L.settled)) this.say(`Loading ${name}…`);
+    else if (!navigator.onLine) this.say(n ? `You are offline. Showing ${what} that already loaded.` : `You are offline. The ${what} map needs a connection.`);
+    else if (L.offline) this.say(`The ${what} map is not responding.`, true);
+    else if (!n || (P.waiting && !L.settled)) this.say(`Loading ${what}…`);
     else if (L.settled && !this.uncovered && miss > tl.frames.length / 3) this.say('Some hours could not be loaded.', true);
     else if (unknown && !this.showKey) this.say('Rain or snow could not be told apart for this time.');
     else this.say('');
@@ -173,13 +174,13 @@ export class RadarView {
       c.fillStyle = 'rgba(255,255,255,.85)';
       for (const f of ready) c.fillRect((pct(f.t) / 100) * 360 - 1, 0, 2, 4);
     }
-    if (this.drawnTicks !== tl.now) {
-      this.drawnTicks = tl.now;
+    if (this.drawnTicks !== tl.now + tz) {
+      this.drawnTicks = tl.now + tz;
       const marks: HTMLElement[] = [];
       for (let t = Math.ceil(tl.start / HOUR) * HOUR; t <= tl.end; t += HOUR) {
-        if (new Date(t).getHours() % 3) continue;
+        if (hourOf(t, tz) % 3) continue;
         const x = pct(t);
-        if (x > 3 && x < 97) marks.push(h('span', { style: `left:${x}%` }, hourLabel(t)));
+        if (x > 3 && x < 97) marks.push(h('span', { style: `left:${x}%` }, hourLabel(t, tz)));
       }
       this.ticks.replaceChildren(...marks);
     }

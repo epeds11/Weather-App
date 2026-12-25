@@ -40,7 +40,6 @@ export abstract class StepLoader<T> {
   image(f: Frame): Promise<T | null> { return Promise.resolve(this.peek(f)); }
   isMissing(f: Frame): boolean { return this.missing.has(f.t); }
   values(): T[] { return [...this.got.values()].map((x) => x.value); }
-  get progress(): number { return (this.got.size + this.missing.size) / this.timeline.frames.length; }
 
   stop(): void { this.ctl.abort(); }
   private put(t: number, tag: string, value: T): void {

@@ -10,6 +10,8 @@ export interface Discussion { office: string; t: number; text: string }
 const MAIN = /KEY MESSAGE|CHANGED|SYNOPSIS|DISCUSSION|(NEAR|SHORT|MID|LONG|EXTENDED).*(TERM|FORECAST)|EXTENDED|UPDATE|OVERVIEW|TODAY|TONIGHT/;
 const HEADER = /^\.(?=[A-Z])((?:(?!\n\s*\n)[\s\S]){2,160}?)(?:\.\.\.|(?=\n\s*\n))/gm;
 
+/** Weather offices break their lines at a fixed width, sometimes inside a word such as "low-lying". This makes one line of them. */
+export const joinLines = (s: string): string => s.replace(/([a-z])-\n\s*(?=(?!(?:and|or|to)\b)[a-z])/g, '$1-').replace(/\s*\n\s*/g, ' ');
 const flat = (s: string): string => s.replace(/\s+/g, ' ').trim();
 const sentence = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 const quiet = (s: string): string => (s === s.toUpperCase() ? sentence(s).replace(/\b(\d\d)z\b/g, '$1Z').replace(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/g, (d) => sentence(d)) : s);
@@ -30,7 +32,7 @@ function blocks(body: string, coded: boolean): Block[] {
       lines.shift();
       if (!lines.length) continue;
     }
-    let text = flat(lines.join(' '));
+    let text = flat(joinLines(lines.join('\n')));
     const head = /^\.\.\.(.+?)\.\.\.\s*/.exec(text);
     if (head) { out.push({ kind: 'head', text: quiet(head[1]!) }); text = text.slice(head[0].length); }
     if (!text) continue;

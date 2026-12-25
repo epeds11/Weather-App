@@ -45,7 +45,7 @@ function monthChart(y: Year, k: 'water' | 'snow'): HTMLElement {
   const usual = (m: Month): number | null => (k === 'water' ? m.usual : null);
   const most = Math.max(...y.months.map((m) => Math.max(m[k], usual(m) ?? 0)));
   const top = STEPS.find((s) => s >= most) ?? Math.ceil(most / 50) * 50;
-  const root = h('div');
+  const root = h('div', { cls: 'months' });
   const draw = (n: number): void => {
     const sel = y.months.find((m) => m.month === n);
     root.replaceChildren(
@@ -73,7 +73,7 @@ function yearSnowCard(y: Year): HTMLElement {
     : y.snowEstimated ? `From NOAA's estimate for this spot, since no reliable observer within ${SNOW_MILES} miles reported snow.` : '';
   return card('Snowfall',
     h('div', { cls: 'totals two' }, h('div', null, h('span', null, 'Snow this year'), h('b', null, y.snow.toFixed(1), h('small', null, ' in'))),
-      y.snowiest ? h('div', null, h('span', null, `Snowiest day, ${shortDate(y.snowiest.key)}`), h('b', null, y.snowiest.v.toFixed(1), h('small', null, ' in'))) : null),
+      y.snowiest ? h('div', null, h('span', null, `Snowiest, ${shortDate(y.snowiest.key)}`), h('b', null, y.snowiest.v.toFixed(1), h('small', null, ' in'))) : null),
     y.snow >= 0.05 ? [h('h3', { cls: 'chart-title' }, 'Snowfall by month, inches'), monthChart(y, 'snow')] : null,
     h('p', { cls: 'fine' }, `New snow as it fell, not melted. ${source}${y.snowMissing ? ` ${y.snowMissing} ${y.snowMissing === 1 ? 'day is' : 'days are'} missing.` : ''}`));
 }
@@ -124,7 +124,6 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       const wet = d.water !== null && d.water >= 0.01;
       // Snow fell, or nobody has said yet and it was cold enough.
       const melted = d.snow === null ? (d.high !== null && d.high <= 34) || (d.seen.includes('Snow') && !d.seen.includes('Rain')) : d.snow > 0;
-      const icon = d.seen.find((s) => s === 'Thunder') ?? d.seen.find((s) => s === 'Snow') ?? d.seen.find((s) => s === 'Rain');
       const facts: [string, string][] = [
         ['Snowfall', x.partial ? 'Loading…' : inches(d.snow, 1)], ...(d.snow ? [['Snow source', d.snowBy ? `Observer ${away(d.snowBy)}` : 'NOAA estimate'] as [string, string]] : []), ['Rain and melted snow', x.partial ? 'Loading…' : inches(d.water, 2)], ...(d.water !== null && x.gridded ? [['Rain source', d.gauge ? `Rain gauge ${away(d.gauge)}` : 'Radar estimate'] as [string, string]] : []), ...(d.gauge && d.estimate !== null ? [['Radar estimate here', inches(d.estimate, 2)] as [string, string]] : []),
         [d.iceAt ? `Ice buildup, at an airport ${away(d.iceAt)}` : 'Ice buildup', x.airport ? inches(d.ice, 2) : x.partial ? 'Loading…' : 'No sensor nearby'],
@@ -132,7 +131,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       return h('details', { cls: 'row past', open: openDays.has(d.key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(d.key); else openDays.delete(d.key); } },
         h('summary', null,
           h('span', { cls: 'when' }, weekday(noon(d.key), 'UTC'), h('small', null, shortDate(d.key))),
-          snowy || (wet && melted) ? svg(weatherIcon('', true, 'snow'), 'w') : wet && icon ? svg(weatherIcon('', true, icon), 'w') : wet ? svg(weatherIcon('', true, 'rain'), 'w') : h('span'),
+          snowy || (wet && melted) ? svg(weatherIcon('', true, 'snow'), 'w') : wet ? svg(weatherIcon('', true, d.seen.includes('Thunder') ? 'thunder' : 'rain'), 'w') : h('span'),
           h('span', { cls: 'amounts' },
             snowy ? h('span', null, h('b', null, d.snow!.toFixed(1)), ' in snow', x.gridded && !d.snowBy ? ' (est.)' : '')
               : wet && melted && !x.partial ? h('span', null, d.snow === null ? 'Snow not reported' : 'Trace of snow') : null,

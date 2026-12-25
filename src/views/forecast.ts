@@ -1,19 +1,20 @@
 import { tempStops } from '../colors';
 import { h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
-import { ahead, forecastDays } from '../days';
+import { ahead, forecastDays, hoursAhead } from '../days';
 import type { Hourly, Period, Weather } from '../nws';
 import type { Outlook } from '../outlook';
 import type { City } from '../store';
 import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
 import { brief } from '../summary';
+import { gustIn, topSpeed } from '../wind';
 import { deg } from './common';
 import { hourCurve } from './curve';
 import { officeNote } from './office';
 
 function zoneNote(city: City, t: number): HTMLElement | null {
   const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return dayKey(t, mine) + hourLabel(t, mine) === dayKey(t, city.tz) + hourLabel(t, city.tz) ? null : h('p', { cls: 'fine center' }, `Times are local to ${city.name} (${zoneName(t, city.tz)}).`);
+  return dayKey(t, mine) + hourLabel(t, mine) === dayKey(t, city.tz) + hourLabel(t, city.tz) ? null : h('p', { cls: 'fine zone' }, `Times are local to ${city.name} (${zoneName(t, city.tz)}).`);
 }
 
 const openHours = new Set<number>();
@@ -25,12 +26,14 @@ let hoursShown = 72;
 
 export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLElement {
   const t = Date.now();
-  const hours = wx.hourly.filter((p) => p.end > t);
+  const hours = hoursAhead(wx, t);
   const shown = hours.slice(0, hoursShown);
   const groups = new Map<string, Hourly[]>();
   for (const p of shown) { const k = dayKey(p.t, city.tz); const g = groups.get(k); if (g) g.push(p); else groups.set(k, [p]); }
   const row = (p: Hourly): HTMLElement => {
-    const facts: [string, string][] = [['Chance of rain or snow', `${p.pop}%`], ['Wind', `${p.dir} ${p.wind}`]];
+    const facts: [string, string][] = []; // only what the row itself does not already say
+    const gust = gustIn(wx.gusts ?? [], p.t, p.end);
+    if (gust >= topSpeed(p.wind) + 5) facts.push(['Gusts', `${Math.round(gust)} mph`]);
     if (p.hum !== null) facts.push(['Humidity', `${Math.round(p.hum)}%`]);
     if (p.dew !== null) facts.push(['Dew point', deg(p.dew)]);
     return h('details', { cls: 'row', 'data-t': p.t, open: openHours.has(p.t), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openHours.add(p.t); else openHours.delete(p.t); } },
@@ -41,7 +44,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
         h('span', { cls: p.pop >= 5 ? 'chance' : 'chance low' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
         h('span', { cls: 'wind' }, `${p.dir} ${p.wind.replace(' mph', '')}`, h('small', null, ' mph')),
         svg(UI.down, 'chev')),
-      h('div', { cls: 'row-more' }, h('p', null, p.text), h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))));
+      h('div', { cls: 'row-more' }, h('p', null, p.text), !facts.length ? null : h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))));
   };
   return h('div', { cls: 'view plain' },
     h('h1', null, 'Hourly'), zoneNote(city, t),

@@ -39,7 +39,6 @@ export class RadarLoader {
   private queue: (() => void)[] = [];
   private seq = 0;
   private gen = 0;
-  private loading = false;
   private onlyNow = true;
   private at = this.timeline.latest;
 
@@ -51,10 +50,6 @@ export class RadarLoader {
     return !this.ready.get(seen.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a)).t)!.source;
   }
   isMissing(f: Frame): boolean { return this.missing.has(f.t); }
-  get progress(): number {
-    const n = this.timeline.frames.length;
-    return (this.ready.size + this.missing.size) / n;
-  }
 
   /** Finds the newest finished model run. The time comes from the server, so any publishing delay is allowed for. */
   async refresh(): Promise<void> {
@@ -115,7 +110,6 @@ export class RadarLoader {
     const grid = this.grid;
     const tl = this.timeline;
     this.offline = false;
-    this.loading = true;
     this.settled = false;
     this.onChange();
     let list = this.onlyNow ? tl.frames.filter((f) => f.kind === 'obs' && tl.latest - f.t <= HOUR).reverse() : loadOrder(tl.frames, tl.latest, this.at);
@@ -144,13 +138,11 @@ export class RadarLoader {
     };
     await Promise.all(this.onlyNow ? [lane()] : [lane(), lane()]);
     if (gen !== this.gen) return;
-    this.loading = false;
     this.settled = !this.onlyNow;
     this.offline = errors >= 4 || (this.ready.size === 0 && list.length > 0);
     this.trim();
     this.onChange();
   }
-  get busy(): boolean { return this.loading; }
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<Loaded> {
     const run = this.run!;

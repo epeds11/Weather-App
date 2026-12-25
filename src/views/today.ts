@@ -1,7 +1,7 @@
 import { levelOf, airDays, type Air } from '../air';
 import { h, svg } from '../dom';
 import { UI, WIND, condition, weatherIcon } from '../icons';
-import { ahead, forecastDays } from '../days';
+import { ahead, forecastDays, hoursAhead } from '../days';
 import type { Weather } from '../nws';
 import type { Outlook } from '../outlook';
 import { placeName, type City } from '../store';
@@ -65,7 +65,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
   const t = Date.now();
   const tz = city.tz;
   const now = wx.now;
-  const hours = wx.hourly.filter((p) => p.end > t);
+  const hours = hoursAhead(wx, t);
   const alerts = wx.alerts.filter((a) => a.ends > t); // saved ones may have run out since
   const days = forecastDays(wx, outlook, t, tz);
   const today = days[0];
@@ -105,7 +105,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
       h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-      h('b', null, deg(i === 0 && now ? now.temp : p.temp)), h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`))));
+      h('b', null, deg(p.temp)), h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
     const { p, pop } = ahead(d, t);

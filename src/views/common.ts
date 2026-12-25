@@ -1,3 +1,4 @@
+import { joinLines } from '../discussion';
 import { h, svg } from '../dom';
 import { UI } from '../icons';
 import type { Alert } from '../nws';
@@ -30,7 +31,7 @@ export function alertRow(a: Alert, tz: string, list: Alert[]): HTMLElement {
 
 /** weather.gov hard-wraps its text at 69 columns. Joining those lines lets it flow on a phone. */
 const paragraphs = (s: string): HTMLElement[] =>
-  s.split(/\n\s*\n|\n(?=\s*[-*] )/).map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/^\s*\*\s*/, '').replace(/^\s*-\s+/, '• ').trim()).filter(Boolean).map((p) => {
+  s.split(/\n\s*\n|\n(?=\s*[-*] )/).map((p) => joinLines(p).replace(/^\s*\*\s*/, '').replace(/^\s*-\s+/, '• ').trim()).filter(Boolean).map((p) => {
     // "WHAT...Flooding is possible" reads better as "What: Flooding is possible".
     const m = /^([A-Z][A-Z /]{2,40})\.\.\.\s*(.*)$/s.exec(p);
     return m ? h('p', null, h('b', null, `${m[1]![0]}${m[1]!.slice(1).toLowerCase()}: `), m[2]!) : h('p', null, p);

@@ -40,7 +40,12 @@ function restyle(s: StyleSpecification): { style: StyleSpecification; firstAbove
     if (l.id.startsWith('boundary')) { paint['line-color'] = l.id === 'boundary_state' ? '#8ea3c4' : '#b4c4dd'; paint['line-opacity'] = 0.55; delete paint['line-dasharray']; }
     if (l.type === 'symbol') { paint['text-color'] = l.id === 'place_state' ? '#8fa5c6' : l.id === 'water_name' ? '#4b6488' : '#e6eefa'; paint['text-halo-color'] = 'rgba(8,15,28,0.85)'; paint['text-halo-width'] = 1.4; paint['text-halo-blur'] = 0.4; }
     const out = { ...l, paint } as LayerSpecification;
-    if (out.type === 'symbol' && out.layout) { delete out.layout['text-transform']; delete out.layout['icon-image']; if (/place_(city|town)/.test(l.id)) out.layout['text-size'] = l.id === 'place_city_large' ? 14 : 12; }
+    if (out.type === 'symbol' && out.layout) { delete out.layout['text-transform']; delete out.layout['icon-image']; if (/place_(city|town)/.test(l.id)) {
+      out.layout['text-size'] = l.id === 'place_city_large' ? 14 : 12;
+      // A name steps aside when something is in its way, such as the saved place's own pin.
+      delete out.layout['text-anchor']; delete out.layout['text-offset'];
+      Object.assign(out.layout, { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 1, 'text-justify': 'auto' });
+    } }
     (l.type === 'symbol' ? labels : l.id.startsWith('boundary') ? lines : under).push(out);
   }
   const used = new Set([...under, ...lines, ...labels].map((l) => ('source' in l ? l.source : '')));
@@ -126,10 +131,12 @@ export class RadarMap {
     map.addLayer({ id: 'alert-edge', type: 'line', source: 'alerts', filter: ['get', 'warning'], paint: { 'line-color': '#0a1323', 'line-width': 4.5, 'line-opacity': 0.6 } }, firstAbove);
     map.addLayer({ id: 'alert-line', type: 'line', source: 'alerts', paint: { 'line-color': color, 'line-width': ['case', ['get', 'warning'], 1.8, 0.8], 'line-opacity': ['case', ['get', 'warning'], 0.95, 0.5] } }, firstAbove);
     this.addStorms(map, firstAbove);
+    map.addSource('home', { type: 'geojson', data: EMPTY });
+    map.addLayer({ id: 'home-room', type: 'symbol', source: 'home', layout: { 'icon-image': 'room', 'icon-allow-overlap': true, 'icon-padding': 0 } }); // unseen, it keeps names out from under the pin
     this.toggleAlerts(this.alertsShown);
     map.setMissingStyleImageResolver((id) => {
       const ratio = Math.min(3, Math.ceil(devicePixelRatio));
-      const img = map.hasImage(id) ? null : id.startsWith('cyclone:') ? drawCyclone(id, ratio) : drawIcon(id, ratio);
+      const img = map.hasImage(id) ? null : id === 'room' ? new ImageData(20 * ratio, 20 * ratio) : id.startsWith('cyclone:') ? drawCyclone(id, ratio) : drawIcon(id, ratio);
       if (img) map.addImage(id, img, { pixelRatio: ratio });
     });
     map.on('click', (e) => {
@@ -228,6 +235,7 @@ export class RadarMap {
     if (!this.map) return;
     this.markers.forEach((m) => m.remove());
     this.markers = [new Marker({ element: h('div', { cls: 'pin' }) }).setLngLat([city.lon, city.lat]).addTo(this.map)];
+    this.map.getSource<GeoJSONSource>('home')?.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: [city.lon, city.lat] }, properties: {} });
     if (moved) {
       this.map.jumpTo({ center: [city.lon, city.lat], zoom: Math.max(5.5, Math.min(7.5, this.map.getZoom())) });
       void this.refreshAlerts();

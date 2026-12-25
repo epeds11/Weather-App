@@ -1,4 +1,4 @@
-import { isOvernight, pairDays, type Period, type Weather } from './nws';
+import { isOvernight, pairDays, type Hourly, type Period, type Weather } from './nws';
 import type { Outlook, OutlookDay } from './outlook';
 import { dayKey } from './time';
 
@@ -32,6 +32,13 @@ export function forecastDays(wx: Weather, outlook: Outlook | null, now: number, 
   if (!last.night && end) last.night = nudge(end, low);
   for (const d of outlook.days) if (d.key > last.key && rows.length < LENGTH) rows.push({ key: d.key, t: d.t, day: nudge(d.day, high), night: nudge(d.night, low), rough: true });
   return rows;
+}
+
+/** The hours still to come. The one under way shows what was measured, so every tab agrees on the weather right now. */
+export function hoursAhead({ hourly, now }: Weather, t: number): Hourly[] {
+  const [first, ...rest] = hourly.filter((p) => p.end > t);
+  if (!first) return [];
+  return [now ? { ...first, temp: now.temp, text: now.text || first.text, icon: now.icon || first.icon } : first, ...rest];
 }
 
 /** What a day still has in store: its picture, and the best chance of rain or snow. By evening that is the night's. */
