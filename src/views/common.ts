@@ -6,8 +6,8 @@ import { openSheet } from '../sheet';
 import { clock, dayName } from '../time';
 
 export const deg = (v: number): string => `${Math.round(v)}°`;
-export const card = (title: string, ...kids: (Node | null)[]): HTMLElement =>
-  h('section', { cls: 'card' }, h('h2', null, title), kids);
+export const card = (title: string, ...kids: (Node | Node[] | null)[]): HTMLElement =>
+  h('section', { cls: 'card' }, h('h2', null, title), kids.flat());
 export const more = (label: string, go: () => void): HTMLElement => h('button', { cls: 'more', onclick: go }, label, svg(UI.right));
 
 export const skeleton = (): HTMLElement => h('div', { cls: 'skeleton', role: 'status', 'aria-label': 'Loading' }, h('div', { cls: 'sk tall' }), h('div', { cls: 'sk' }), h('div', { cls: 'sk' }));

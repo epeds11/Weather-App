@@ -117,11 +117,18 @@ describe('this year', () => {
     expect([newYear[0], newYear.length]).toEqual(['2026-01-01', 365]);
   });
   it('compares only days that have a figure', () => {
-    const d = (key: string, water: number | null, high = 50): YearDay => ({ key, high, low: high - 20, water, usual: 0.1 });
+    const d = (key: string, water: number | null, high = 50): YearDay => ({ key, high, low: high - 20, water, usual: 0.1, snow: null });
     const y = summarize([d('2026-01-30', 1), d('2026-01-31', null), d('2026-02-01', 0.5, 70), d('2026-02-02', 0, 20)]);
     expect(y.months.map((m) => [m.month, m.water, m.missing])).toEqual([[1, 1, 1], [2, 0.5, 0]]);
     expect(y.usual).toBeCloseTo(0.3);
     expect(y).toMatchObject({ wettest: { key: '2026-01-30' }, hottest: { v: 70 }, coldest: { v: 0 } });
+  });
+  it('adds up new snow by month and finds the snowiest day', () => {
+    const d = (key: string, snow: number | null): YearDay => ({ key, high: 30, low: 10, water: 0.1, usual: 0.1, snow });
+    const y = summarize([d('2026-01-30', 4.2), d('2026-01-31', null), d('2026-02-01', 6.5), d('2026-02-02', 0)]);
+    expect(y.months.map((m) => m.snow)).toEqual([4.2, 6.5]);
+    expect(y).toMatchObject({ snowiest: { key: '2026-02-01', v: 6.5 }, snowMissing: 1 });
+    expect(y.snow).toBeCloseTo(10.7);
   });
 });
 

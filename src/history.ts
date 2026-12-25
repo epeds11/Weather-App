@@ -89,7 +89,7 @@ export const GAUGE_MILES_NO_RADAR = 10;
 
 type Kind = 'wet' | 'snow';
 /** One observer's rain or snow by calendar day. Days the reports do not fully cover are left out. */
-function dayTotals({ s, m }: Report, kind: Kind, keys: string[], hours: Map<string, AirportDay> | undefined): Map<string, number> {
+export function dayTotals({ s, m }: Report, kind: Kind, keys: string[], hours: Map<string, AirportDay> | undefined): Map<string, number> {
   const out = new Map<string, number>();
   const read = (k: string): number | null => m.get(k)?.[kind === 'wet' ? 'precip' : 'snow'] ?? null;
   if (s.flags.includes('n')) { // counts midnight to midnight, like the calendar
@@ -181,6 +181,10 @@ async function stationDays(s: Station, dates: string[]): Promise<Map<string, Dai
 
 export interface Grid { date: string; mrms_precip_in: number | null; daily_precip_in: number | null; daily_high_f: number | null; daily_low_f: number | null; climate_daily_high_f: number | null; climate_daily_low_f: number | null; climate_daily_precip_in: number | null }
 
+/** NOAA's estimate of the new snow in the 24 hours before 7 AM or so on one date, in inches. */
+export const noaaMorning = async (city: City, date: string): Promise<number | null> =>
+  (await turn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
+
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
 const FORM = 3;
 export const cachedHistory = (city: City): History | null => {
@@ -267,7 +271,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
       return [shift(k, -1), k].some((x) => { const h = hours?.get(x), d = days.get(x); return h ? h.snow[0] + h.snow[1] > 0 : d?.low == null || (d.low <= 38 && (d.estimate ?? 1) > 0); });
     };
     await Promise.all([...new Set(need.flatMap((k) => [k, shift(k, 1)]))].map(async (k) => {
-      const v = possible(k) ? (await turn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${k}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null : 0;
+      const v = possible(k) ? await noaaMorning(city, k) : 0;
       m.set(k, { date: k, max_tmpf: null, min_tmpf: null, precip: null, snow: v });
     }));
     return { s: { name: 'NOAA', miles: 0, net: '', id: '', flags: 'm' }, m };

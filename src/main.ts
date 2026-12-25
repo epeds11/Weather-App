@@ -117,8 +117,8 @@ function render(): void {
     case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
     case 'history':
+      loadPast(city);
       main.replaceChildren(hist ? historyView(city, hist, { data: year, failed: yearError, ask: () => void loadThisYear(city) }) : histError ? problem(navigator.onLine ? 'Past weather is not responding right now.' : 'You are offline, and no past weather is saved for this place yet.', () => { histError = false; histTried = 0; render(); }) : skeleton());
-      void loadPast(city);
       break;
     case 'radar':
       if (radarView) {
@@ -157,7 +157,8 @@ async function loadThisYear(city: City): Promise<void> {
   yearLoading = city.id;
   const mine = () => store.active?.id === city.id;
   try {
-    const work = loadYear(city);
+    const recent = async () => { await past; return mine() && hist && !hist.partial ? hist.days : []; };
+    const work = loadYear(city, recent, (y) => { if (mine() && year?.end !== y.end) { year = y; if (tab === 'history') render(); } });
     holdTiles(work);
     const y = await work;
     if (mine()) year = y;
@@ -170,10 +171,14 @@ async function loadThisYear(city: City): Promise<void> {
 }
 
 /** History changes once a day, so it loads only when its tab is open. */
-async function loadPast(city: City): Promise<void> {
+let past: Promise<void> = Promise.resolve();
+function loadPast(city: City): void {
   if (histLoading === city.id || Date.now() - histTried < 10 * MIN || (hist && isCurrent(hist, city))) return;
   histTried = Date.now(); // even a failed try counts, so a struggling server is not asked over and over
   histLoading = city.id;
+  past = fetchPast(city);
+}
+async function fetchPast(city: City): Promise<void> {
   const mine = () => store.active?.id === city.id;
   try {
     const work = loadHistory(city, (x) => { if (mine() && !hist) { hist = x; if (tab === 'history') render(); } });
