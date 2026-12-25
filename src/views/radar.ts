@@ -110,13 +110,13 @@ export class RadarView {
 
     const n = L.readyFrames().length;
     // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
-    const miss = tl.frames.filter((f) => (L.busy ? L.isMissing(f) : !L.readyFrames().includes(f))).length;
+    const miss = tl.frames.filter((f) => (L.settled ? !L.readyFrames().includes(f) : L.isMissing(f))).length;
     if (this.el.classList.contains('uncovered')) this.say('Radar here covers the lower 48 states only.');
     else if (!navigator.onLine) this.say(n ? 'You are offline. Showing radar that already loaded.' : 'You are offline. Radar needs a connection.');
     else if (L.offline) this.say('The radar server is not responding.', true);
     else if (!n || P.waiting) this.say('Loading radar…');
     else this.say('');
-    const state = [`Radar ${clock(tl.latest)}`, L.run ? `Forecast run ${hourLabel(L.run)}` : '', L.busy ? `Loading ${Math.round(L.progress * 100)}%` : miss ? `${miss} missing ${miss === 1 ? 'frame' : 'frames'} skipped` : n ? 'All frames loaded' : ''];
+    const state = [`Radar ${clock(tl.latest)}`, L.run ? `Forecast run ${hourLabel(L.run)}` : '', !L.settled ? (L.busy ? `Loading ${Math.round(L.progress * 100)}%` : '') : miss ? `${miss} missing ${miss === 1 ? 'frame' : 'frames'} skipped` : 'All frames loaded'];
     set(this.info, state.filter(Boolean).join('  •  '));
 
     const key = `${tl.now}|${n}|${miss}|${L.run}`;

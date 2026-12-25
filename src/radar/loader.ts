@@ -19,6 +19,8 @@ export class RadarLoader {
   grid: Grid | null = null;
   /** Set when the radar server cannot be reached at all. */
   offline = false;
+  /** True once every frame of the timeline has been tried. */
+  settled = false;
   onChange: () => void = () => {};
   /** Lets the owner protect images that are on screen from being freed. */
   inUse: () => (Image | null)[] = () => [];
@@ -105,6 +107,7 @@ export class RadarLoader {
     const tl = this.timeline;
     this.offline = false;
     this.loading = true;
+    this.settled = false;
     this.onChange();
     let list = this.onlyNow ? tl.frames.filter((f) => f.kind === 'obs' && tl.latest - f.t <= HOUR).reverse() : loadOrder(tl.frames, tl.latest, this.at);
     list = list.filter((f) => !this.ready.has(f.t));
@@ -133,6 +136,7 @@ export class RadarLoader {
     await Promise.all(this.onlyNow ? [lane()] : [lane(), lane()]);
     if (gen !== this.gen) return;
     this.loading = false;
+    this.settled = !this.onlyNow;
     this.offline = errors >= 4 || (this.ready.size === 0 && list.length > 0);
     this.trim();
     this.onChange();
