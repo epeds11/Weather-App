@@ -15,7 +15,7 @@ import { gridFor } from '../src/radar/timeline';
 import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, type RiskDay } from '../src/risk';
 import { HOUR, MIN } from '../src/time';
 import { moonPhase, sceneFor } from '../src/sky';
-import { firstWords, rainSummary } from '../src/summary';
+import { firstWords, rainSummary, brief } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { parseGusts, windLevel, windNote, type Gust, gustIn, topSpeed } from '../src/wind';
 import { summarize, yearDays, type YearDay } from '../src/year';
@@ -342,5 +342,32 @@ describe('14-day forecast', () => {
     expect(d).toHaveLength(2); // the third day's night is cut off
     const upTo = (n: number) => readOutlook({ hourly: { time, temperature_2m: curve(0).map((v, i) => (i <= n ? v : null)), cloud_cover: flat(10), wind_speed_10m: flat(5), wind_direction_10m: flat(90) } }, { hourly: { time: steps, precipitation: wet } }, tz).length;
     expect([upTo(54), upTo(53)]).toEqual([2, 1]); // 6 AM is far enough, 5 AM is not
+  });
+});
+
+describe('Daily wording', () => {
+  const say = (detail: string, pop = 0, wind = '5 to 10 mph', dir = 'NW') => { const b = brief({ detail, text: 'Cloudy', pop, wind, dir }); return `${b.words} | ${b.facts}`; };
+  it('says the temperature, chance and wind only once', () => {
+    expect(say('Partly sunny, with a high near 76. Northeast wind 14 to 18 mph, with gusts as high as 24 mph.', 0, '14 to 18 mph', 'NE')).toBe('Partly sunny. | Wind NE 14 to 18 mph, gusts to 24');
+    expect(say('A chance of rain before 4pm. Mostly cloudy, with a low around -5. Chance of precipitation is 40%.', 40)).toBe('40% chance of rain before 4pm. Mostly cloudy. | Wind NW 5 to 10 mph');
+    expect(say('Cloudy, with a chance of rain or snow.', 85, '5 mph')).toBe('Cloudy, with an 85% chance of rain or snow. | Light wind');
+    expect(say('Rain likely. Cloudy, with a high near 50.', 67)).toBe('Rain likely. Cloudy. | 67% chance  •  Wind NW 5 to 10 mph');
+    expect(say('Mostly sunny, with a high near 50.', 11)).toBe('Mostly sunny. | 11% chance of rain or snow  •  Wind NW 5 to 10 mph');
+  });
+  it('keeps what is not a repeat', () => {
+    expect(say('Sunny. High near 31, with temperatures falling to around 28 in the afternoon.')).toBe('Sunny. Falling to around 28° in the afternoon. | Wind NW 5 to 10 mph');
+    expect(say('A chance of snow before 2pm, then rain likely. Cloudy.', 60)).toBe('A chance of snow before 2pm, then rain likely. Cloudy. | 60% chance  •  Wind NW 5 to 10 mph');
+    expect(say('Clear. South wind 5 to 10 mph becoming west after midnight.')).toBe('Clear. South wind 5 to 10 mph becoming west after midnight. | ');
+    expect(say('')).toBe('Cloudy. | Wind NW 5 to 10 mph');
+  });
+  it('shortens amounts', () => {
+    const amt = (x: string) => say(`Rain. ${x}.`).split('. ')[1]!.split('. |')[0]!.replace(/\. \|.*/, '');
+    expect(amt('New rainfall amounts between a tenth and quarter of an inch possible')).toMatch(/^0\.1 to 0\.25 in of rain possible/);
+    expect(amt('New rainfall amounts between a quarter and half of an inch possible')).toMatch(/^0\.25 to 0\.5 in of rain possible/);
+    expect(amt('New rainfall amounts between three quarters and one inch possible')).toMatch(/^0\.75 to 1 in of rain possible/);
+    expect(amt('New rainfall amounts less than a tenth of an inch possible')).toMatch(/^Under 0\.1 in of rain possible/);
+    expect(amt('New snow accumulation of 4 to 8 inches possible')).toMatch(/^4 to 8 in of new snow possible/);
+    expect(amt('New snow accumulation of less than one inch possible')).toMatch(/^Under 1 in of new snow possible/);
+    expect(amt('Little or no snow accumulation expected')).toMatch(/^Little or no snow accumulation expected/);
   });
 });

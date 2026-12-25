@@ -1,4 +1,4 @@
-import type { Hourly } from './nws';
+import type { Hourly, Period } from './nws';
 import { DAY, HOUR, dayKey, hourLabel, hourOf } from './time';
 
 const LIKELY = 50;
@@ -59,4 +59,42 @@ export function firstWords(s: string, room = 90): string {
   let out = '';
   for (const p of parts) { if (out && (out + p).trim().length > room) break; out += p; }
   return out.trim();
+}
+
+const WINDS = /^(?:[a-z ]+ )?wind (?:around )?\d+(?: to \d+)? mph(?:, with gusts as high as (\d+) mph)?$/i;
+const WET = /rain|snow|shower|storm|sleet|drizzle|flurr|ice|freezing|wintry|precip/i;
+const CHANCE = /\ban? (?:slight )?chance (?=of )/gi;
+
+const PARTS: [RegExp, string][] = [[/three quarters(?: of an inch)?/g, '0.75'], [/(?:a )?half(?: of)?(?: an inch)?/g, '0.5'], [/(?:a )?quarter(?: of an inch)?/g, '0.25'], [/a tenth(?: of an inch)?/g, '0.1'], [/\b(?:one|an)(?: inch)?\b/g, '1'], [/ (?:inches|inch|of an inch)\b/g, '']];
+/** "New rainfall amounts between a tenth and quarter of an inch possible" as "0.1 to 0.25 in of rain possible". Unfamiliar wording stays as it is. */
+function amount(s: string): string {
+  const m = /^New (rainfall|snow|sleet|ice) (?:amounts|accumulation)(?: of)? (.+) possible$/i.exec(s);
+  if (!m) return s;
+  const n = PARTS.reduce((a, [from, to]) => a.replace(from, to), m[2]!.toLowerCase()).replace(/^between (\S+) and (\S+)$/, '$1 to $2').replace(/^less than /, 'Under ').replace(/^around /, 'About ');
+  return /^(?:Under |About )?[\d.]+(?: to [\d.]+)?$/.test(n) ? `${n} in of ${m[1]!.toLowerCase() === 'rainfall' ? 'rain' : `new ${m[1]!.toLowerCase()}`} possible` : s;
+}
+
+/** A forecast period without repeats. The office's text gives the high or low, the chance and the wind again, so each is said only once. */
+export function brief(p: Pick<Period, 'detail' | 'text' | 'pop' | 'wind' | 'dir'>): { words: string; facts: string } {
+  let gust = '', windToo = true;
+  const kept = p.detail.trim().replace(/\.$/, '').split(/\.\s+/).flatMap((s) => {
+    const w = WINDS.exec(s);
+    if (w) { gust = w[1] ?? gust; return []; }
+    if (/^chance of precipitation is/i.test(s)) return [];
+    if (/\bwinds?\b.*\bmph\b/i.test(s)) windToo = false; // says more than the speed, such as a shift, so it stays
+    const turn = /^(?:high near|low around) -?\d+, with temperatures (falling|rising) to around (-?\d+)(.*)$/i.exec(s);
+    if (turn) return [`${turn[1]![0]!.toUpperCase()}${turn[1]!.slice(1)} to around ${turn[2]}°${turn[3]}`];
+    const rest = s.replace(/,? with an? (?:steady )?(?:high near|low around|temperature around) -?\d+/i, '').replace(/^(?:high near|low around) -?\d+$/i, '').trim();
+    return rest ? [amount(rest)] : [];
+  });
+  let words = kept.length ? `${kept.join('. ')}.` : p.text ? `${p.text}.` : '';
+  let chance = p.pop >= 5 ? `${p.pop}% chance${WET.test(words) ? '' : ' of rain or snow'}` : '';
+  // "A chance of rain" becomes "40% chance of rain", unless the number covers more than that one phrase.
+  if (chance && (words.match(CHANCE) ?? []).length === 1 && !/\bthen\b|\blikely\b/i.test(words)) {
+    words = words.replace(CHANCE, (_, at: number) => (/^$|\. $/.test(words.slice(0, at)) ? `${p.pop}% chance ` : `${/^(8|11$|18$)/.test(String(p.pop)) ? 'an' : 'a'} ${p.pop}% chance `));
+    chance = '';
+  }
+  const top = Math.max(0, ...(p.wind.match(/\d+/g) ?? []).map(Number));
+  const wind = !windToo || !p.wind ? '' : top <= 5 && !gust ? 'Light wind' : `Wind ${p.dir} ${p.wind}`.replace(/\s+/g, ' ') + (gust ? `, gusts to ${gust}` : '');
+  return { words, facts: [chance, wind].filter(Boolean).join('  •  ') };
 }

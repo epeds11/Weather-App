@@ -6,6 +6,7 @@ import type { Hourly, Period, Weather } from '../nws';
 import type { Outlook } from '../outlook';
 import type { City } from '../store';
 import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
+import { brief } from '../summary';
 import { deg } from './common';
 import { hourCurve } from './curve';
 import { officeNote } from './office';
@@ -59,8 +60,12 @@ export function dailyView(city: City, wx: Weather, outlook: Outlook | null, outl
   const far = days.findIndex((d) => d.rough);
   const temps = days.flatMap((d) => [d.day?.temp, d.night?.temp]).filter((v): v is number => v !== undefined);
   const lo = Math.min(...temps), span = Math.max(1, Math.max(...temps) - lo);
-  const part = (label: string, p: Period | null) => p && h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-    h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, p.detail || p.text), h('p', { cls: 'fine' }, `${p.pop}% chance of rain or snow  •  Wind ${p.dir} ${p.wind}`)));
+  const part = (label: string, p: Period | null) => {
+    if (!p) return null;
+    const { words, facts } = brief(p);
+    return h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, words), facts ? h('p', { cls: 'fine' }, facts.replace(' mph', '\u00a0mph').replace('gusts to ', 'gusts\u00a0to\u00a0')) : null));
+  };
   return h('div', { cls: 'view plain' },
     h('h1', null, `${far > 0 ? 14 : 7}-day forecast`), zoneNote(city, t),
     h('section', { cls: 'card list' }, days.flatMap((d, i) => {
