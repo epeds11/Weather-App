@@ -6,7 +6,7 @@ import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, typ
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
 import { parseDiscussion } from '../src/discussion';
-import { dayOfReport, inches, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
+import { dayOfReport, inches, measuredRain, type Daily, type Report, parseAirport, parseStations, pastDays, total, type HistDay } from '../src/history';
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
@@ -158,6 +158,32 @@ describe('past weather', () => {
     expect(total([day(1.2), day(null), day(0.0001), day(2)], 'snow')).toEqual({ sum: 3.2, missing: 1, trace: false });
     expect(total([day(0), day(0.0001)], 'snow').trace).toBe(true);
     expect([inches(null, 1), inches(0, 1), inches(0.0001, 2), inches(0.81, 2), inches(5.7, 1)]).toEqual(['No report', 'None', 'Trace', '0.81 in', '5.7 in']);
+  });
+  const KEYS = Array.from({ length: 10 }, (_, i) => `2026-12-${String(i + 10)}`);
+  const NEXT = [...KEYS, '2026-12-20'];
+  const gauge = (name: string, miles: number, flags: string, rain: Record<string, number | null>, dates = NEXT): Report => ({
+    s: { name, miles, flags, net: 'X', id: name }, m: new Map(dates.map((date) => [date, { date, precip: date in rain ? rain[date] : 0 } as Daily])),
+  });
+  const est = (v: Record<string, number> = {}) => new Map(KEYS.map((k) => [k, v[k] ?? 0]));
+  const calm = new Map(KEYS.map((k) => [k, { ice: 0, seen: new Set<string>(), snow: [0, 0], wet: [0, 0] } as never]));
+  it('leads with the nearest steady gauge and fills its gaps from others', () => {
+    const patchy = gauge('patchy', 1, 'n', { '2026-12-12': 0.1 }, KEYS.slice(0, 5));
+    const steady = gauge('steady', 3, 'n', { '2026-12-12': 0.5, '2026-12-15': null });
+    const far = gauge('far', 12, 'n', { '2026-12-15': 9 }), third = gauge('third', 5, 'n', { '2026-12-15': 0.3 });
+    const r = measuredRain([patchy, steady, third, far], KEYS, undefined, est());
+    expect([r.get('2026-12-12'), r.get('2026-12-15')]).toEqual([{ v: 0.5, from: { name: 'steady', miles: 3 } }, { v: 0.3, from: { name: 'third', miles: 5 } }]);
+  });
+  it('ignores a gauge that caught almost nothing', () => {
+    const r = measuredRain([gauge('stuck', 1, 'n', {}), gauge('good', 4, 'n', { '2026-12-12': 0.9 })], KEYS, undefined, est({ '2026-12-12': 1 }));
+    expect(r.get('2026-12-12')).toEqual({ v: 0.9, from: { name: 'good', miles: 4 } });
+  });
+  it('drops a reading that cannot be right', () => {
+    const r = measuredRain([gauge('typo', 1, 'n', { '2026-12-12': 25, '2026-12-14': 0.6 }), gauge('good', 4, 'n', { '2026-12-12': 2.4 })], KEYS, undefined, est({ '2026-12-12': 2, '2026-12-14': 0.5 }));
+    expect([r.get('2026-12-12')?.v, r.get('2026-12-14')?.v]).toEqual([2.4, 0.6]);
+  });
+  it('moves morning reports to the day before, and leaves out a day whose report is not in', () => {
+    const r = measuredRain([gauge('dawn', 1, 'm', { '2026-12-13': 0.4 }, KEYS)], KEYS, calm, est());
+    expect([r.get('2026-12-12')?.v, r.get('2026-12-13')?.v, r.has('2026-12-19')]).toEqual([0.4, 0, false]);
   });
   it('sorts stations by distance', () => {
     const s = parseStations('CCO|CO-X-1|40.50|-105.00|Far|m\nACO|DEN|40.01|-105.00|Near|na', { lat: 40, lon: -105 });

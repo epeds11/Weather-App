@@ -11,7 +11,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
-- **History:** the past week or month, with daily rain, snow and ice in inches
+- **History:** the past week or month, with daily rain, snow and ice in inches, from rain gauges, observers and airports
 - **Local forecasters:** names the National Weather Service office behind each forecast and shows its written discussion
 - **Places:** search by city or zip code
 - **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
