@@ -52,3 +52,11 @@ export function rainSummary(hourly: Hourly[], now: number, tz: string, clearNow 
   if (same && b.endsWith(same)) a = a.slice(0, -same.length);
   return `${what} around ${a}, ending by ${b}.`;
 }
+
+/** Whole sentences from the start of a forecast, up to about two lines on a phone. */
+export function firstWords(s: string, room = 90): string {
+  const parts = s.match(/[^.]+(?:\.(?!\s|$)[^.]*)*\.?\s*/g) ?? [s];
+  let out = '';
+  for (const p of parts) { if (out && (out + p).trim().length > room) break; out += p; }
+  return out.trim();
+}

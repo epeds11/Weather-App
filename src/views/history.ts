@@ -115,8 +115,8 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
     const main = x.rainFrom[0] && commonest(days);
     const how = x.partial || !x.gridded ? '' : main ? `Measured at rain gauges, mostly one ${away(main)}.${guessed ? ` ${guessed} ${guessed === 1 ? 'day has' : 'days have'} no gauge report and ${guessed === 1 ? 'is' : 'are'} estimated.` : ''}` : guessed ? (x.failed.includes('rain gauge and snow') ? 'Estimated from radar.' : `Estimated from radar, since no reliable rain gauge within ${GAUGE_MILES} miles is reporting.`) : '';
     const all = (n: number): boolean => n === days.length;
-    const stat = (name: string, t: { sum: number; missing: number; trace: boolean }, places: 1 | 2, none: string): HTMLElement =>
-      h('div', null, h('span', null, name), h('b', null, all(t.missing) ? none : t.trace ? 'Trace' : t.sum ? t.sum.toFixed(places) : '0', all(t.missing) || t.trace ? null : h('small', null, ' in')));
+    const stat = (art: string, name: string, t: { sum: number; missing: number; trace: boolean }, places: 1 | 2, none: string): HTMLElement =>
+      h('div', null, svg(weatherIcon(`/day/${art}`, true), 'w'), h('span', null, name), h('b', null, all(t.missing) ? none : t.trace ? 'Trace' : t.sum ? t.sum.toFixed(places) : '0', all(t.missing) || t.trace ? null : h('small', null, ' in')));
     const gaps = x.partial ? 'Loading rain, snow and ice…' : x.failed.length ? `Could not load the ${x.failed.join(' or ')} records. Tap Updated at the top to try again.` : snow.missing && !all(snow.missing) ? `Snow is missing for ${snow.missing} ${snow.missing === 1 ? 'day' : 'days'}.` : '';
 
     const row = (d: HistDay): HTMLElement => {
@@ -149,7 +149,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       h('h1', null, 'Past weather'),
       seg,
       card(`${shortDate(days[0]!.key)} to ${shortDate(days[days.length - 1]!.key)}`,
-        h('div', { cls: 'totals' }, stat('Snowfall', snow, 1, '--'), stat('Rain*', water, 2, '--'), stat('Ice', ice, 2, '--')),
+        h('div', { cls: 'totals' }, stat('snow', 'Snowfall', snow, 1, '--'), stat('rain', 'Rain*', water, 2, '--'), stat('fzra', 'Ice', ice, 2, '--')),
         h('p', { cls: 'fine' }, `Snowfall is new snow as it fell. *Rain includes melted snow. ${how}${usual !== null ? ` Usual for these dates: ${usual.toFixed(2)} in.` : ''} ${gaps}`),
         temps.length ? h('dl', { cls: 'facts' }, [['Warmest', temps.reduce((a, d) => (d.high! > a.high! ? d : a)), 'high'], ['Coldest', temps.reduce((a, d) => (d.low! < a.low! ? d : a)), 'low']].map(([k, d, f]) => h('div', null, h('dt', null, k as string), h('dd', null, deg((d as HistDay)[f as 'high' | 'low']!), h('small', null, ` ${shortDate((d as HistDay).key)}`))))) : null),
       water.sum || snow.sum ? card('Day by day', snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null, water.sum ? chart('Rain and melted snow, inches', days, 'water', 2, (d) => x.gridded && !d.gauge) : null) : null,

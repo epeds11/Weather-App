@@ -1,3 +1,4 @@
+import { TEMPS } from '../colors';
 import type { FeatureCollection } from 'geojson';
 import { turn } from '../gate';
 import { IEM, getJson } from '../net';
@@ -133,7 +134,6 @@ export class StationLoader extends StepLoader<Hour> {
   }
 }
 
-const TEMPS: [number, string][] = [[0, '#d3b8ff'], [15, '#b9b4ff'], [32, '#86bdff'], [45, '#8be0e6'], [58, '#94e2a8'], [70, '#e0e56c'], [82, '#ffcf57'], [92, '#ff9f55'], [Infinity, '#ff7a6b']];
 const WINDS: [number, string][] = [[10, '#a9c4e8'], [20, '#8be0e6'], [30, '#e0e56c'], [40, '#ff9f55'], [Infinity, '#ff7a6b']];
 const pick = (list: [number, string][], v: number): string => list.find(([max]) => v < max)![1];
 const DOT = 7; // radius of the saved place's dot

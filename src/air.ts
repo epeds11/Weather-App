@@ -31,7 +31,7 @@ export async function loadAir(city: City): Promise<Air> {
   const part = (label: string, k: string) => ({ label, value: c[k] ?? null, unit: 'µg/m³' });
   const air: Air = {
     updated: Date.now(), aqi: c.us_aqi ?? null,
-    parts: [part('Fine particles (PM2.5)', 'pm2_5'), part('Coarse particles (PM10)', 'pm10'), part('Ozone', 'ozone'), part('Nitrogen dioxide', 'nitrogen_dioxide'), part('Sulfur dioxide', 'sulphur_dioxide'), part('Carbon monoxide', 'carbon_monoxide')],
+    parts: [part('Fine dust, PM2.5', 'pm2_5'), part('Coarse dust, PM10', 'pm10'), part('Ozone', 'ozone'), part('Nitrogen dioxide', 'nitrogen_dioxide'), part('Sulfur dioxide', 'sulphur_dioxide'), part('Carbon monoxide', 'carbon_monoxide')],
     hours: j.hourly.time.flatMap((t, i) => { const v = j.hourly.us_aqi[i]; return typeof v === 'number' ? [{ t: t * 1000, aqi: v }] : []; }),
     uv: j.hourly.time.flatMap((t, i) => { const v = j.hourly.uv_index?.[i]; return typeof v === 'number' && t * 1000 > Date.now() - DAY ? [{ t: t * 1000, uv: v }] : []; }),
   };

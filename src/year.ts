@@ -1,4 +1,4 @@
-import { turn } from './gate';
+import { recordTurn, turn } from './gate';
 import { GAUGE_MILES, GAUGE_MILES_NO_RADAR, SNOW_MILES, afterSeven, dayTotals, measuredRain, measuredSnow, noaaMorning, parseStations, shift, stationFile, type Daily, type Grid, type HistDay, type Place, type Report, type Station } from './history';
 import { IEM, getJson } from './net';
 import { readCache, writeCache, type City } from './store';
@@ -64,7 +64,7 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
   const gridded = city.state !== 'AK' && city.state !== 'HI';
   const near = parseStations(await getJson<string>(`../stations/${stationFile(city.lat, city.lon)}`, { text: true }).catch((e) => { if (gridded) return ''; throw e; }), city);
   const whole = (s: Station): Promise<Map<string, Daily>> =>
-    turn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${first.slice(0, 4)}`, { timeout: 25_000 })).then((j) => new Map(j.data.map((d) => [d.date, d])));
+    recordTurn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${first.slice(0, 4)}`, { timeout: 25_000 })).then((j) => new Map(j.data.map((d) => [d.date, d])));
 
   const days = new Map<string, YearDay>(keys.map((key) => [key, { key, high: null, low: null, water: null, usual: null, snow: null }]));
   const estimate = new Map<string, number | null>();

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextStorm, parseAmounts, partOfDay, stormLine, validTime, type Amount } from '../src/amounts';
 import type { UvHour } from '../src/air';
+import { tempStops } from '../src/colors';
 import { headline, motion, sample, wait, type Bar, type Field } from '../src/nowcast';
 import type { Hourly, Now } from '../src/nws';
 import { expectedCloud, lookup, seenCloud } from '../src/radar/clouds';
@@ -9,10 +10,10 @@ import { newest, readBox, unpackTile } from '../src/radar/grids';
 import { atHour, parsePast, parseReadings, shapes } from '../src/radar/stations';
 import { hourlyTimeline } from '../src/radar/steps';
 import { gridFor } from '../src/radar/timeline';
-import { outlookStart, riskDayName, threatLine, type RiskDay } from '../src/risk';
+import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, type RiskDay } from '../src/risk';
 import { HOUR, MIN } from '../src/time';
 import { moonPhase, sceneFor } from '../src/sky';
-import { rainSummary } from '../src/summary';
+import { firstWords, rainSummary } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { summarize, yearDays, type YearDay } from '../src/year';
 
@@ -221,5 +222,38 @@ describe('moving sky', () => {
   it('knows the phase of the moon', () => {
     expect(Math.abs(moonPhase(Date.UTC(2024, 3, 8, 18, 21)) - 1) % 1).toBeLessThan(0.03); // solar eclipse, so a new moon
     expect(moonPhase(Date.UTC(2025, 2, 14, 6, 59))).toBeCloseTo(0.5, 1); // lunar eclipse, so a full moon
+  });
+});
+
+describe('reading storm outlooks', () => {
+  const first = Date.UTC(2025, 6, 28, 12);
+  const row = (day: number, category: string, threshold: string, issued = '2025-07-28T16:30:00Z', outlook_type = 'C'): OutlookRow => ({ outlook_type, product_issue: issued, expire: new Date(first + day * 24 * HOUR).toISOString(), threshold, category });
+  it('sorts levels and threats into days', () => {
+    const d = readOutlooks([row(1, 'CATEGORICAL', 'SLGT'), row(1, 'WIND', '0.15'), row(1, 'HAIL', '0.45'), row(1, 'HAIL', 'SIGN'), row(2, 'CATEGORICAL', 'TSTM'), row(3, 'CATEGORICAL', 'MRGL'), row(3, 'ANY SEVERE', '0.05')], first);
+    expect(d.map((x) => x.level)).toEqual([2, 0, 1]);
+    expect(d[0]!.threats).toEqual([{ kind: 'wind', p: 0.15 }, { kind: 'hail', p: 0.45 }]);
+    expect(d[2]!.threats).toEqual([]);
+  });
+  it('goes by the newest severe storm outlook only', () => {
+    expect(readOutlooks([row(1, 'CATEGORICAL', 'MDT', '2025-07-28T12:57:00Z'), row(1, 'CATEGORICAL', 'SLGT'), row(1, 'CATEGORICAL', 'HIGH', '2025-07-28T18:00:00Z', 'E')], first)[0]!.level).toBe(2);
+    expect(readOutlooks([], first).map((x) => x.level)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('look of the forecast', () => {
+  it('keeps whole sentences of a forecast without breaking at decimals', () => {
+    expect(firstWords('Mostly clear, with a low around 19. South wind 5 mph.')).toBe('Mostly clear, with a low around 19. South wind 5 mph.');
+    expect(firstWords('Rain. New rainfall between 0.25 and 0.5 inches possible, with locally higher amounts in thunderstorms. Windy.')).toBe('Rain.');
+    expect(firstWords('One very long sentence that runs well past the usual room but still has to be shown because it is the only one there is')).toMatch(/there is$/);
+    expect(firstWords('')).toBe('');
+  });
+  it('colors a temperature range from its low to its high', () => {
+    const s = tempStops(20, 60);
+    expect(s[0]![0]).toBe(0);
+    expect(s[s.length - 1]![0]).toBe(1);
+    expect(s.every(([at, c], i) => /^#[0-9a-f]{6}$/.test(c) && (!i || at > s[i - 1]![0]))).toBe(true);
+    expect(tempStops(30, 30)).toHaveLength(2);
+    expect(tempStops(-40, -30)[0]![1]).toBe('#d3b8ff');
+    expect(tempStops(105, 115)[1]![1]).toBe('#ff7a6b');
   });
 });

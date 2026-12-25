@@ -1,4 +1,4 @@
-import { turn } from './gate';
+import { recordTurn, turn } from './gate';
 import { IEM, getJson } from './net';
 import { readCache, writeCache, type City } from './store';
 import { DAY, HOUR, dayKey } from './time';
@@ -171,19 +171,16 @@ export function afterSeven(amount: number, wet: [number, number] = [0, 0]): numb
 }
 
 async function stationDays(s: Station, dates: string[]): Promise<Map<string, Daily>> {
-  const out = new Map<string, Daily>();
-  for (const m of new Set(dates.map((k) => k.slice(0, 7)))) {
-    const j = await turn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${m.slice(0, 4)}&month=${Number(m.slice(5))}`));
-    for (const d of j.data) out.set(d.date, d);
-  }
-  return out;
+  const months = [...new Set(dates.map((k) => k.slice(0, 7)))];
+  const got = await Promise.all(months.map((m) => recordTurn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${m.slice(0, 4)}&month=${Number(m.slice(5))}`))));
+  return new Map(got.flatMap((j) => j.data.map((d) => [d.date, d] as const)));
 }
 
 export interface Grid { date: string; mrms_precip_in: number | null; daily_precip_in: number | null; daily_high_f: number | null; daily_low_f: number | null; climate_daily_high_f: number | null; climate_daily_low_f: number | null; climate_daily_precip_in: number | null }
 
 /** NOAA's estimate of the new snow in the 24 hours before 7 AM or so on one date, in inches. */
 export const noaaMorning = async (city: City, date: string): Promise<number | null> =>
-  (await turn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
+  (await recordTurn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
 const FORM = 3;

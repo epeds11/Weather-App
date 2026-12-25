@@ -3,8 +3,8 @@ import { h, svg } from '../dom';
 import { UI, condition, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Weather } from '../nws';
 import { placeName, type City } from '../store';
-import { sceneFor, showSky } from '../sky';
-import { rainSummary } from '../summary';
+import { sceneFor, type Scene } from '../sky';
+import { firstWords, rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
 import type { Soon } from '../nowcast';
@@ -13,6 +13,33 @@ import { officeNote } from './office';
 import { riskCard, soonBox, stormCard, uvCard } from './storms';
 
 export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; soon: Soon | null; risk: Risk | null; go: (tab: string) => void; goHour: (t: number) => void; radarSlot: HTMLElement }
+
+/** The weather right now, which sets the sky behind every tab. */
+export function skyNow(city: City, wx: Weather): { name: string; scene: Scene } {
+  const t = Date.now();
+  const at = wx.now ?? null, hour = wx.hourly.find((p) => p.end > t);
+  const sun = sunTimes(t, city.lat, city.lon);
+  const day = sun ? t > sun.rise && t < sun.set : (hour?.day ?? true);
+  const text = at?.text || hour?.text || '';
+  const kind = condition(at?.icon || hour?.icon || '', text);
+  return { name: `sky-${kind}-${day ? 'day' : 'night'}`, scene: sceneFor(kind, text, day, at?.wind ?? null, at?.dir ?? '') };
+}
+
+let fitter: ResizeObserver | null = null;
+/** Lets the current weather grow to fill the space the phone, warnings and rain notes leave. */
+function fit(box: HTMLElement): HTMLElement {
+  fitter ??= new ResizeObserver((all) => {
+    for (const { target, contentRect: { width, height } } of all) {
+      const el = target as HTMLElement;
+      el.classList.toggle('big', height >= 205);
+      el.classList.toggle('roomy', height >= 285);
+      el.style.setProperty('--hh', `${height}px`);
+      el.style.setProperty('--hw', `${width}px`);
+    }
+  });
+  fitter.observe(box);
+  return box;
+}
 
 export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
   const t = Date.now();
@@ -31,18 +58,19 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const lo = today?.night?.temp;
   const falling = soon ? soonBox(soon, now, tz) : null;
   const summary = falling ? '' : rainSummary(wx.hourly, t, tz, !!soon);
-  const kind = condition(icon, text);
-  const sky = `sky-${kind}-${isDay ? 'day' : 'night'}`;
+  // What to expect next, in the forecasters' own words. It shows where there is room.
+  const next = wx.daily.find((p) => p.end > t + HOUR);
 
   const hero = h('header', { cls: 'hero' },
-    h('div', { cls: 'hero-row' },
+    fit(h('div', { cls: 'hero-box' }, h('div', { cls: 'hero-row' },
       h('div', { cls: now && deg(now.temp).length > 3 ? 'temp long' : 'temp' }, now ? deg(now.temp) : '--'),
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text))),
       h('div', { cls: 'hero-text' },
         h('div', { cls: /\S{12}/.test(text) ? 'phrase tight' : 'phrase' }, text || 'Conditions unavailable'),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
-      )),
+        next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), firstWords(next.detail || next.text)) : null,
+      )))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
@@ -77,8 +105,7 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   const place = facts.length ? card(`Right now in ${placeName(city)}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
     now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null;
 
-  return h('div', { cls: `view today ${sky}` },
-    showSky(sceneFor(kind, text, isDay, now?.wind ?? null, now?.dir ?? '')),
+  return h('div', { cls: 'view today' },
     // Fills the first screen, with the coming hours along the bottom and open sky around the current weather.
     h('div', { cls: 'first' },
       hero,

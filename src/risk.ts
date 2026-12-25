@@ -39,24 +39,28 @@ export const cachedRisk = (city: City): Risk | null => {
 };
 export const riskIsFresh = (r: Risk | null): boolean => !!r && Date.now() - r.at < 60 * MIN && r.days[0]?.start === outlookStart(Date.now());
 
+export interface OutlookRow { outlook_type: string; product_issue: string; expire: string; threshold: string; category: string }
+/** Picks each day's level and threats out of the outlooks in force. Every outlook ends when its day does, at 12:00 UTC. */
+export function readOutlooks(rows: OutlookRow[], first: number): RiskDay[] {
+  return [1, 2, 3].map((n) => {
+    const end = first + n * DAY;
+    // "C" is the severe storm outlook. Others in the list are for fire weather and heavy rain.
+    const mine = rows.filter((r) => r.outlook_type === 'C' && Date.parse(r.expire) === end);
+    const newest = Math.max(...mine.map((r) => Date.parse(r.product_issue)));
+    const now = mine.filter((r) => Date.parse(r.product_issue) === newest);
+    const level = Math.max(0, ...now.filter((r) => r.category === 'CATEGORICAL').map((r) => RISKS.findIndex((x) => x.code === r.threshold) + 1));
+    // Separate wind, hail and tornado chances are only issued for the first two days.
+    const threats = level && n < 3 ? (['wind', 'hail', 'tornado'] as const).map((kind) => ({ kind, p: Math.max(0, ...now.filter((r) => r.category === kind.toUpperCase()).map((r) => Number(r.threshold) || 0)) })) : [];
+    return { start: end - DAY, end, level, threats: threats.filter((x) => x.p > 0) };
+  });
+}
+
 /** Severe storm outlook for the next three days at one place. */
 export async function loadRisk(city: City): Promise<Risk> {
   const now = Date.now();
-  const first = outlookStart(now);
-  const ask = (day: number, cat: string): Promise<string | undefined> => {
-    // Asking for the middle of the day gives the newest outlook covering it. Today's is asked about as of now, since it is updated.
-    const at = day === 1 ? Math.max(now, first + 6 * HOUR) : first + (day - 1) * DAY + 6 * HOUR;
-    const t = new Date(Math.floor(at / (30 * MIN)) * 30 * MIN).toISOString().slice(0, 19);
-    return turn(() => getJson<{ outlook?: { threshold?: string } | null }>(`${IEM}/json/spcoutlook.py?lat=${city.lat.toFixed(2)}&lon=${city.lon.toFixed(2)}&time=${t}Z&day=${day}&cat=${cat}`, { timeout: 30_000, tries: 2 })).then((j) => j.outlook?.threshold);
-  };
-  const days = await Promise.all([1, 2, 3].map(async (n): Promise<RiskDay> => {
-    const code = await ask(n, 'categorical');
-    const level = RISKS.findIndex((r) => r.code === code) + 1;
-    // Separate wind, hail and tornado chances are only issued for the first two days.
-    const threats = level && n < 3 ? await Promise.all((['wind', 'hail', 'tornado'] as const).map(async (kind) => ({ kind, p: Number(await ask(n, kind).catch(() => 0)) || 0 }))) : [];
-    return { start: first + (n - 1) * DAY, end: first + n * DAY, level, threats: threats.filter((x) => x.p > 0) };
-  }));
-  const out = { at: now, days };
+  const j = await turn(() => getJson<{ data: OutlookRow[] }>(`${IEM}/api/1/nws/outlook_by_point.json?lat=${city.lat.toFixed(2)}&lon=${city.lon.toFixed(2)}`, { tries: 2 }));
+  if (!Array.isArray(j.data)) throw new Error('unexpected outlook');
+  const out = { at: now, days: readOutlooks(j.data, outlookStart(now)) };
   writeCache(`risk.${city.id}`, out);
   return out;
 }

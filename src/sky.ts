@@ -74,6 +74,8 @@ class Sky {
   private key = '';
   private w = 0;
   private h = 300;
+  /** Where the page starts below the header. The sky itself runs to the top edge of the phone. */
+  private top = 0;
   /** How much bigger to draw the sun and moon when there is more sky to fill. */
   private big = 1;
   private stale = true;
@@ -121,7 +123,7 @@ class Sky {
     if (now - this.last < 31) return; // 30 pictures a second is smooth enough and easy on the battery
     const dt = this.last ? Math.min(0.06, (now - this.last) / 1000) : 0;
     this.last = now;
-    if (this.canvas.getBoundingClientRect().bottom > 0) this.draw(dt);
+    if (this.canvas.style.opacity !== '0') this.draw(dt); // nothing to draw once it has scrolled out of view
   };
 
   private build(): void {
@@ -160,7 +162,7 @@ class Sky {
     const k = Math.min(2, devicePixelRatio || 1);
     if (w !== this.w || H !== this.h || this.canvas.width !== Math.round(w * k)) {
       if (Math.abs(H - this.h) > 40) this.stale = true;
-      this.w = w; this.h = H; this.big = clamp(H / 300, 1, 1.7);
+      this.w = w; this.h = H; this.top = document.getElementById('main')?.offsetTop ?? 0; this.big = clamp((H - this.top) / 300, 1, 1.7);
       this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(H * k);
     }
     if (this.stale) this.build();
@@ -193,19 +195,20 @@ class Sky {
 
   /** White words on a white cloud are hard to read, so clouds fade as they pass behind them. */
   private thinBehindWords(g: CanvasRenderingContext2D): void {
-    const words = this.canvas.parentElement?.querySelector<HTMLElement>('.hero-text');
+    const words = document.querySelector<HTMLElement>('.hero-text');
     if (!words) return;
     const a = words.getBoundingClientRect(), c = this.canvas.getBoundingClientRect();
     g.save();
     g.globalCompositeOperation = 'destination-out';
-    g.translate(a.left - c.left + 78, a.top - c.top + a.height / 2);
-    g.scale(1, (a.height / 2 + 26) / 150);
+    const half = Math.min(a.width, 300) / 2;
+    g.translate(a.left - c.left + half, a.top - c.top + a.height / 2);
+    g.scale((half + 50) / 150, (a.height / 2 + 26) / 150);
     glow(g, 0, 0, 150, [[0, 'rgba(0,0,0,.8)'], [0.65, 'rgba(0,0,0,.72)'], [1, 'rgba(0,0,0,0)']]);
     g.restore();
   }
 
   private drawSun(g: CanvasRenderingContext2D, w: number, hot: boolean): void {
-    const q = this.big, x = w - (w < 350 ? 16 : 40 * q), y = w < 350 ? 10 : 6 + 26 * (q - 1) + 14 * q, c = hot ? '255,176,96' : '255,226,140';
+    const q = Math.min(1.25, this.big), x = w - (w < 350 ? 16 : 34 * q), y = this.top + (w < 350 ? 8 : 16 * q), c = hot ? '255,176,96' : '255,226,140';
     const breath = 1 + 0.05 * Math.sin(this.t * 0.7);
     glow(g, x, y, 210 * q * breath, [[0, `rgba(${c},.6)`], [0.35, `rgba(${c},.2)`], [1, `rgba(${c},0)`]]);
     if (this.rayArt) { g.save(); g.translate(x, y); g.rotate(this.t * 0.035); g.drawImage(this.rayArt, -230 * q, -230 * q, 460 * q, 460 * q); g.restore(); }
@@ -213,7 +216,7 @@ class Sky {
   }
 
   private drawMoon(g: CanvasRenderingContext2D, w: number): void {
-    const q = this.big, x = w - 34 * q, y = 28 * q, r = 19, p = moonPhase(Date.now()), c = Math.cos(p * 6.28318);
+    const q = this.big, x = w - 34 * q, y = this.top + 28 * q, r = 19, p = moonPhase(Date.now()), c = Math.cos(p * 6.28318);
     const lit = (1 - c) / 2;
     glow(g, x, y, 120 * q, [[0, `rgba(214,226,255,${0.1 + 0.26 * lit})`], [0.4, `rgba(190,208,255,${0.09 * lit})`], [1, 'rgba(190,208,255,0)']]);
     g.save();

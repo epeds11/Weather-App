@@ -1,9 +1,11 @@
+import { tempStops } from '../colors';
 import { h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Hourly, type Period, type Weather } from '../nws';
 import type { City } from '../store';
 import { dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
 import { deg } from './common';
+import { dayCurve } from './curve';
 import { officeNote } from './office';
 
 function zoneNote(city: City, t: number): HTMLElement | null {
@@ -33,13 +35,14 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
         h('span', { cls: 'when' }, p === hours[0] ? 'Now' : hourLabel(p.t, city.tz)),
         svg(weatherIcon(p.icon, p.day, p.text), 'w'),
         h('b', { cls: 'num' }, deg(p.temp)),
-        h('span', { cls: 'chance' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
+        h('span', { cls: p.pop >= 5 ? 'chance' : 'chance low' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
         h('span', { cls: 'wind' }, `${p.dir} ${p.wind.replace(' mph', '')}`, h('small', null, ' mph')),
         svg(UI.down, 'chev')),
       h('div', { cls: 'row-more' }, h('p', null, p.text), h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))));
   };
   return h('div', { cls: 'view plain' },
     h('h1', null, 'Hourly'), zoneNote(city, t),
+    dayCurve(hours, city.tz),
     [...groups.values()].map((g) => h('section', { cls: 'card list' }, h('h2', null, `${dayName(g[0]!.t, t, city.tz)}, ${longDate(g[0]!.t, city.tz).replace(/^\w+, /, '')}`), g.map(row))),
     hours.length > hoursShown ? h('button', { cls: 'btn wide', onclick: () => { hoursShown += 48; rerender(); } }, 'Show 48 more hours') : null,
     officeNote(city, wx));
@@ -65,10 +68,9 @@ export function dailyView(city: City, wx: Weather): HTMLElement {
       return h('details', { cls: 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
         h('summary', null,
           h('span', { cls: 'when' }, i === 0 && !d.day ? (isOvernight(days, t, city.tz) ? 'Overnight' : 'Tonight') : dayName(d.t, t, city.tz), h('small', null, longDate(Math.max(d.t, i === 0 ? t : 0), city.tz).replace(/^\w+, /, ''))),
-          svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-          h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : ''),
+          h('span', { cls: 'day-art' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'), pop >= 5 ? h('span', { cls: 'pop' }, `${pop}%`) : null),
           h('span', { cls: 'num dim' }, d.night ? deg(d.night.temp) : '--'),
-          h('span', { cls: 'range' }, h('i', { style: `left:${((l - lo) / span) * 100}%;right:${100 - ((r - lo) / span) * 100}%` })),
+          h('span', { cls: 'range' }, h('i', { style: `left:${((l - lo) / span) * 100}%;right:${100 - ((r - lo) / span) * 100}%;background:linear-gradient(90deg,${tempStops(l, r).map(([at, c]) => `${c} ${Math.round(at * 100)}%`).join(',')})` })),
           h('b', { cls: 'num' }, d.day ? deg(d.day.temp) : '--'),
           svg(UI.down, 'chev')),
         h('div', { cls: 'row-more' }, part('Day', d.day), part('Night', d.night)));

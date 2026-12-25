@@ -20,3 +20,5 @@ export function limiter(n: number): <T>(job: () => Promise<T>) => Promise<T> {
 
 /** Iowa State's data services turn away visitors who ask for more than a few things at once, so everything shares two places. */
 export const turn = limiter(2);
+/** Daily weather records are small and quick to look up, and that service takes several at once, so they get a line of their own. */
+export const recordTurn = limiter(4);

@@ -9,7 +9,7 @@ import type { RadarMap } from './radar/map';
 import type { Soon } from './nowcast';
 import { cachedRisk, loadRisk, riskIsFresh, type Risk } from './risk';
 import { Store, inLower48, placeName, type City } from './store';
-import { MIN, ago } from './time';
+import { MIN, ago, dayKey } from './time';
 import { openAbout } from './views/about';
 import { airView } from './views/air';
 import { openCities, searchBox } from './views/cities';
@@ -18,7 +18,8 @@ import { dailyView, hourlyView, openOnly } from './views/forecast';
 import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
 import type { RadarView } from './views/radar';
-import { todayView } from './views/today';
+import { showSky } from './sky';
+import { skyNow, todayView } from './views/today';
 import { cachedYear, loadYear, yearIsCurrent, type Year } from './year';
 
 const TABS = ['today', 'daily', 'hourly', 'radar', 'air', 'history'] as const;
@@ -62,6 +63,22 @@ const banner = h('div', { cls: 'banner', role: 'status' });
 const main = h('main', { id: 'main' });
 // Lets Today fill exactly one screen, whatever the phone or browser bars leave free.
 new ResizeObserver(() => main.style.setProperty('--view-h', `${main.clientHeight}px`)).observe(main);
+const backdrop = h('div', { cls: 'backdrop', 'aria-hidden': 'true' });
+main.addEventListener('scroll', () => fadeSky(), { passive: true });
+/** The moving sky fades as Today scrolls, and rests once it is gone. */
+function fadeSky(): void {
+  const c = backdrop.querySelector('canvas');
+  if (c) c.style.opacity = String(Math.max(0, Math.round((1 - main.scrollTop / Math.max(200, main.clientHeight * 0.7)) * 50) / 50));
+}
+/** The sky fills the screen behind Today, and leaves a quiet tint behind the other tabs. */
+function paintSky(city: City): void {
+  const sky = wx ? skyNow(city, wx) : null;
+  backdrop.className = `backdrop ${sky && tab !== 'radar' ? sky.name : 'none'}${tab === 'today' ? '' : ' calm'}`;
+  if (sky && tab === 'today') { const c = showSky(sky.scene); if (!c.isConnected) backdrop.append(c); } else backdrop.replaceChildren();
+  // Android colors its status bar to match.
+  const rgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(getComputedStyle(backdrop).backgroundColor);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', rgb ? `rgb(${rgb.slice(1, 4).map((v) => Math.round(Number(v) * 255)).join(' ')})` : getComputedStyle(backdrop).backgroundColor);
+}
 const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
   h('button', { 'data-tab': t, onclick: () => go(t) }, svg(UI[t]), h('span', null, NAMES[t]))));
 
@@ -99,7 +116,7 @@ function render(): void {
   if (!city) { shownCity = ''; radar?.pause(); welcome(); return; }
   if (!tabs.isConnected) {
     app.className = '';
-    app.replaceChildren(h('header', { cls: 'top' }, cityBtn, h('div', { cls: 'top-right' }, status, h('button', { cls: 'icon-btn', 'aria-label': 'About this app', onclick: () => openAbout(platform, isInstalled()) }, svg(UI.info)))), banner, main, tabs);
+    app.replaceChildren(backdrop, h('header', { cls: 'top' }, cityBtn, h('div', { cls: 'top-right' }, status, h('button', { cls: 'icon-btn', 'aria-label': 'About this app', onclick: () => openAbout(platform, isInstalled()) }, svg(UI.info)))), banner, main, tabs);
   }
   cityBtn.replaceChildren(svg(UI.pin), h('span', null, placeName(city)), svg(UI.down));
   cityBtn.setAttribute('aria-label', `${placeName(city)}, ${city.state}. Change place`);
@@ -134,6 +151,8 @@ function render(): void {
       break;
   }
   main.scrollTop = y;
+  paintSky(city);
+  fadeSky();
   chrome();
 }
 
@@ -176,22 +195,30 @@ async function loadThisYear(city: City): Promise<void> {
 
 /** History changes once a day, so it loads only when its tab is open. */
 let past: Promise<void> = Promise.resolve();
-function loadPast(city: City): void {
+function loadPast(city: City, quiet = false): void {
   if (histLoading === city.id || Date.now() - histTried < 10 * MIN || (hist && isCurrent(hist, city))) return;
   histTried = Date.now(); // even a failed try counts, so a struggling server is not asked over and over
   histLoading = city.id;
-  past = fetchPast(city);
+  past = fetchPast(city, quiet);
 }
-async function fetchPast(city: City): Promise<void> {
+/** Once Today has settled, gets History ready in the background, so its tab opens right away. Only once a day for each place. */
+let warmed = '';
+function warmPast(city: City): void {
+  const key = `${city.id} ${dayKey(Date.now(), city.tz)}`;
+  if (warmed === key || !navigator.onLine || document.hidden || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  warmed = key;
+  setTimeout(() => { if (store.active?.id === city.id) loadPast(city, true); }, 2500);
+}
+async function fetchPast(city: City, quiet: boolean): Promise<void> {
   const mine = () => store.active?.id === city.id;
   try {
     const work = loadHistory(city, (x) => { if (mine() && !hist) { hist = x; if (tab === 'history') render(); } });
-    holdTiles(work);
+    if (!quiet) holdTiles(work);
     const x = await work;
     if (mine()) hist = x;
   } catch (e) {
     console.warn('History failed to load', e);
-    if (mine()) { if (hist?.partial) hist = null; histError = true; }
+    if (mine()) { if (hist?.partial) hist = null; if (quiet) histTried = 0; else histError = true; } // opening the tab tries again
   }
   if (histLoading === city.id) histLoading = '';
   if (mine() && tab === 'history') render();
@@ -259,7 +286,7 @@ async function refresh(force = false): Promise<void> {
   if (force) { radarError = false; histError = false; histTried = 0; yearError = false; yearTried = 0; }
   const needWx = force || !wx || !!wxError || failed.length > 0 || now - wx.updated > 9.5 * MIN;
   const needAir = force || !air || now - air.updated > 55 * MIN;
-  if (!needWx && !needAir) { chrome(); void loadExtras(city, force); return; }
+  if (!needWx && !needAir) { chrome(); void loadExtras(city, force).then(() => warmPast(city)); return; }
   const n = ++seq;
   loading = true;
   chrome();
@@ -271,7 +298,7 @@ async function refresh(force = false): Promise<void> {
   if (!mine()) return;
   loading = false;
   render();
-  void loadExtras(city, force);
+  void loadExtras(city, force).then(() => warmPast(city));
 }
 
 function cityChanged(): void {
