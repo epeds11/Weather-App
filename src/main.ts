@@ -4,7 +4,7 @@ import { h, svg } from './dom';
 import { UI } from './icons';
 import { cachedWeather, loadWeather, type Weather } from './nws';
 import type { RadarMap } from './radar/map';
-import { Store, type City } from './store';
+import { Store, placeName, type City } from './store';
 import { MIN, ago } from './time';
 import { openAbout } from './views/about';
 import { airView } from './views/air';
@@ -56,7 +56,7 @@ function go(t: string): void {
 
 function welcome(): void {
   const inst = isInstalled();
-  const find = h('section', { cls: 'install' }, h('h3', null, inst ? 'Add your first city' : 'Or try it in the browser'), searchBox(store, () => {}));
+  const find = h('section', { cls: 'install' }, h('h3', null, inst ? 'Add your first city or zip code' : 'Or try it in the browser'), searchBox(store, () => {}));
   app.className = 'welcome';
   app.replaceChildren(h('div', { cls: 'welcome-in' },
     h('img', { src: '../icons/icon-192.png', alt: '', width: '84', height: '84' }),
@@ -72,8 +72,8 @@ function render(): void {
     app.className = '';
     app.replaceChildren(h('header', { cls: 'top' }, cityBtn, h('div', { cls: 'top-right' }, status, h('button', { cls: 'icon-btn', 'aria-label': 'About this app', onclick: () => openAbout(platform, isInstalled()) }, svg(UI.info)))), banner, main, tabs);
   }
-  cityBtn.replaceChildren(svg(UI.pin), h('span', null, `${city.name}, ${city.state}`), svg(UI.down));
-  cityBtn.setAttribute('aria-label', `${city.name}, ${city.state}. Change city`);
+  cityBtn.replaceChildren(svg(UI.pin), h('span', null, placeName(city)), svg(UI.down));
+  cityBtn.setAttribute('aria-label', `${placeName(city)}, ${city.state}. Change place`);
   for (const b of tabs.children) { const on = (b as HTMLElement).dataset.tab === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   app.dataset.tab = tab;
 

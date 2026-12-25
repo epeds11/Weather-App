@@ -2,7 +2,7 @@ import { levelOf, airDays, type Air } from '../air';
 import { h, svg } from '../dom';
 import { UI, condition, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Weather } from '../nws';
-import type { City } from '../store';
+import { placeName, type City } from '../store';
 import { rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
@@ -75,6 +75,6 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
     lv && air
       ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))
       : airFailed ? card('Air quality', h('p', { cls: 'fine' }, 'Air quality is unavailable right now.')) : null,
-    facts.length ? card(`Right now in ${city.name}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+    facts.length ? card(`Right now in ${placeName(city)}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
       now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null);
 }

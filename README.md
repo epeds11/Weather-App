@@ -11,10 +11,11 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 
 ## What it does
 
+- **Places:** search by city or zip code
 - **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
 - **Daily:** 7-day forecast
 - **Hourly:** about 6 days, hour by hour
-- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and optional rain, snow, sleet and ice colors for the forecast
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
 ## Limits
@@ -39,13 +40,14 @@ npm test
 npm run build
 ```
 
-`tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
+`tools/zips.mjs` rebuilds the zip code list. `tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
 
 ## Data
 
 - [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics and HRRR model images
 - [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
-- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search and air quality, using CAMS and GeoNames data
+- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search and air quality, using CAMS data
+- [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau: city names and zip code locations
 - [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)
 
 A personal project, not affiliated with any of these organizations or any weather company.

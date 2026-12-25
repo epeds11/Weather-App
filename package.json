@@ -13,7 +13,10 @@
     "maplibre-gl": "^6.23.1"
   },
   "devDependencies": {
+    "@bluehive/zipcodes": "^9.0.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
+    "us-zips": "^2022.9.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }

@@ -1,11 +1,15 @@
+/// <reference types="node" />
 import { describe, expect, it } from 'vitest';
 import { airDays, levelOf } from '../src/air';
 import { condition } from '../src/icons';
 import { isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
+import { findZip } from '../src/geocode';
+import { parseSaved, placeName } from '../src/store';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
-import { buildInverse, dbzToIndex, rampPixels } from '../src/radar/palette';
+import { readFileSync } from 'node:fs';
+import { RAMP_ROWS, TYPES, buildInverse, buildTypeInverse, dbzToIndex, rampPixels } from '../src/radar/palette';
 import { bracket, buildTimeline, covers, fcstUrl, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
 
 const NOW = Date.UTC(2026, 11, 25, 17, 7); // 12:07 PM in New York
@@ -76,6 +80,56 @@ describe('radar colors', () => {
     const r = rampPixels();
     expect(r[dbzToIndex(8) * 4 + 3]).toBe(0);
     expect(r[dbzToIndex(30) * 4 + 3]).toBeGreaterThan(200);
+  });
+});
+
+describe('rain and snow colors', () => {
+  it('reads type and strength back from every official color', () => {
+    const inv = buildTypeInverse();
+    TYPES.forEach(({ source }, t) => {
+      expect(source).toHaveLength(22 * 6);
+      for (let k = 2; k < 22; k++) { // the server never draws below 5 dBZ
+        const n = parseInt(source.slice(k * 6, k * 6 + 6), 16);
+        const v = inv[((n >> 18) << 12) | (((n >> 10) & 63) << 6) | ((n >> 2) & 63)]!;
+        expect([source.slice(k * 6, k * 6 + 6), v >> 8]).toEqual([source.slice(k * 6, k * 6 + 6), t + 1]);
+        expect(Math.abs((v & 255) - dbzToIndex(k * 2.5 + 1.25))).toBeLessThanOrEqual(5);
+      }
+    });
+  });
+  it('keeps rain identical to observed radar', () => {
+    const r = rampPixels();
+    expect(r).toHaveLength(RAMP_ROWS * 1024);
+    expect(r.slice(1024, 2048)).toEqual(r.slice(0, 1024));
+  });
+  it('asks for the typed tiles only when switched on', () => {
+    const k = { z: 4, x: 3, y: 5 };
+    expect(fcstUrl(HOUR * 5, 0, k)).toContain('REFD-F0300');
+    expect(fcstUrl(HOUR * 5, 0, k, true)).toContain('REFP-F0300');
+  });
+});
+
+describe('zip codes', () => {
+  const file = (d: number) => readFileSync(`public/zips/${d}.txt`, 'utf8');
+  it('finds a zip with its own location', () => {
+    const z = findZip(file(8), '80210')!;
+    expect(z).toMatchObject({ id: 'zip-80210', name: 'Denver', state: 'CO' });
+    expect(z.lat).toBeCloseTo(39.68, 1); // south Denver, not the city center at 39.74
+    expect(placeName({ ...z, tz: 'America/Denver' })).toBe('Denver 80210');
+  });
+  it('keeps leading zeros and rejects unknown zips', () => {
+    expect(findZip(file(0), '02134')).toMatchObject({ name: 'Allston', state: 'MA' });
+    expect(findZip(file(0), '00000')).toBeNull();
+  });
+  it('puts big rural zips where people live', () => {
+    expect(findZip(file(8), '83716')!.lon).toBeCloseTo(-116, 0); // Boise, not the mountains to the east
+    expect(findZip(file(6), '66040')!.lat).toBeCloseTo(38.35, 1); // La Cygne, KS, wrong in GeoNames
+  });
+  it('ships only well-formed rows', () => {
+    for (let d = 0; d < 10; d++) for (const r of file(d).split('\n')) if (!/^\d{5}\|\d\d\.\d{3}\|-?\d{2,3}\.\d{3}\|[^|]+\|[A-Z]{2}$/.test(r)) throw new Error(r);
+  });
+  it('still reads lists saved before zip codes existed', () => {
+    const c = { id: '1', name: 'Denver', state: 'CO', lat: 1, lon: 2, tz: 'America/Denver' };
+    expect(parseSaved(JSON.stringify({ cities: [c, { ...c, id: 'zip-1', zip: '80210' }], defaultId: '1' })).cities).toHaveLength(2);
   });
 });
 

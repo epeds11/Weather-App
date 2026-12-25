@@ -39,6 +39,7 @@ export class RadarLoader {
   private seq = 0;
   private gen = 0;
   private loading = false;
+  private typed = false;
   private onlyNow = true;
   private at = this.timeline.latest;
 
@@ -96,6 +97,14 @@ export class RadarLoader {
     void this.start();
   }
 
+  /** Switches forecast frames between plain intensity and rain/snow/sleet/ice. Observed radar has no type to show. */
+  setTyped(on: boolean): void {
+    if (on === this.typed) return;
+    this.typed = on;
+    for (const f of this.timeline.frames) if (f.kind === 'fcst') { this.forget(f.t); this.missing.delete(f.t); }
+    void this.start();
+  }
+
   private async start(): Promise<void> {
     if (!this.grid || this.run === null) return;
     this.ctl.abort();
@@ -145,9 +154,10 @@ export class RadarLoader {
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<(Blob | null)[]> {
     const run = this.run!;
+    const typed = this.typed;
     const urls: ((k: Tile) => string | null)[] = f.kind === 'obs'
       ? [(k) => obsUrl(f.t, k)]
-      : [0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(f.t, run - n * HOUR, k)); // older runs fill gaps in the newest
+      : [0, 1, 2, 3].map((n) => (k: Tile) => fcstUrl(f.t, run - n * HOUR, k, typed)); // older runs fill gaps in the newest
     const tiles = tilesOf(grid);
     const mid = Math.floor(tiles.length / 2);
     for (const url of urls) {
@@ -216,10 +226,11 @@ export class RadarLoader {
     const blobs = this.ready.get(f.t);
     const grid = this.grid;
     if (!blobs || !grid) return null;
+    const typed = this.typed && f.kind === 'fcst';
     try {
-      const data = await this.assemble(blobs, grid);
+      const data = await this.assemble(blobs, grid, typed);
       if (this.ready.get(f.t) !== blobs) return null; // replaced while decoding
-      const img: Image = { grid, data, tex: null };
+      const img: Image = { grid, typed, data, tex: null };
       this.images.set(k, img);
       const used = this.inUse();
       for (const [ok, o] of this.images) {
@@ -237,8 +248,8 @@ export class RadarLoader {
   /** Drops decoded images after the graphics context is lost. */
   resetImages(): void { this.images.clear(); }
 
-  private assemble(tiles: (Blob | null)[], g: Grid): Promise<Uint8Array> {
-    if (typeof OffscreenCanvas === 'undefined') return assemble(tiles, g.nx, g.ny);
+  private assemble(tiles: (Blob | null)[], g: Grid, typed: boolean): Promise<Uint8Array> {
+    if (typeof OffscreenCanvas === 'undefined') return assemble(tiles, g.nx, g.ny, typed);
     if (!this.worker) {
       this.worker = new DecodeWorker();
       this.worker.onmessage = (e: MessageEvent<Done>) => { this.jobs.get(e.data.id)?.(e.data); this.jobs.delete(e.data.id); };
@@ -246,7 +257,7 @@ export class RadarLoader {
     const id = ++this.seq;
     return new Promise((res, rej) => {
       this.jobs.set(id, (d) => (d.data ? res(d.data) : rej(new Error(d.error))));
-      this.worker!.postMessage({ id, tiles, nx: g.nx, ny: g.ny } satisfies Job);
+      this.worker!.postMessage({ id, tiles, nx: g.nx, ny: g.ny, typed } satisfies Job);
     });
   }
 }

@@ -31,10 +31,10 @@ export const obsUrl = (t: number, k: Tile): string =>
   `${IEM}/c/tile.py/1.0.0/ridge::USCOMP-N0Q-${stamp(t)}/${k.z}/${k.x}/${k.y}.png`;
 
 /** The model minute counts from the START of the run, not from now. Null when the run does not reach t. */
-export function fcstUrl(t: number, run: number, k: Tile): string | null {
+export function fcstUrl(t: number, run: number, k: Tile, typed = false): string | null {
   const m = Math.round((t - run) / MIN);
   if (m < 0 || m > 18 * 60 || m % 15) return null;
-  return `${IEM}/cache/tile.py/1.0.0/hrrr::REFD-F${String(m).padStart(4, '0')}-${stamp(run)}/${k.z}/${k.x}/${k.y}.png`;
+  return `${IEM}/cache/tile.py/1.0.0/hrrr::${typed ? 'REFP' : 'REFD'}-F${String(m).padStart(4, '0')}-${stamp(run)}/${k.z}/${k.x}/${k.y}.png`;
 }
 export const RUN_URL = `${IEM}/data/gis/images/4326/hrrr/refd_1080.json`;
 

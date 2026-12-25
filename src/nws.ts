@@ -34,6 +34,10 @@ async function pointInfo(city: City, fresh = false): Promise<PointInfo> {
   return info;
 }
 
+export async function timeZoneAt(lat: number, lon: number): Promise<string> {
+  return (await getJson<{ properties: { timeZone: string } }>(`${API}/points/${+lat.toFixed(4)},${+lon.toFixed(4)}`)).properties.timeZone;
+}
+
 interface RawPeriod { name: string; startTime: string; endTime: string; isDaytime: boolean; temperature: number; probabilityOfPrecipitation?: Q; relativeHumidity?: Q; dewpoint?: Q; windSpeed: string; windDirection: string; icon: string; shortForecast: string; detailedForecast: string }
 interface RawForecast { properties: { updateTime: string; periods: RawPeriod[] } }
 

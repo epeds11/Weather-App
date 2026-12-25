@@ -1,4 +1,4 @@
-export interface City { id: string; name: string; state: string; lat: number; lon: number; tz: string }
+export interface City { id: string; name: string; state: string; lat: number; lon: number; tz: string; zip?: string }
 interface Saved { cities: City[]; defaultId: string | null }
 
 const KEY = 'the-weather.v1';
@@ -7,8 +7,11 @@ const CACHE = 'the-weather.cache.';
 function isCity(c: unknown): c is City {
   const x = c as City;
   return !!x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.state === 'string'
-    && Number.isFinite(x.lat) && Number.isFinite(x.lon) && typeof x.tz === 'string';
+    && Number.isFinite(x.lat) && Number.isFinite(x.lon) && typeof x.tz === 'string' && (x.zip === undefined || typeof x.zip === 'string');
 }
+
+/** "Denver 80210" for a zip code, "Denver, CO" for a city. */
+export const placeName = (c: City): string => (c.zip ? `${c.name} ${c.zip}` : `${c.name}, ${c.state}`);
 
 export function parseSaved(raw: string | null): Saved {
   try {

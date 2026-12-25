@@ -1,13 +1,13 @@
 import { assemble } from './decode';
 
-export interface Job { id: number; tiles: (Blob | null)[]; nx: number; ny: number }
+export interface Job { id: number; tiles: (Blob | null)[]; nx: number; ny: number; typed: boolean }
 export interface Done { id: number; data?: Uint8Array; error?: string }
 
 self.onmessage = async (e: MessageEvent<Job>) => {
-  const { id, tiles, nx, ny } = e.data;
+  const { id, tiles, nx, ny, typed } = e.data;
   const post = (m: Done, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
   try {
-    const data = await assemble(tiles, nx, ny);
+    const data = await assemble(tiles, nx, ny, typed);
     post({ id, data }, [data.buffer as ArrayBuffer]);
   } catch (err) {
     post({ id, error: String(err) });

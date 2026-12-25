@@ -1,10 +1,29 @@
 import { getJson } from './net';
+import { timeZoneAt } from './nws';
 import type { City } from './store';
 
 interface Hit { id: number; name: string; latitude: number; longitude: number; admin1?: string; admin2?: string; timezone?: string; country_code?: string }
 export interface Match extends City { county?: string }
 
+/** Finds a zip code in the list shipped with the app, so lookups never go to another company. */
+export function findZip(rows: string, zip: string): Omit<City, 'tz'> | null {
+  const line = rows.split('\n').find((r) => r.startsWith(`${zip}|`));
+  if (!line) return null;
+  const [, lat, lon, name, state] = line.split('|') as [string, string, string, string, string];
+  return { id: `zip-${zip}`, zip, name, state, lat: Number(lat), lon: Number(lon) };
+}
+
+async function searchZip(zip: string): Promise<Match[]> {
+  const r = await fetch(`../zips/${zip[0]}.txt`);
+  if (!r.ok) throw new Error(`zip list: ${r.status}`);
+  const hit = findZip(await r.text(), zip);
+  if (!hit) return [];
+  return [{ ...hit, tz: await timeZoneAt(hit.lat, hit.lon) }];
+}
+
 export async function searchCities(q: string): Promise<Match[]> {
+  const zip = /^(\d{5})(?:-\d{0,4})?$/.exec(q)?.[1];
+  if (zip) return searchZip(zip);
   // "Portland, ME" searches for Portland, then prefers the state typed after the comma.
   const [name = '', st = ''] = q.split(',').map((s) => s.trim());
   if (name.length < 2) return [];

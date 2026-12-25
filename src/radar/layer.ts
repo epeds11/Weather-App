@@ -1,8 +1,8 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MlMap } from 'maplibre-gl';
-import { rampPixels } from './palette';
+import { RAMP_ROWS, rampPixels } from './palette';
 import type { Grid } from './timeline';
 
-export interface Image { grid: Grid; data: Uint8Array | null; tex: WebGLTexture | null }
+export interface Image { grid: Grid; typed: boolean; data: Uint8Array | null; tex: WebGLTexture | null }
 
 const VERT = `#version 300 es
 uniform mat4 u_m; in vec2 a; out highp vec2 p;
@@ -10,12 +10,27 @@ void main() { p = a; gl_Position = u_m * vec4(a, 0.0, 1.0); }`;
 // Both frames are sampled in one pass, so rain that is in both keeps its full strength through the fade.
 const FRAG = `#version 300 es
 precision highp float;
+#define ROWS ${RAMP_ROWS}.0
 in highp vec2 p; out vec4 o;
 uniform sampler2D u_a, u_b, u_ramp; uniform vec4 u_ra, u_rb; uniform float u_mix, u_opacity;
 vec4 look(sampler2D s, vec4 r) {
   vec2 q = p * r.zw + r.xy;
   if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0);
-  return texture(u_ramp, vec2(texture(s, q).r * (255.0 / 256.0) + 0.5 / 256.0, 0.5));
+  float v = texture(s, q).r;
+  if (v == 0.0) return vec4(0.0);
+  float i = v * (255.0 / 256.0) + 0.5 / 256.0;
+  // Types cannot be averaged as numbers, so color by each neighbor's type and blend the colors instead.
+  ivec2 top = textureSize(s, 0) - 1;
+  vec2 c = q * vec2(top + 1) - 0.5, f = fract(c);
+  ivec2 b = ivec2(floor(c));
+  vec4 sum = vec4(0.0); float n = 0.0;
+  for (int k = 0; k < 4; k++) {
+    ivec2 d = ivec2(k & 1, k >> 1);
+    float t = floor(texelFetch(s, clamp(b + d, ivec2(0), top), 0).g * 255.0 + 0.5);
+    float w = (d.x == 1 ? f.x : 1.0 - f.x) * (d.y == 1 ? f.y : 1.0 - f.y);
+    if (t > 0.0) { sum += w * texture(u_ramp, vec2(i, (t + 0.5) / ROWS)); n += w; }
+  }
+  return n > 0.001 ? sum / n : texture(u_ramp, vec2(i, 0.5 / ROWS));
 }
 void main() { o = mix(look(u_a, u_ra), look(u_b, u_rb), u_mix) * u_opacity; }`;
 
@@ -61,7 +76,7 @@ export class RadarLayer implements CustomLayerInterface {
     this.quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-    this.ramp = this.texture(gl, gl.RGBA8, gl.RGBA, 256, 1, rampPixels());
+    this.ramp = this.texture(gl, gl.RGBA8, gl.RGBA, 256, RAMP_ROWS, rampPixels());
   }
 
   onRemove(): void { this.map = null; }
@@ -80,7 +95,7 @@ export class RadarLayer implements CustomLayerInterface {
   }
   private upload(gl: WebGL2RenderingContext, img: Image): boolean {
     if (!img.tex && img.data) {
-      img.tex = this.texture(gl, gl.R8, gl.RED, img.grid.nx * 256, img.grid.ny * 256, img.data);
+      img.tex = this.texture(gl, img.typed ? gl.RG8 : gl.R8, img.typed ? gl.RG : gl.RED, img.grid.nx * 256, img.grid.ny * 256, img.data);
       img.data = null; // the graphics chip holds it now
       this.live.add(img);
     }

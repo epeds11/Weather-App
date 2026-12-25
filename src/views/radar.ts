@@ -1,11 +1,14 @@
 import { clamp, h, svg } from '../dom';
 import { UI, weatherIcon } from '../icons';
 import type { Weather } from '../nws';
-import { legendCss } from '../radar/palette';
+import { TYPES, legendCss } from '../radar/palette';
 import type { RadarMap } from '../radar/map';
 import type { City } from '../store';
 import { HOUR, MIN, clock, hourLabel, weekday } from '../time';
 import { deg, showAlerts } from './common';
+
+const TYPE_KEY = 'the-weather.types';
+const bar = (css: string) => h('i', { style: `background:${css}` });
 
 /** Forecast radar covers the lower 48 states only. */
 export const inCoverage = (c: City): boolean => c.lat > 24 && c.lat < 50 && c.lon > -125.500 && c.lon < -66;
@@ -26,6 +29,10 @@ export class RadarView {
   private ticks = h('div', { cls: 'ticks', 'aria-hidden': 'true' });
   private live = h('button', { cls: 'chip', onclick: () => this.radar.player.goLive() }, 'Now');
   private warn = h('button', { cls: 'icon-btn float on', 'aria-label': 'Show warnings', 'aria-pressed': 'true' }, svg(UI.warn));
+  private legend = h('div', { cls: 'legend' });
+  private types = h('button', { cls: 'switch', role: 'switch' }, h('span', null, 'Rain / snow'), h('i'));
+  private typed = localStorage.getItem(TYPE_KEY) === '1';
+  private drawnLegend = '';
   private drawnLoaded = '';
   private drawnTicks = 0;
   readonly el: HTMLElement;
@@ -38,6 +45,17 @@ export class RadarView {
       this.warn.classList.toggle('on', on);
       this.warn.setAttribute('aria-pressed', String(on));
       radar.toggleAlerts(on);
+    });
+    const setTyped = (on: boolean): void => {
+      this.typed = on;
+      this.types.setAttribute('aria-checked', String(on));
+      this.types.setAttribute('aria-label', 'Show rain, snow, sleet and ice in different colors on forecast radar');
+      L.setTyped(on);
+      this.update();
+    };
+    this.types.addEventListener('click', () => {
+      setTyped(!this.typed);
+      try { localStorage.setItem(TYPE_KEY, this.typed ? '1' : '0'); } catch { /* the choice just will not be remembered */ }
     });
     radar.onAlertTap = (a) => showAlerts(a, this.tz());
     this.track.append(h('i', { cls: 'bar past' }), h('i', { cls: 'bar next' }), this.loaded, this.nowMark, this.thumb);
@@ -63,8 +81,9 @@ export class RadarView {
       h('div', { cls: 'r-panel' }, this.strip, this.note,
         h('div', { cls: 'r-head' }, this.play, h('div', { cls: 'r-when' }, h('div', null, this.time, this.kind), this.rel), this.live),
         h('div', { cls: 'track-wrap' }, this.track, this.ticks),
-        h('div', { cls: 'legend' }, h('span', null, 'Light'), h('i', { style: `background:${legendCss()}` }), h('span', null, 'Heavy')),
+        h('div', { cls: 'legend-row' }, this.legend, this.types),
         this.info));
+    setTyped(this.typed);
   }
 
   /** Height of the controls, so the map can center the city in the space above them. */
@@ -96,6 +115,13 @@ export class RadarView {
     const m = Math.round((shown - tl.now) / (5 * MIN)) * 5; // relative to the clock, not to the newest scan
     const a = Math.abs(m), hrs = Math.floor(a / 60);
     set(this.rel, shown === tl.latest ? 'Latest radar' : m === 0 ? 'About now' : `${[hrs ? `${hrs} hr` : '', a % 60 ? `${a % 60} min` : ''].filter(Boolean).join(' ')} ${m < 0 ? 'ago' : 'ahead'}`);
+    const look = !this.typed ? 'plain' : past ? 'past' : 'types';
+    if (look !== this.drawnLegend) {
+      this.drawnLegend = look;
+      this.legend.replaceChildren(...(look === 'types'
+        ? TYPES.map((k) => h('div', null, bar(legendCss(k.scale)), h('span', null, k.name)))
+        : [h('div', null, bar(legendCss()), h('span', { cls: 'ends' }, h('span', null, 'Light'), look === 'past' ? h('span', null, 'Past radar: strength only') : null, h('span', null, 'Heavy')))]));
+    }
     this.thumb.style.left = `${pct(P.t)}%`;
     this.nowMark.style.left = `${pct(tl.now)}%`;
     this.track.style.setProperty('--now', `${pct(tl.now)}%`);
