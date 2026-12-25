@@ -104,7 +104,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
       h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-      h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`), h('b', null, deg(i === 0 && now ? now.temp : p.temp)))));
+      h('b', null, deg(i === 0 && now ? now.temp : p.temp)), h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
     const { p, pop } = ahead(d, t);
