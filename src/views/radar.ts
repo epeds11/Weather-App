@@ -109,7 +109,8 @@ export class RadarView {
     this.live.classList.toggle('hidden', P.live);
 
     const n = L.readyFrames().length;
-    const miss = tl.frames.filter((f) => L.isMissing(f)).length;
+    // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
+    const miss = tl.frames.filter((f) => (L.busy ? L.isMissing(f) : !L.readyFrames().includes(f))).length;
     if (this.el.classList.contains('uncovered')) this.say('Radar here covers the lower 48 states only.');
     else if (!navigator.onLine) this.say(n ? 'You are offline. Showing radar that already loaded.' : 'You are offline. Radar needs a connection.');
     else if (L.offline) this.say('The radar server is not responding.', true);

@@ -269,4 +269,5 @@ thead th { color: var(--dim); }
   .row.day summary { grid-template-columns: 70px 34px 32px 34px 1fr 36px 16px; gap: 5px; }
   .chance { grid-template-columns: 1fr 34px; }
   .row .wind small { display: none; }
+  .status { width: 62px; line-height: 1.2; text-align: right; }
 }

@@ -124,8 +124,8 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
 }
 
 /** Between midnight and dawn the first entry is last night's remainder, and today's daytime comes second. */
-export const isOvernight = (days: DayPair[], tz: string): boolean =>
-  !!days[0] && !days[0].day && !!days[1] && dayKey(days[0].t, tz) === dayKey(days[1].t, tz);
+export const isOvernight = (days: DayPair[], now: number, tz: string): boolean =>
+  !!days[0] && !days[0].day && !!days[1] && dayKey(days[1].t, tz) === dayKey(now, tz);
 
 export interface DayPair { t: number; day: Period | null; night: Period | null }
 /** Pairs each daytime period with the night that follows it. */

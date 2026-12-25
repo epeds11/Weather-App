@@ -168,7 +168,12 @@ export class RadarLoader {
     this.active++;
     try {
       const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : signal };
-      let r = await fetch(url, opts);
+      let r: Response;
+      try { r = await fetch(url, opts); } catch (e) {
+        if (signal.aborted || !navigator.onLine) throw e;
+        await new Promise((ok) => setTimeout(ok, 600)); // one dropped tile should not cost the whole frame
+        r = await fetch(url, opts);
+      }
       // The server marks even its "not ready" answers as good for 14 days, so ask past the browser's cache once.
       if (!r.ok) r = await fetch(url, { ...opts, cache: 'reload' });
       if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Missing();

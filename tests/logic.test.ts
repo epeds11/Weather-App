@@ -108,8 +108,9 @@ describe('other logic', () => {
   });
   it('tells a leftover overnight period from a normal evening', () => {
     const p = (day: boolean, h: number) => ({ day, t: Date.UTC(2026, 11, 25, h) }) as Period;
-    expect(isOvernight(pairDays([p(false, 7), p(true, 11), p(false, 23)]), TZ)).toBe(true); // 2 AM, then 6 AM the same day
-    expect(isOvernight(pairDays([p(false, 23), p(true, 35)]), TZ)).toBe(false); // 6 PM, then 6 AM the next day
+    expect(isOvernight(pairDays([p(false, 7), p(true, 11), p(false, 23)]), Date.UTC(2026, 11, 25, 8), TZ)).toBe(true); // it is 3 AM
+    expect(isOvernight(pairDays([p(false, -1), p(true, 11)]), Date.UTC(2026, 11, 25, 8), TZ)).toBe(true); // 3 AM, and the night period began before midnight
+    expect(isOvernight(pairDays([p(false, 23), p(true, 35)]), Date.UTC(2026, 11, 26, 1), TZ)).toBe(false); // it is 8 PM
   });
   it('matches the published sunrise and sunset for Denver', () => {
     // weather.gov: sunrise 7:18:50 AM, sunset 4:40:28 PM MST on Dec 24 2026

@@ -60,7 +60,7 @@ export function dailyView(city: City, wx: Weather): HTMLElement {
       const key = `${city.id}:${dayKey(d.t, city.tz)}`;
       return h('details', { cls: 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
         h('summary', null,
-          h('span', { cls: 'when' }, i === 0 && !d.day ? (isOvernight(days, city.tz) ? 'Overnight' : 'Tonight') : dayName(d.t, t, city.tz), h('small', null, longDate(d.t, city.tz).replace(/^\w+, /, ''))),
+          h('span', { cls: 'when' }, i === 0 && !d.day ? (isOvernight(days, t, city.tz) ? 'Overnight' : 'Tonight') : dayName(d.t, t, city.tz), h('small', null, longDate(Math.max(d.t, i === 0 ? t : 0), city.tz).replace(/^\w+, /, ''))),
           svg(weatherIcon(p.icon, p.day, p.text), 'w'),
           h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : ''),
           h('span', { cls: 'num dim' }, d.night ? deg(d.night.temp) : '--'),

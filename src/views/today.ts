@@ -15,7 +15,7 @@ export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx)
   const now = wx.now;
   const hours = wx.hourly.filter((p) => p.end > t);
   const all = pairDays(wx.daily.filter((p) => p.end > t));
-  const days = isOvernight(all, tz) ? all.slice(1) : all;
+  const days = isOvernight(all, t, tz) ? all.slice(1) : all;
   const today = days[0];
   const sun = sunTimes(t, city.lat, city.lon);
   const isDay = sun ? t > sun.rise && t < sun.set : (hours[0]?.day ?? true);
