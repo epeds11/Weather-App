@@ -24,7 +24,8 @@ import { compared, comingUp } from '../src/coming';
 import { firstWords, rainSummary, brief } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { parseGusts, windLevel, windNote, type Gust, gustIn, topSpeed } from '../src/wind';
-import { summarize, yearDays, type YearDay } from '../src/year';
+import { usualByMonth, usualOnDay } from '../src/normals';
+import { overall, summarize, yearDays, type YearDay } from '../src/year';
 
 const TZ = 'America/Chicago';
 const NOW = Date.UTC(2026, 11, 25, 16); // Friday 10 AM
@@ -122,7 +123,30 @@ describe('UV', () => {
   it('names levels on whole numbers', () => expect([2.4, 2.6, 6, 8, 11].map((v) => uvLevel(v).name)).toEqual(['low', 'moderate', 'high', 'very high', 'extreme']));
 });
 
+describe('usual snow', () => {
+  const months = [20, 18, 16, 4, 0, 0, 0, 0, 0, 0.3, 6, 19];
+  it('counts the nearest stations most and leaves out far ones', () => {
+    const near = `40.00|-90.00|${months.join(',')}`, far = `40.40|-90.00|${months.map((v) => v * 2).join(',')}`, gone = '43.00|-90.00|90,90,90,90,90,90,90,90,90,90,90,90';
+    const v = usualByMonth([near, far, gone].join('\n'), { lat: 40.01, lon: -90 })!;
+    expect(v[0]).toBeGreaterThan(20);
+    expect(v[0]).toBeLessThan(20.2);
+    expect(usualByMonth(gone, { lat: 40, lon: -90 })).toBeNull();
+  });
+  it('spreads each month over its days without changing its total', () => {
+    const sum = (m: string, days: number): number => Array.from({ length: days }, (_, i) => usualOnDay(months, `2026-${m}-${String(i + 1).padStart(2, '0')}`)).reduce((a, v) => a + v, 0);
+    expect([sum('01', 31), sum('04', 30), sum('07', 31), sum('11', 30)].map((v) => Math.round(v * 100) / 100)).toEqual([20, 4, 0, 6]);
+    expect(usualOnDay(months, '2026-11-30')).toBeGreaterThan(usualOnDay(months, '2026-11-01'));
+  });
+});
+
 describe('this year', () => {
+  it('compares the average temperature with the same dates last year and with usual', () => {
+    const d = (key: string, high: number | null): YearDay => ({ key, high, low: high === null ? null : high - 20, water: 0, usual: 0, snow: 0, usualHigh: 50, usualLow: 30 });
+    const days = [d('2026-01-01', 50), d('2026-01-02', 60), d('2026-01-03', null)];
+    expect(overall(days, new Map([['01-01', 38], ['01-02', 40], ['01-03', 99]]))).toEqual({ now: 45, usual: 40, before: 39 });
+    expect(overall(days, null)).toEqual({ now: 45, usual: 40, before: null });
+    expect(overall(days, new Map([['01-01', 38]]))!.before).toBeNull(); // too few days to be fair
+  });
   it('averages highs and lows by month, next to what is usual', () => {
     const d = (key: string, high: number | null, usualHigh: number | null = 40): YearDay => ({ key, high, low: high === null ? null : high - 20, water: 0, usual: 0, snow: 0, usualHigh, usualLow: usualHigh === null ? null : 20 });
     const { months } = summarize([d('2026-01-01', 30), d('2026-01-02', 50), d('2026-01-03', null), d('2026-02-01', 60, null), d('2026-03-01', null)]);

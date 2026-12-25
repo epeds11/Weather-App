@@ -37,6 +37,7 @@ export function openAbout(platform: Platform, installed: boolean): void {
     h('h3', null, 'Data sources'),
     h('ul', { cls: 'credits' },
       h('li', null, link('https://mesonet.agron.iastate.edu/', 'Iowa Environmental Mesonet'), ', Iowa State University: radar and HRRR images, recolored here, station readings, storm outlooks and daily weather records'),
+      h('li', null, link('https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals', 'NOAA U.S. Climate Normals'), ', 1991 to 2020: usual snowfall'),
       h('li', null, link('https://www.weather.gov/', 'National Weather Service'), ' and NOAA: forecasts, conditions, warnings, storm outlooks, observed precipitation type (MRMS), GOES satellite pictures, the National Blend of Models, and the HRRR model'),
       h('li', null, link('https://www.nhc.noaa.gov/', 'National Hurricane Center'), ' and Central Pacific Hurricane Center: storm tracks, cones, watches and warnings'),
       h('li', null, link('https://www.cocorahs.org/', 'CoCoRaHS'), ' volunteers: daily snow and rain measurements'),

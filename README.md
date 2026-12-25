@@ -58,11 +58,12 @@ npm test
 npm run build
 ```
 
-`tools/zips.mjs` rebuilds the zip code list. `tools/stations.mjs` rebuilds the list of snow observers and airports; run it about once a year, giving three recent winter dates. `tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
+`tools/zips.mjs` rebuilds the zip code list. `tools/stations.mjs` rebuilds the list of snow observers and airports; run it about once a year, giving three recent winter dates. `tools/snow-normals.mjs` rebuilds the usual snowfall list, needed only when NOAA puts out new normals. `tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
 
 ## Data
 
 - [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics, HRRR model images, station readings, storm outlooks and daily records
+- [NOAA U.S. Climate Normals](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), 1991 to 2020: usual snowfall
 - [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search, air quality and UV, using CAMS data, and days 8 to 14, using ECMWF ensemble forecasts
 - [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau: city names and zip code locations

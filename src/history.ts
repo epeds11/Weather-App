@@ -1,5 +1,6 @@
 import { recordTurn, turn } from './gate';
 import { IEM, getJson } from './net';
+import { usualSnow } from './normals';
 import { readCache, writeCache, type City } from './store';
 import { DAY, HOUR, dayKey } from './time';
 
@@ -15,7 +16,7 @@ export interface HistDay {
   gauge: Place | null;
   /** Worked out for the exact spot from radar and gauges. */
   estimate: number | null;
-  snow: number | null;
+  snow: number | null; usualSnow: number | null;
   /** Who measured `snow`. Null when it is NOAA's estimate, or nothing at all. */
   snowBy: Place | null;
   ice: number | null; iceAt: Place | null;
@@ -25,7 +26,7 @@ export interface Place { name: string; miles: number }
 export interface History { v: number; at: number; end: string; days: HistDay[]; gridded: boolean; waterFrom: Place | null; rainFrom: Place[]; snowFrom: Place[]; airport: Place | null; failed: string[]; /** Rain, snow and ice are still on their way. */ partial?: boolean }
 export interface Station extends Place { net: string; id: string; flags: string }
 
-const miles = (a: { lat: number; lon: number }, lat: number, lon: number): number => {
+export const miles = (a: { lat: number; lon: number }, lat: number, lon: number): number => {
   const r = Math.PI / 180;
   return 3959 * Math.hypot((lon - a.lon) * r * Math.cos(((a.lat + lat) / 2) * r), (lat - a.lat) * r);
 };
@@ -204,7 +205,7 @@ export const noaaMorning = async (city: City, date: string): Promise<number | nu
   (await recordTurn(() => getJson<{ data: { snow_12z_in: number | null }[] }>(`${IEM}/iemre/daily/${date}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`))).data[0]?.snow_12z_in ?? null;
 
 /** Goes up when the saved form changes, so a phone does not show figures worked out the old way. */
-const FORM = 4;
+const FORM = 5;
 export const cachedHistory = (city: City): History | null => {
   const x = readCache<History>(`hist.${city.id}`);
   return x?.v === FORM ? x : null;
@@ -217,7 +218,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
   const keys = pastDays(Date.now(), city.tz);
   const first = keys[0]!, last = keys[keys.length - 1]!;
   const failed: string[] = [];
-  const blank = (key: string): HistDay => ({ key, high: null, low: null, usualHigh: null, usualLow: null, water: null, usualWater: null, snow: null, snowBy: null, ice: null, iceAt: null, gauge: null, estimate: null, seen: [] });
+  const blank = (key: string): HistDay => ({ key, high: null, low: null, usualHigh: null, usualLow: null, water: null, usualWater: null, snow: null, usualSnow: null, snowBy: null, ice: null, iceAt: null, gauge: null, estimate: null, seen: [] });
   const days = new Map(keys.map((k) => [k, blank(k)]));
 
   // Morning reports run one day past the end, since today's covers most of yesterday.
@@ -348,6 +349,7 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
     }
   };
 
+  const snowNormals = usualSnow(city);
   const part = (label: string, p: Promise<void>): Promise<void> => p.catch((e) => { console.warn(label, e); failed.push(label); });
   const byDistance = (m: Map<string, Place>): Place[] => [...m.values()].sort((a, b) => a.miles - b.miles);
   const result = (partial?: boolean): History => ({ v: FORM, at: Date.now(), end: last, days: [...days.values()], gridded, waterFrom, rainFrom: byDistance(rainUsed), snowFrom: byDistance(used), airport, failed, partial });
@@ -356,6 +358,8 @@ export async function loadHistory(city: City, onPartial: (x: History) => void = 
   setLows(hours);
   await assignSnow(hours);
   assignRain(hours);
+  const usual = await snowNormals;
+  if (usual) for (const [k, d] of days) d.usualSnow = usual(k);
   const out = result();
   // A partial answer must not replace a complete one saved earlier the same day.
   const old = cachedHistory(city);

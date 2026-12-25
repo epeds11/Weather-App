@@ -1,11 +1,12 @@
 import { recordTurn, turn } from './gate';
 import { GAUGE_MILES, GAUGE_MILES_NO_RADAR, SNOW_MILES, afterSeven, dayTotals, measuredRain, measuredSnow, noaaMorning, parseStations, shift, stationFile, type Daily, type Grid, type HistDay, type Place, type Report, type Station } from './history';
 import { IEM, getJson } from './net';
+import { usualSnow } from './normals';
 import { readCache, writeCache, type City } from './store';
 import { HOUR, dayKey } from './time';
 
 /** One month. `water` is rain and melted snow, and `usual` covers the same days. `temps` are daily highs and lows, averaged. */
-export interface Month { month: number; water: number; usual: number | null; missing: number; /** New snow, before melting. */ snow: number; temps: Temps | null }
+export interface Month { month: number; water: number; usual: number | null; missing: number; /** New snow, before melting. */ snow: number; usualSnow: number | null; temps: Temps | null }
 export interface Temps { high: number; low: number; usualHigh: number | null; usualLow: number | null }
 export interface Mark { key: string; v: number }
 export interface Year {
@@ -13,7 +14,8 @@ export interface Year {
   wettest: Mark | null; hottest: Mark | null; coldest: Mark | null;
   /** How many days came from a rain gauge, the main one, and whether an estimate filled the others. */
   gaugeDays: number; gauge: Place | null; gridded: boolean;
-  snow: number; snowiest: Mark | null; snowMissing: number;
+  snow: number; usualSnow: number | null; snowiest: Mark | null; snowMissing: number;
+  average: Average | null;
   /** Snow takes longer, so it arrives after the rest. */
   snowState: 'loading' | 'ready' | 'failed';
   /** The nearest snow observer used, how many there were, and how many snowy days came from NOAA's estimate. */
@@ -21,7 +23,9 @@ export interface Year {
   /** NOAA's estimates by morning. Old ones no longer change, so they are asked for only once. */
   noaa: Record<string, number>;
 }
-export interface YearDay { key: string; high: number | null; low: number | null; water: number | null; usual: number | null; snow: number | null; usualHigh?: number | null; usualLow?: number | null }
+/** Every day's high and low averaged: this year so far, what is usual, and the same dates last year. */
+export interface Average { now: number; usual: number | null; before: number | null }
+export interface YearDay { key: string; high: number | null; low: number | null; water: number | null; usual: number | null; snow: number | null; usualHigh?: number | null; usualLow?: number | null; usualSnow?: number | null }
 
 /** January 1 through yesterday. On January 1 that is still all of last year. */
 export function yearDays(now: number, tz: string): string[] {
@@ -29,6 +33,20 @@ export function yearDays(now: number, tz: string): string[] {
   const out: string[] = [];
   for (let k = `${last.slice(0, 4)}-01-01`; k <= last; k = shift(k, 1)) out.push(k);
   return out;
+}
+
+/** `before` holds last year's average for each of the same dates. Only days known in both years are compared. */
+export function overall(days: YearDay[], before: Map<string, number> | null): Average | null {
+  const mean = (v: number[]): number => v.reduce((a, x) => a + x, 0) / v.length;
+  const known = days.filter((d) => d.high !== null && d.low !== null);
+  if (!known.length) return null;
+  const usual = known.filter((d) => d.usualHigh != null && d.usualLow != null);
+  const last = known.flatMap((d) => before?.get(d.key.slice(5)) ?? []);
+  return {
+    now: mean(known.map((d) => (d.high! + d.low!) / 2)),
+    usual: usual.length === known.length ? mean(usual.map((d) => (d.usualHigh! + d.usualLow!) / 2)) : null,
+    before: last.length > known.length * 0.95 ? mean(last) : null,
+  };
 }
 
 function averages(days: YearDay[]): Temps | null {
@@ -39,14 +57,15 @@ function averages(days: YearDay[]): Temps | null {
   return { high: mean((d) => d.high!), low: mean((d) => d.low!), usualHigh: usual ? mean((d) => d.usualHigh!) : null, usualLow: usual ? mean((d) => d.usualLow!) : null };
 }
 
-export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usual' | 'missing' | 'wettest' | 'hottest' | 'coldest' | 'snow' | 'snowiest' | 'snowMissing'> {
+export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usual' | 'missing' | 'wettest' | 'hottest' | 'coldest' | 'snow' | 'usualSnow' | 'snowiest' | 'snowMissing'> {
   const months: Month[] = [];
   for (const d of days) {
     const n = Number(d.key.slice(5, 7));
     let m = months[months.length - 1];
-    if (m?.month !== n) months.push((m = { month: n, water: 0, usual: 0, missing: 0, snow: 0, temps: averages(days.filter((x) => x.key.slice(0, 7) === d.key.slice(0, 7))) }));
+    if (m?.month !== n) months.push((m = { month: n, water: 0, usual: 0, missing: 0, snow: 0, usualSnow: 0, temps: averages(days.filter((x) => x.key.slice(0, 7) === d.key.slice(0, 7))) }));
     if (d.water === null) m.missing++; else m.water += d.water;
     m.snow += d.snow ?? 0;
+    if (d.usualSnow == null) m.usualSnow = null; else if (m.usualSnow !== null && d.snow !== null) m.usualSnow += d.usualSnow;
     // Days without a figure are left out of the usual amount as well, so the two stay comparable.
     if (d.usual === null) m.usual = null; else if (m.usual !== null && d.water !== null) m.usual += d.usual;
   }
@@ -55,11 +74,11 @@ export function summarize(days: YearDay[]): Pick<Year, 'months' | 'water' | 'usu
   return {
     months, water: months.reduce((a, m) => a + m.water, 0), usual: months.some((m) => m.usual === null) ? null : months.reduce((a, m) => a + m.usual!, 0),
     missing: months.reduce((a, m) => a + m.missing, 0), wettest: wettest && wettest.v >= 0.01 ? wettest : null, hottest: best('high', 1), coldest: best('low', -1),
-    snow: months.reduce((a, m) => a + m.snow, 0), snowiest: snowiest && snowiest.v >= 0.1 ? snowiest : null, snowMissing: days.filter((d) => d.snow === null).length,
+    snow: months.reduce((a, m) => a + m.snow, 0), usualSnow: months.some((m) => m.usualSnow === null) ? null : months.reduce((a, m) => a + m.usualSnow!, 0), snowiest: snowiest && snowiest.v >= 0.1 ? snowiest : null, snowMissing: days.filter((d) => d.snow === null).length,
   };
 }
 
-const FORM = 3;
+const FORM = 4;
 export const cachedYear = (city: City): Year | null => { const y = readCache<Year>(`year.${city.id}`); return y?.v === FORM ? y : null; };
 export const yearIsCurrent = (y: Year, city: City, now = Date.now()): boolean => y.end === shift(dayKey(now, city.tz), -1) && y.snowState === 'ready' && now - y.at < 6 * HOUR;
 
@@ -72,13 +91,21 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
   const first = keys[0]!, last = keys[keys.length - 1]!;
   const gridded = city.state !== 'AK' && city.state !== 'HI';
   const near = parseStations(await getJson<string>(`../stations/${stationFile(city.lat, city.lon)}`, { text: true }).catch((e) => { if (gridded) return ''; throw e; }), city);
-  const whole = (s: Station): Promise<Map<string, Daily>> =>
-    recordTurn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${first.slice(0, 4)}`, { timeout: 25_000 })).then((j) => new Map(j.data.map((d) => [d.date, d])));
+  const whole = (s: Station, year = Number(first.slice(0, 4))): Promise<Map<string, Daily>> =>
+    recordTurn(() => getJson<{ data: Daily[] }>(`${IEM}/api/1/daily.json?station=${encodeURIComponent(s.id)}&network=${s.net}&year=${year}`, { timeout: 25_000 })).then((j) => new Map(j.data.map((d) => [d.date, d])));
 
   const days = new Map<string, YearDay>(keys.map((key) => [key, { key, high: null, low: null, water: null, usual: null, snow: null }]));
   const estimate = new Map<string, number | null>();
   const gauges = near.filter((s) => /[mn]/.test(s.flags) && s.miles <= (gridded ? GAUGE_MILES : GAUGE_MILES_NO_RADAR)).slice(0, 4);
-  const [reports] = await Promise.all([
+  const lastYear = (k: string): string => `${Number(k.slice(0, 4)) - 1}${k.slice(4)}`;
+  /** Only for the comparison, so the rest goes on without it. */
+  const before = async (): Promise<Map<string, number> | null> => {
+    const both = (k: string, high: number | null, low: number | null): [string, number][] => (high === null || low === null ? [] : [[k.slice(5), (high + low) / 2]]);
+    if (gridded) return new Map((await turn(() => getJson<{ data: Grid[] }>(`${IEM}/iemre/multiday/${lastYear(first)}/${lastYear(last)}/${city.lat.toFixed(3)}/${city.lon.toFixed(3)}/json`, { timeout: 30_000 }))).data.flatMap((g) => both(g.date, g.daily_high_f, g.daily_low_f)));
+    const s = near.find((x) => x.flags.includes('a'));
+    return s ? new Map([...await whole(s, Number(first.slice(0, 4)) - 1)].flatMap(([k, x]) => both(k, x.max_tmpf, x.min_tmpf))) : null;
+  };
+  const [reports, , normal, then] = await Promise.all([
     Promise.all(gauges.map((s) => whole(s).then((m): Report => ({ s, m }), () => null))).then((r) => r.filter((x): x is Report => x !== null)),
     (async () => {
       if (gridded) {
@@ -96,7 +123,10 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
       }
       if (![...days.values()].some((d) => d.high !== null)) throw new Error('no daily records');
     })(),
+    usualSnow(city),
+    before().catch((e) => { console.warn('last year', e); return null; }),
   ]);
+  if (normal) for (const [k, d] of days) d.usualSnow = normal(k);
 
   const got = measuredRain(reports, keys, undefined, estimate, gridded ? GAUGE_MILES : GAUGE_MILES_NO_RADAR);
   const count = new Map<string, { n: number; from: Place }>();
@@ -110,13 +140,13 @@ export async function loadYear(city: City, recent: () => Promise<HistDay[]>, onP
     }
     const e = estimate.get(k) ?? null;
     // Yesterday's gauge reading ran until 7 this morning, so only the rest of today's estimate is new.
-    const before = got.get(shift(k, -1))?.from;
-    const r = before && reports.find((x) => x.s.name === before.name && x.s.miles === before.miles);
+    const prior = got.get(shift(k, -1))?.from;
+    const r = prior && reports.find((x) => x.s.name === prior.name && x.s.miles === prior.miles);
     d.water = e && r && !r.s.flags.includes('n') && r.m.get(k)?.precip ? afterSeven(e, [7, 17]) : e;
   }
   const main = [...count.values()].sort((a, b) => b.n - a.n)[0]?.from ?? null;
   const result = (snow: Pick<Year, 'snowState' | 'snowFrom' | 'snowObservers' | 'snowEstimated' | 'noaa'>): Year =>
-    ({ v: FORM, at: Date.now(), year: Number(first.slice(0, 4)), end: last, ...summarize([...days.values()]), gaugeDays: got.size, gauge: main, gridded, ...snow });
+    ({ v: FORM, at: Date.now(), year: Number(first.slice(0, 4)), end: last, ...summarize([...days.values()]), average: overall([...days.values()], then), gaugeDays: got.size, gauge: main, gridded, ...snow });
   const none = { snowFrom: null, snowObservers: 0, snowEstimated: 0, noaa: readCache<Year>(`year.${city.id}`)?.noaa ?? {} }; // still good when the rest of what is saved is from an older version
   onPartial(result({ ...none, snowState: 'loading' }));
   const month = await recent();

@@ -75,14 +75,14 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 function monthChart(y: Year, k: 'water' | 'snow'): HTMLElement {
   const places = k === 'snow' ? 1 : 2;
-  const usual = (m: Month): number | null => (k === 'water' ? m.usual : null);
+  const usual = (m: Month): number | null => (k === 'water' ? m.usual : m.usualSnow);
   const most = Math.max(...y.months.map((m) => Math.max(m[k], usual(m) ?? 0)));
   const top = STEPS.find((s) => s >= most) ?? Math.ceil(most / 50) * 50;
   const root = h('div', { cls: 'months' });
   const draw = (n: number): void => {
     const sel = y.months.find((m) => m.month === n);
     root.replaceChildren(
-      k === 'snow' || y.usual === null ? '' : h('p', { cls: 'key fine' }, h('i'), 'This year', h('i', { cls: 'line' }), 'Usual'),
+      y.months.every((m) => usual(m) === null) ? '' : h('p', { cls: 'key fine' }, h('i'), 'This year', h('i', { cls: 'line' }), 'Usual'),
       h('div', { cls: 'chart hist' },
         h('div', { cls: 'grid', 'aria-hidden': 'true' }, [top, top / 2, 0].map((v) => h('span', { style: `bottom:${(v / top) * 100}%` }, h('em', null, String(v))))),
         h('div', { cls: 'cols' }, MONTHS.map((name, i) => {
@@ -91,7 +91,7 @@ function monthChart(y: Year, k: 'water' | 'snow'): HTMLElement {
             h('span', { cls: 'plot' }, m && m[k] >= 0.01 ? h('i', { style: `height:${Math.max(1.5, (m[k] / top) * 100)}%;--c:var(--blue)` }) : null, m && usual(m) !== null ? h('u', { style: `bottom:${(usual(m)! / top) * 100}%` }) : null),
             h('span', { cls: 'tick' }, name[0]!));
         }))),
-      sel ? picked(MONTHS[n - 1]!, `${sel[k].toFixed(places)} in`, usual(sel) === null ? '' : `, usual ${usual(sel)!.toFixed(2)} in`) : '');
+      sel ? picked(MONTHS[n - 1]!, `${sel[k].toFixed(places)} in`, usual(sel) === null ? '' : `, usual ${usual(sel)!.toFixed(places)} in`) : '');
   };
   // Snow opens on its biggest month, since the latest is often bare.
   draw((k === 'snow' ? y.months.reduce((a, m) => (m.snow > a.snow ? m : a)) : y.months[y.months.length - 1]!).month);
@@ -104,11 +104,33 @@ function yearSnowCard(y: Year): HTMLElement {
   const source = y.snowFrom
     ? `Measured by hand by ${y.snowObservers === 1 ? 'an observer' : `${y.snowObservers} observers, the nearest`} ${away(y.snowFrom)}.${y.snowEstimated ? ` ${y.snowEstimated} snowy ${y.snowEstimated === 1 ? 'day comes' : 'days come'} from NOAA's estimate.` : ''}`
     : y.snowEstimated ? `From NOAA's estimate for this spot, since no reliable observer within ${SNOW_MILES} miles reported snow.` : '';
+  const usual = y.usualSnow !== null && y.snowMissing <= 10 ? y.usualSnow : null;
+  const off = usual === null ? 0 : y.snow - usual, never = y.snow < 0.05 && (usual ?? 0) < 0.05;
   return card('Snowfall',
     h('div', { cls: 'totals two' }, h('div', null, h('span', null, 'Snow this year'), h('b', null, y.snow.toFixed(1), h('small', null, ' in'))),
-      y.snowiest ? h('div', null, h('span', null, `Snowiest, ${shortDate(y.snowiest.key)}`), h('b', null, y.snowiest.v.toFixed(1), h('small', null, ' in'))) : null),
-    y.snow >= 0.05 ? [h('h3', { cls: 'chart-title' }, 'Snowfall by month, inches'), monthChart(y, 'snow')] : null,
-    h('p', { cls: 'fine' }, `New snow as it fell, not melted. ${source}${y.snowMissing ? ` ${y.snowMissing} ${y.snowMissing === 1 ? 'day is' : 'days are'} missing.` : ''}`));
+      usual === null ? null : h('div', null, h('span', null, 'Usual by now'), h('b', null, usual.toFixed(1), h('small', null, ' in')))),
+    usual === null || never ? null : h('p', { cls: 'lead' }, Math.abs(off) < Math.max(0.5, usual * 0.05) ? 'About as snowy as usual' : `${Math.abs(off).toFixed(1)} in ${off < 0 ? 'less' : 'more'} than usual`),
+    !never && (y.snow >= 0.05 || usual !== null) ? [h('h3', { cls: 'chart-title' }, 'Snowfall by month, inches'), monthChart(y, 'snow')] : null,
+    h('p', { cls: 'fine' }, `New snow as it fell, not melted. ${source}${usual === null || never ? '' : ' Usual is NOAA\'s 1991 to 2020 average at the nearest stations, and can be off in the mountains.'}${y.snowMissing ? ` ${y.snowMissing} ${y.snowMissing === 1 ? 'day is' : 'days are'} missing.` : ''}`));
+}
+
+/** How warm the year has been, next to last year and what is usual, then month by month. */
+function yearTempCard(y: Year): HTMLElement | null {
+  const a = y.average;
+  if (!a) return null;
+  const tile = (name: string, v: number | null): HTMLElement | null => (v === null ? null : h('div', null, h('span', null, name), h('b', null, `${v.toFixed(1)}°`)));
+  const parts = ([[a.before, 'last year'], [a.usual, 'usual']] as const).flatMap(([v, what]) => {
+    if (v === null) return [];
+    const off = Number(a.now.toFixed(1)) - Number(v.toFixed(1)); // so it agrees with the numbers shown
+    return [{ what, says: Math.abs(off) < 0.25 ? 'about the same as' : `${Math.abs(off).toFixed(1)}° ${off > 0 ? 'warmer' : 'cooler'} than` }];
+  });
+  const text = parts.map((p, i) => (i && p.says === parts[0]!.says ? p.what : `${p.says} ${p.what}`)).join(' and ');
+  return card('Average temperature',
+    h('div', { cls: `totals${a.before === null || a.usual === null ? ' two' : ''}` }, tile('This year', a.now), tile('Last year*', a.before), tile('Usual', a.usual)),
+    text ? h('p', { cls: 'lead' }, text[0]!.toUpperCase() + text.slice(1)) : null,
+    h('p', { cls: 'fine' }, `Every day's high and low averaged, Jan 1 to ${shortDate(y.end)}.${a.before === null ? '' : ' *Same dates last year.'}`),
+    h('h3', { cls: 'chart-title' }, 'Average high and low by month'),
+    tempChart(MONTHS.map((name, i) => ({ name, tick: name[0]!, t: y.months.find((m) => m.month === i + 1)?.temps ?? null }))));
 }
 
 function yearCards(y: Year): (HTMLElement | null)[] {
@@ -124,8 +146,8 @@ function yearCards(y: Year): (HTMLElement | null)[] {
       h('p', { cls: 'fine' }, `*Includes melted snow. ${source}${y.missing ? ` ${y.missing} ${y.missing === 1 ? 'day is' : 'days are'} missing.` : ''}`)),
     card('Rain and melted snow by month, inches', monthChart(y, 'water')),
     yearSnowCard(y),
-    y.months.some((m) => m.temps) ? card('Average high and low by month', tempChart(MONTHS.map((name, i) => ({ name, tick: name[0]!, t: y.months.find((m) => m.month === i + 1)?.temps ?? null })))) : null,
-    y.hottest || y.coldest ? card('Standouts', h('dl', { cls: 'facts one' }, mark('Wettest day', y.wettest, (v) => `${v.toFixed(2)} in`), mark('Hottest', y.hottest, deg), mark('Coldest', y.coldest, deg))) : null,
+    yearTempCard(y),
+    y.hottest || y.coldest ? card('Standouts', h('dl', { cls: 'facts one' }, mark('Wettest day', y.wettest, (v) => `${v.toFixed(2)} in`), y.snowState === 'ready' ? mark('Snowiest day', y.snowiest, (v) => `${v.toFixed(1)} in`) : null, mark('Hottest', y.hottest, deg), mark('Coldest', y.coldest, deg))) : null,
   ];
 }
 
@@ -145,6 +167,9 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
     const temps = days.filter((d) => d.high !== null && d.low !== null);
     const counted = days.filter((d) => d.water !== null && d.usualWater !== null);
     const usual = counted.length > span * 0.8 ? counted.reduce((a, d) => a + d.usualWater!, 0) : null;
+    const snowKnown = days.filter((d) => d.snow !== null && d.usualSnow !== null);
+    const usualSnow = snowKnown.length > span * 0.8 ? snowKnown.reduce((a, d) => a + d.usualSnow!, 0) : null;
+    const norms = [usual === null ? '' : `${usual.toFixed(2)} in${(usualSnow ?? 0) >= 0.05 ? ' of rain' : ''}`, usualSnow !== null && usualSnow >= 0.05 ? `${usualSnow.toFixed(1)} in of snow` : ''].filter(Boolean).join(' and ');
     const guessed = days.filter((d) => d.water !== null && !d.gauge).length;
     const main = x.rainFrom[0] && commonest(days);
     const how = x.partial || !x.gridded ? '' : main ? `Measured at rain gauges, mostly one ${away(main)}.${guessed ? ` ${guessed} ${guessed === 1 ? 'day has' : 'days have'} no gauge report and ${guessed === 1 ? 'is' : 'are'} estimated.` : ''}` : guessed ? (x.failed.includes('rain gauge and snow') ? 'Estimated from radar.' : `Estimated from radar, since no reliable rain gauge within ${GAUGE_MILES} miles is reporting.`) : '';
@@ -183,7 +208,8 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       seg,
       card(`${shortDate(days[0]!.key)} to ${shortDate(days[days.length - 1]!.key)}`,
         h('div', { cls: 'totals' }, stat('snow', 'Snowfall', snow, 1, '--'), stat('rain', 'Rain*', water, 2, '--'), stat('fzra', 'Ice', ice, 2, '--')),
-        h('p', { cls: 'fine' }, `Snowfall is new snow as it fell. *Rain includes melted snow. ${how}${usual !== null ? ` Usual for these dates: ${usual.toFixed(2)} in.` : ''} ${gaps}`),
+        norms ? h('p', { cls: 'usual left' }, 'Usual for these dates: ', h('b', null, norms)) : null,
+        h('p', { cls: 'fine' }, `Snowfall is new snow as it fell. *Rain includes melted snow. ${how} ${gaps}`),
         temps.length ? h('dl', { cls: 'facts' }, [['Warmest', temps.reduce((a, d) => (d.high! > a.high! ? d : a)), 'high'], ['Coldest', temps.reduce((a, d) => (d.low! < a.low! ? d : a)), 'low']].map(([k, d, f]) => h('div', null, h('dt', null, k as string), h('dd', null, deg((d as HistDay)[f as 'high' | 'low']!), h('small', null, ` ${shortDate((d as HistDay).key)}${f === 'low' ? ' night' : ''}`))))) : null),
       water.sum || snow.sum ? card('Day by day', snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null, water.sum ? chart('Rain and melted snow, inches', days, 'water', 2, (d) => x.gridded && !d.gauge) : null) : null,
       temps.length ? card('High and low temperatures', tempChart(days.map((d, i) => ({ name: longDate(noon(d.key), 'UTC'), tick: tick(days, i), t: d.high === null || d.low === null ? null : { high: d.high, low: d.low, usualHigh: d.usualHigh, usualLow: d.usualLow } })))) : null,

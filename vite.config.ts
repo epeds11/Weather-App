@@ -9,7 +9,7 @@ function serviceWorker(): Plugin {
     name: 'service-worker', apply: 'build',
     closeBundle() {
       const dist = join(import.meta.dirname, 'dist');
-      const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.map') && !/(zips|stations)$/.test(f.parentPath))
+      const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.map') && !/(zips|stations|normals)$/.test(f.parentPath))
         .map((f) => relative(dist, join(f.parentPath, f.name)).split(sep).join('/')).sort();
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));

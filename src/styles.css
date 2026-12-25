@@ -279,7 +279,7 @@ thead th { color: var(--dim); }
 .key i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); }
 .key .line { width: 16px; height: 3px; background: var(--gold); margin-left: 12px; }
 .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.totals + :is(.lead, .fine, table), .months + .fine { margin-top: 10px; }
+.totals + :is(.lead, .fine, .usual, table), .months + .fine { margin-top: 10px; }
 .totals > div { background: var(--card-2); border-radius: 14px; padding: 10px 12px; display: grid; align-content: space-between; }
 .totals span { color: var(--dim); font-size: 13px; }
 .totals .ico { margin: -2px 0 2px -5px; }
@@ -291,9 +291,11 @@ thead th { color: var(--dim); }
 .key .band { width: 18px; border-radius: 0; background: #3a5284; border: solid #e6eefc; border-width: 2px 0; margin-left: 12px; }
 .usual { color: #d4dff0; font-size: 15px; text-align: center; }
 .usual b { color: #fff; }
+.usual.left { text-align: left; margin-bottom: 6px; }
 .picked { color: var(--dim); font-size: 14px; text-align: center; text-wrap: balance; }
 .picked b { color: #fff; font-size: 20px; white-space: nowrap; }
 .chart-title { font-size: 14px; color: var(--dim); font-weight: 600; margin-top: 6px; }
+:is(.lead, .fine) + .chart-title { margin-top: 14px; }
 .card > div + div > .chart-title { margin-top: 18px; }
 .chart.hist .plot, .chart.hist .grid { height: 110px; }
 .chart.hist .tick { display: flex; justify-content: center; }
