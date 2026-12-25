@@ -44,6 +44,7 @@ export function condition(iconUrl: string, text = ''): keyof typeof ART {
   if (/few|sct/.test(code) || (!code && t.includes('part'))) return 'few';
   return 'clear';
 }
+export const WIND = ART['wind']![0];
 export function weatherIcon(iconUrl: string, day: boolean, text = ''): string {
   const a = ART[condition(iconUrl, text)]!;
   return day ? a[0] : a[1] || a[0];

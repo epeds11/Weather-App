@@ -1,9 +1,10 @@
 import { levelOf, airDays, type Air } from '../air';
 import { h, svg } from '../dom';
-import { UI, condition, weatherIcon } from '../icons';
+import { UI, WIND, condition, weatherIcon } from '../icons';
 import { isOvernight, pairDays, type Weather } from '../nws';
 import { placeName, type City } from '../store';
 import { sceneFor, type Scene } from '../sky';
+import { windNote } from '../wind';
 import { firstWords, rainSummary } from '../summary';
 import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
 import { alertRow, card, deg, more } from './common';
@@ -31,8 +32,8 @@ function fit(box: HTMLElement): HTMLElement {
   fitter ??= new ResizeObserver((all) => {
     for (const { target, contentRect: { width, height } } of all) {
       const el = target as HTMLElement;
-      el.classList.toggle('big', height >= 205);
-      el.classList.toggle('roomy', height >= 285);
+      el.classList.toggle('big', height >= 225);
+      el.classList.toggle('roomy', height >= 305);
       el.style.setProperty('--hh', `${height}px`);
       el.style.setProperty('--hw', `${width}px`);
     }
@@ -61,6 +62,8 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
   // What to expect next, in the forecasters' own words. It shows where there is room.
   const next = wx.daily.find((p) => p.end > t + HOUR);
 
+  const wind = windNote(wx.hourly, wx.gusts ?? [], now, t, tz);
+
   const hero = h('header', { cls: 'hero' },
     fit(h('div', { cls: 'hero-box' }, h('div', { cls: 'hero-row' },
       h('div', { cls: now && deg(now.temp).length > 3 ? 'temp long' : 'temp' }, now ? deg(now.temp) : '--'),
@@ -69,8 +72,11 @@ export function todayView({ city, wx, air, airFailed, soon, risk, go, goHour, ra
         h('div', { cls: /\S{12}/.test(text) ? 'phrase tight' : 'phrase' }, text || 'Conditions unavailable'),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
-        next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), firstWords(next.detail || next.text)) : null,
-      )))),
+      ),
+      wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
+        h('span', null, h('b', null, wind.title), h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
+      next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), firstWords(next.detail || next.text)) : null,
+    ))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : null));
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>

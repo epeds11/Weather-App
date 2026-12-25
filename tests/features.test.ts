@@ -15,6 +15,7 @@ import { HOUR, MIN } from '../src/time';
 import { moonPhase, sceneFor } from '../src/sky';
 import { firstWords, rainSummary } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
+import { parseGusts, windLevel, windNote, type Gust } from '../src/wind';
 import { summarize, yearDays, type YearDay } from '../src/year';
 
 const TZ = 'America/Chicago';
@@ -255,5 +256,35 @@ describe('look of the forecast', () => {
     expect(tempStops(30, 30)).toHaveLength(2);
     expect(tempStops(-40, -30)[0]![1]).toBe('#d3b8ff');
     expect(tempStops(105, 115)[1]![1]).toBe('#ff7a6b');
+  });
+});
+
+describe('windy day line', () => {
+  const start = Date.UTC(2026, 5, 10, 15); // 10 AM in Chicago
+  const hrs = (speeds: string[], from = start): Hourly[] => speeds.map((wind, i) => ({ t: from + i * HOUR, end: from + (i + 1) * HOUR, temp: 70, pop: 0, wind, dir: 'W', icon: '', text: 'Sunny', day: true, hum: null, dew: null }));
+  const seen = (wind: number, gust: number | null = null): Now => ({ wind, gust, dir: 'NW' }) as Now;
+  const say = (h: Hourly[], g: Gust[], n: Now | null, t = start): string => { const w = windNote(h, g, n, t, 'America/Chicago')!; return [w.title, w.now, w.gust].filter(Boolean).join(' | '); };
+  it('says plainly whether it is a windy day', () => {
+    expect(say(hrs(['5 mph', '8 mph', '10 mph']), [], seen(6))).toBe('Not a windy day | 6 mph');
+    expect(say(hrs(['20 mph', '20 to 25 mph']), [{ t: start, end: start + 2 * HOUR, mph: 38 }], seen(22))).toBe('Windy day | 22 mph | gusts to 38');
+    expect(say(hrs(['5 mph', '5 mph']), [], seen(34, 50))).toBe('Very windy day | 34 mph | gusts to 50');
+    expect(say(hrs(['5 mph']), [], seen(0))).toBe('Not a windy day | Calm now');
+  });
+  it('gives a time when the wind comes later, and speaks of the night after 6 PM', () => {
+    expect(say(hrs(['5 mph', '8 mph', '10 mph', '10 mph', '22 mph']), [], seen(4))).toBe('Windy around 2 PM | 4 mph');
+    const eve = start + 10 * HOUR; // 8 PM
+    expect(say(hrs(['20 mph', '20 mph'], eve), [], null, eve)).toBe('Windy night | 20 mph');
+    expect(say(hrs([...Array<string>(12).fill('5 mph'), '30 mph'], eve), [], null, eve)).toBe('Not a windy night | 5 mph');
+  });
+  it('leaves tomorrow out of today, and says nothing without a forecast', () => {
+    expect(say(hrs([...Array<string>(14).fill('5 mph'), '40 mph']), [], seen(5))).toBe('Not a windy day | 5 mph');
+    expect(windNote([], [], null, start, 'America/Chicago')).toBeNull();
+  });
+  it('reads gusts in the units given', () => {
+    const v = [{ validTime: '2026-06-10T15:00:00+00:00/PT2H', value: 50 }, { validTime: '2026-06-10T17:00:00+00:00/PT1H', value: null }];
+    expect(parseGusts({ properties: { windGust: { uom: 'wmoUnit:km_h-1', values: v } } })).toEqual([{ t: start, end: start + 2 * HOUR, mph: 31 }]);
+    expect(parseGusts({ properties: { windGust: { uom: 'mystery', values: v } } })).toEqual([]);
+    expect(parseGusts({ properties: {} })).toEqual([]);
+    expect([windLevel(10), windLevel(15), windLevel(12, 30), windLevel(20, 46)]).toEqual([0, 1, 2, 3]);
   });
 });

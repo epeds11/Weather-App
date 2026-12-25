@@ -3,8 +3,8 @@ import { DAY, HOUR, dayKey, hourOf } from './time';
 /** Forecast snow, ice and water (rain plus melted snow) for one block of time, in inches. */
 export interface Amount { t: number; end: number; snow: number; ice: number; water: number }
 
-interface Layer { values?: { validTime: string; value: number | null }[] }
-export interface RawGrid { properties: { snowfallAmount?: Layer; iceAccumulation?: Layer; quantitativePrecipitation?: Layer } }
+interface Layer { uom?: string; values?: { validTime: string; value: number | null }[] }
+export interface RawGrid { properties: { snowfallAmount?: Layer; iceAccumulation?: Layer; quantitativePrecipitation?: Layer; windGust?: Layer } }
 
 /** "2026-12-25T06:00:00+00:00/PT6H" as start and end times. */
 export function validTime(s: string): [number, number] {
