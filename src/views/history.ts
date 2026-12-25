@@ -167,7 +167,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
     }
     const days = x.days.slice(-span);
     const water = total(days, 'water'), snow = total(days, 'snow'), ice = total(days, 'ice');
-    const snowHere = snows(x.snowYear, snow.sum), rainName = snowHere ? 'Rain and melted snow' : 'Rain';
+    const snowHere = snows(x.snowYear, snow.sum), iceHere = snowHere || ice.sum > 0, rainName = snowHere ? 'Rain and melted snow' : 'Rain';
     const temps = days.filter((d) => d.high !== null && d.low !== null);
     const counted = days.filter((d) => d.water !== null && d.usualWater !== null);
     const usual = counted.length > span * 0.8 ? counted.reduce((a, d) => a + d.usualWater!, 0) : null;
@@ -180,7 +180,8 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
     const all = (n: number): boolean => n === days.length;
     const stat = (art: string, name: string, t: { sum: number; missing: number; trace: boolean }, places: 1 | 2, none: string): HTMLElement =>
       h('div', null, svg(weatherIcon(`/day/${art}`, true), 'w'), h('span', null, name), h('b', null, all(t.missing) ? none : t.trace ? 'Trace' : t.sum ? t.sum.toFixed(places) : '0', all(t.missing) || t.trace ? null : h('small', null, ' in')));
-    const gaps = x.partial ? `Loading ${snowHere ? 'rain, snow' : 'rain'} and ice…` : x.failed.length ? `Could not load the ${x.failed.join(' or ')} records. Tap Updated at the top to try again.` : snowHere && snow.missing && !all(snow.missing) ? `Snow is missing for ${snow.missing} ${snow.missing === 1 ? 'day' : 'days'}.` : '';
+    const failed = x.failed.filter((f) => iceHere || f !== 'ice').map((f) => (snowHere ? f : f.replace(' and snow', '')));
+    const gaps = x.partial ? `Loading rain${snowHere ? ', snow and ice' : ''}…` : failed.length ? `Could not load the ${failed.join(' or ')} records. Tap Updated at the top to try again.` : snowHere && snow.missing && !all(snow.missing) ? `Snow is missing for ${snow.missing} ${snow.missing === 1 ? 'day' : 'days'}.` : '';
 
     const row = (d: HistDay): HTMLElement => {
       const snowy = (d.snow ?? 0) >= 0.1;
@@ -190,7 +191,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       const facts: [string, string][] = [
         [rainName, x.partial ? 'Loading…' : inches(d.water, 2)], ...(d.water !== null && x.gridded ? [['Rain source', d.gauge ? `Rain gauge ${away(d.gauge)}` : 'Radar estimate'] as [string, string]] : []), ...(d.gauge && d.estimate !== null ? [['Radar estimate here', inches(d.estimate, 2)] as [string, string]] : []),
         ...(snowHere ? [['Snowfall', x.partial ? 'Loading…' : inches(d.snow, 1)] as [string, string]] : []), ...(d.snow ? [['Snow source', d.snowBy ? `Observer ${away(d.snowBy)}` : 'NOAA estimate'] as [string, string]] : []),
-        [d.iceAt ? `Ice buildup, at an airport ${away(d.iceAt)}` : 'Ice buildup', x.airport ? inches(d.ice, 2) : x.partial ? 'Loading…' : 'No sensor nearby'],
+        ...(iceHere ? [[d.iceAt ? `Ice buildup, at an airport ${away(d.iceAt)}` : 'Ice buildup', x.airport ? inches(d.ice, 2) : x.partial ? 'Loading…' : 'No sensor nearby'] as [string, string]] : []),
         ...(d.usualHigh !== null && d.usualLow !== null ? [['Usual high / low', `${deg(d.usualHigh)} / ${deg(d.usualLow)}`] as [string, string]] : [])];
       // On a day with only snow, the melted amount goes under the snow it came from.
       const rainy = d.seen.includes('Rain');
@@ -215,8 +216,8 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
       h('h1', null, 'Past weather'),
       seg,
       card(`${shortDate(days[0]!.key)} to ${shortDate(days[days.length - 1]!.key)}`,
-        h('div', { cls: `totals${snowHere ? '' : ' two'}` }, stat('rain', snowHere ? 'Rain*' : 'Rain', water, 2, '--'), snowHere ? stat('snow', 'Snowfall', snow, 1, '--') : null, stat('fzra', 'Ice', ice, 2, '--')),
-        norms ? h('p', { cls: 'usual left' }, 'Usual for these dates: ', h('b', null, norms)) : null,
+        h('div', { cls: `totals${snowHere ? '' : ' two'}` }, stat('rain', snowHere ? 'Rain*' : 'Rain', water, 2, '--'), snowHere ? stat('snow', 'Snowfall', snow, 1, '--') : null, iceHere ? stat('fzra', 'Ice', ice, 2, '--') : usual === null ? null : h('div', null, h('span', null, 'Usual for these dates'), h('b', null, usual.toFixed(2), h('small', null, ' in')))),
+        norms && iceHere ? h('p', { cls: 'usual left' }, 'Usual for these dates: ', h('b', null, norms)) : null,
         h('p', { cls: 'fine' }, `${snowHere ? '*Rain includes melted snow. Snowfall is new snow as it fell. ' : ''}${how} ${gaps}`),
         temps.length ? h('dl', { cls: 'facts' }, [['Warmest', temps.reduce((a, d) => (d.high! > a.high! ? d : a)), 'high'], ['Coldest', temps.reduce((a, d) => (d.low! < a.low! ? d : a)), 'low']].map(([k, d, f]) => h('div', null, h('dt', null, k as string), h('dd', null, deg((d as HistDay)[f as 'high' | 'low']!), h('small', null, ` ${shortDate((d as HistDay).key)}${f === 'low' ? ' night' : ''}`))))) : null),
       water.sum || snow.sum ? card('Day by day', water.sum ? chart(`${rainName}, inches`, days, 'water', 2, (d) => x.gridded && !d.gauge) : null, snow.sum ? chart('Snowfall, inches', days, 'snow', 1, (d) => x.gridded && !d.snowBy) : null) : null,
@@ -226,7 +227,7 @@ export function historyView(city: City, x: History, year: YearState): HTMLElemen
         h('li', null, x.gridded ? `Temperature: worked out for ${city.zip ? 'your zip code' : 'the city center'} from nearby weather stations. Each day's low is from the night that followed.` : x.waterFrom ? `Rain and temperature: measured at ${x.waterFrom.name}, ${away(x.waterFrom)}, with rain from a nearby observer when there is one. Each day's low is from the night that followed.` : 'Rain and temperature: unavailable.'),
         x.gridded ? h('li', null, x.rainFrom.length ? `Rain: measured at ${x.rainFrom.length === 1 ? 'a rain gauge' : `${x.rainFrom.length} rain gauges, the nearest`} ${away(x.rainFrom[0]!)}. Days with no report from a reliable gauge within ${GAUGE_MILES} miles use an estimate for this spot from radar and gauges, marked "est."` : `Rain: estimated for this spot from radar and gauges. No reliable gauge within ${GAUGE_MILES} miles is reporting, and radar is usually closer to the truth than a gauge farther away.`) : null,
         !snowHere ? null : h('li', null, x.gridded && !x.snowFrom.length ? `Snow: NOAA's snowfall estimate for this spot, since no reliable observer within ${SNOW_MILES} miles is reporting. Sleet counts as snow.` : x.snowFrom.length ? `Snow: measured by hand by ${x.snowFrom.length === 1 ? 'an observer' : `${x.snowFrom.length} observers, the nearest`} ${away(x.snowFrom[0]!)}${x.snowFrom.length > 1 ? ` and the farthest ${away(x.snowFrom[x.snowFrom.length - 1]!)}` : ''}. Most measure around 7 AM, so amounts are matched to the day most of it fell, which can be off by one. ${x.gridded ? `Days with no report from a reliable observer within ${SNOW_MILES} miles use NOAA's snowfall estimate for this spot, marked "est." ` : ''}Sleet counts as snow.` : 'Snow: no observer nearby is reporting.'),
-        h('li', null, x.airport ? `Ice: freezing rain buildup from airport sensors, the nearest ${away(x.airport)}. Not every airport has one, so light icing can be missed. It counts only on days with freezing rain.` : 'Ice: no airport nearby is reporting.')),
+        !iceHere ? null : h('li', null, x.airport ? `Ice: freezing rain buildup from airport sensors, the nearest ${away(x.airport)}. Not every airport has one, so light icing can be missed. It counts only on days with freezing rain.` : 'Ice: no airport nearby is reporting.')),
         h('p', { cls: 'fine' }, `Early figures that can be corrected later. Collected by the Iowa Environmental Mesonet, with ${snowHere ? 'rain and snow' : 'rain'} from CoCoRaHS volunteers, National Weather Service observers${snowHere ? ', airports and NOAA\'s National Snowfall Analysis' : ' and airports'}. Updated ${ago(x.at)}.`)),
     ].filter((e): e is HTMLElement => e !== null));
   };
