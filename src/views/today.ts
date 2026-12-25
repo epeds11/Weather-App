@@ -1,0 +1,80 @@
+import { levelOf, airDays, type Air } from '../air';
+import { h, svg } from '../dom';
+import { UI, condition, weatherIcon } from '../icons';
+import { isOvernight, pairDays, type Weather } from '../nws';
+import type { City } from '../store';
+import { rainSummary } from '../summary';
+import { HOUR, ago, clock, dayName, hourLabel, sunTimes } from '../time';
+import { alertRow, card, deg, more } from './common';
+
+export interface TodayCtx { city: City; wx: Weather; air: Air | null; airFailed: boolean; go: (tab: string) => void; radarSlot: HTMLElement }
+
+export function todayView({ city, wx, air, airFailed, go, radarSlot }: TodayCtx): HTMLElement {
+  const t = Date.now();
+  const tz = city.tz;
+  const now = wx.now;
+  const hours = wx.hourly.filter((p) => p.end > t);
+  const all = pairDays(wx.daily.filter((p) => p.end > t));
+  const days = isOvernight(all, tz) ? all.slice(1) : all;
+  const today = days[0];
+  const sun = sunTimes(t, city.lat, city.lon);
+  const isDay = sun ? t > sun.rise && t < sun.set : (hours[0]?.day ?? true);
+  const text = now?.text || hours[0]?.text || '';
+  const icon = now?.icon || hours[0]?.icon || '';
+  const hi = today?.day?.temp;
+  const lo = today?.night?.temp;
+  const summary = rainSummary(wx.hourly, t, tz);
+  const sky = `sky-${condition(icon, text)}-${isDay ? 'day' : 'night'}`;
+
+  const hero = h('header', { cls: 'hero' },
+    h('div', { cls: 'hero-row' },
+      h('div', null,
+        h('div', { cls: 'temp' }, now ? deg(now.temp) : '--'),
+        h('div', { cls: 'phrase' }, text || 'Conditions unavailable'),
+        h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
+      ),
+      h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text)))),
+    summary ? h('p', { cls: 'summary' }, summary) : null);
+
+  const strip = h('div', { cls: 'strip', role: 'list' }, hours.slice(0, 12).map((p, i) =>
+    h('div', { cls: 'slot', role: 'listitem' },
+      h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('b', null, deg(p.temp)), h('span', { cls: 'pop' }, p.pop >= 5 ? `${p.pop}%` : '\u00a0'))));
+
+  const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
+    const p = d.day ?? d.night!;
+    const pop = Math.max(d.day?.pop ?? 0, d.night?.pop ?? 0);
+    return h('div', { cls: 'slot', role: 'listitem' },
+      h('span', { cls: 'dim' }, d.day ? dayName(d.t, t, tz).replace('Tomorrow', 'Tmrw') : 'Tonight'), svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+      h('b', null, d.day ? deg(d.day.temp) : '--'), h('span', { cls: 'dim' }, d.night ? deg(d.night.temp) : '--'), h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : '\u00a0'));
+  }));
+
+  const facts: [string, string][] = [];
+  if (now) {
+    facts.push(['Feels like', deg(now.feels)]);
+    if (now.wind !== null) facts.push(['Wind', now.wind < 1 ? 'Calm' : `${now.dir} ${Math.round(now.wind)} mph`.trim()]);
+    if (now.gust !== null) facts.push(['Gusts', `${Math.round(now.gust)} mph`]);
+    if (now.hum !== null) facts.push(['Humidity', `${Math.round(now.hum)}%`]);
+    if (now.dew !== null) facts.push(['Dew point', deg(now.dew)]);
+    if (now.pressure !== null) facts.push(['Pressure', `${now.pressure.toFixed(2)} in`]);
+    if (now.vis !== null) facts.push(['Visibility', `${now.vis >= 9.9 ? '10+' : now.vis.toFixed(1)} mi`]);
+  }
+  if (sun) facts.push(['Sunrise', clock(sun.rise, tz)], ['Sunset', clock(sun.set, tz)]);
+
+  const lv = air?.aqi != null ? levelOf(air.aqi) : null;
+  const tomorrow = air ? airDays(air.hours, tz).find((d) => dayName(d.t, t, tz) === 'Tomorrow') : undefined;
+
+  const preview = card('Radar', h('div', { cls: 'preview-box' }, radarSlot, h('button', { cls: 'cover', 'aria-label': 'Open radar', onclick: () => go('radar') }, h('span', { cls: 'pill' }, 'Open radar', svg(UI.right)))));
+
+  return h('div', { cls: `view today ${sky}` },
+    hero,
+    wx.alerts.length ? h('div', { cls: 'alerts' }, wx.alerts.slice(0, 3).map((a) => alertRow(a, tz, wx.alerts)), wx.alerts.length > 3 ? h('p', { cls: 'fine' }, `Tap to see all ${wx.alerts.length} alerts.`) : null) : null,
+    hours.length ? card('Next few hours', strip, more('Full hourly forecast', () => go('hourly'))) : null,
+    preview,
+    days.length ? card('Coming days', week, more('Full daily forecast', () => go('daily'))) : null,
+    lv && air
+      ? card('Air quality', h('div', { cls: 'air-mini' }, h('span', { cls: 'aqi', style: `--c:${lv.color}` }, String(Math.round(air.aqi!))), h('div', null, h('b', null, lv.name), h('small', null, tomorrow ? `Tomorrow peaks near ${Math.round(tomorrow.peak.aqi)} (${levelOf(tomorrow.peak.aqi).name.toLowerCase()})` : 'Estimated for your area'))), more('Past week and forecast', () => go('air')))
+      : airFailed ? card('Air quality', h('p', { cls: 'fine' }, 'Air quality is unavailable right now.')) : null,
+    facts.length ? card(`Right now in ${city.name}`, h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+      now ? h('p', { cls: 'fine' }, now.estimated ? 'No nearby station has reported lately, so these come from the forecast.' : `Measured at ${now.station}, ${ago(now.t)}${t - now.t > 1.5 * HOUR ? ' (older than usual)' : ''}.`) : null) : null);
+}

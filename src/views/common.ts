@@ -1,0 +1,44 @@
+import { h, svg } from '../dom';
+import { UI } from '../icons';
+import type { Alert } from '../nws';
+import { alertColor } from '../radar/alerts';
+import { openSheet } from '../sheet';
+import { clock, dayName } from '../time';
+
+export const deg = (v: number): string => `${Math.round(v)}°`;
+export const card = (title: string, ...kids: (Node | null)[]): HTMLElement =>
+  h('section', { cls: 'card' }, h('h2', null, title), kids);
+export const more = (label: string, go: () => void): HTMLElement => h('button', { cls: 'more', onclick: go }, label, svg(UI.right));
+
+export const skeleton = (): HTMLElement => h('div', { cls: 'skeleton', role: 'status', 'aria-label': 'Loading' }, h('div', { cls: 'sk tall' }), h('div', { cls: 'sk' }), h('div', { cls: 'sk' }));
+
+export function problem(msg: string, retry: () => void): HTMLElement {
+  return h('div', { cls: 'problem' }, h('p', null, msg), h('button', { cls: 'btn', onclick: retry }, 'Try again'));
+}
+
+const until = (a: Alert, tz: string): string => `Until ${clock(a.ends, tz)} ${dayName(a.ends, Date.now(), tz).replace('Today', 'today').replace('Tomorrow', 'tomorrow')}`;
+
+export function alertRow(a: Alert, tz: string, list: Alert[]): HTMLElement {
+  return h('button', { cls: 'alert-row', style: `--c:${alertColor(a.event)}`, onclick: () => showAlerts(list, tz, a.id) },
+    svg(UI.warn), h('span', null, h('b', null, a.event), h('small', null, until(a, tz))), svg(UI.right));
+}
+
+/** weather.gov hard-wraps its text at 69 columns. Joining those lines lets it flow on a phone. */
+const paragraphs = (s: string): HTMLElement[] =>
+  s.split(/\n\s*\n|\n(?=\s*[-*] )/).map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/^\s*\*\s*/, '').replace(/^\s*-\s+/, '• ').trim()).filter(Boolean).map((p) => {
+    // "WHAT...Flooding is possible" reads better as "What: Flooding is possible".
+    const m = /^([A-Z][A-Z /]{2,40})\.\.\.\s*(.*)$/s.exec(p);
+    return m ? h('p', null, h('b', null, `${m[1]![0]}${m[1]!.slice(1).toLowerCase()}: `), m[2]!) : h('p', null, p);
+  });
+
+export function showAlerts(list: Alert[], tz: string, first?: string): void {
+  const sorted = first ? [...list].sort((a, b) => Number(b.id === first) - Number(a.id === first)) : list;
+  openSheet(sorted.length > 1 ? `${sorted.length} active alerts` : 'Active alert', sorted.map((a, i) =>
+    h('details', { cls: 'alert-card', style: `--c:${alertColor(a.event)}`, open: i === 0 },
+      h('summary', null, svg(UI.warn), h('span', null, h('b', null, a.event), h('small', null, until(a, tz)))),
+      h('div', { cls: 'alert-text' },
+        paragraphs(a.desc),
+        a.instruction ? h('div', { cls: 'todo' }, h('h3', null, 'What to do'), paragraphs(a.instruction)) : null,
+        h('p', { cls: 'fine' }, `Areas: ${a.area}`),
+        h('p', { cls: 'fine' }, `Issued by ${a.sender}`)))));
+}

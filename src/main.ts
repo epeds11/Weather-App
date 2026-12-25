@@ -1,0 +1,200 @@
+import './styles.css';
+import { cachedAir, loadAir, type Air } from './air';
+import { h, svg } from './dom';
+import { UI } from './icons';
+import { cachedWeather, loadWeather, type Weather } from './nws';
+import type { RadarMap } from './radar/map';
+import { Store, type City } from './store';
+import { MIN, ago } from './time';
+import { openAbout } from './views/about';
+import { airView } from './views/air';
+import { openCities, searchBox } from './views/cities';
+import { problem, skeleton } from './views/common';
+import { dailyView, hourlyView } from './views/forecast';
+import { installSteps, isInstalled, type Platform } from './views/install';
+import type { RadarView } from './views/radar';
+import { todayView } from './views/today';
+
+const TABS = ['today', 'daily', 'hourly', 'radar', 'air'] as const;
+type Tab = (typeof TABS)[number];
+const NAMES: Record<Tab, string> = { today: 'Today', daily: 'Daily', hourly: 'Hourly', radar: 'Radar', air: 'Air' };
+
+const platform = (document.documentElement.dataset.platform ?? 'android') as Platform;
+const store = new Store();
+const app = document.getElementById('app')!;
+const fromHash = (): Tab => TABS.find((t) => t === location.hash.slice(1)) ?? 'today';
+
+let tab: Tab = fromHash();
+let wx: Weather | null = null;
+let air: Air | null = null;
+let wxError = '';
+let airError = false;
+let failed: string[] = [];
+let radar: RadarMap | null = null;
+let radarView: RadarView | null = null;
+let radarError = false;
+let radarStarting = false;
+let radarAt = 0;
+let shownCity = '';
+const radarSlot = h('div', { cls: 'radar-slot mini' }, h('p', { cls: 'slot-note' }, 'Loading radar…'));
+
+const cityBtn = h('button', { cls: 'city-btn', onclick: () => openCities(store) });
+const status = h('button', { cls: 'status', onclick: () => void refresh(true) });
+const banner = h('div', { cls: 'banner', role: 'status' });
+const main = h('main', { id: 'main' });
+const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
+  h('button', { 'data-tab': t, onclick: () => go(t) }, svg(UI[t]), h('span', null, NAMES[t]))));
+
+function go(t: string): void {
+  const same = tab === t;
+  tab = t as Tab;
+  history.replaceState(history.state, '', `#${t}`);
+  if (same && t !== 'radar') { main.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  render();
+  main.scrollTop = 0;
+}
+
+function welcome(): void {
+  const inst = isInstalled();
+  const find = h('section', { cls: 'install' }, h('h3', null, inst ? 'Add your first city' : 'Or try it in the browser'), searchBox(store, () => {}));
+  app.className = 'welcome';
+  app.replaceChildren(h('div', { cls: 'welcome-in' },
+    h('img', { src: '../icons/icon-192.png', alt: '', width: '84', height: '84' }),
+    h('h1', null, 'The Weather'), h('p', null, 'Radar, forecasts, warnings and air quality for the cities you choose.'),
+    inst ? null : installSteps(platform), find,
+    h('p', { cls: 'fine' }, 'This app cannot send alerts when it is closed. Keep emergency alerts turned on in your phone settings.')));
+}
+
+function render(): void {
+  const city = store.active;
+  if (!city) { shownCity = ''; if (radar) radar.player.pause(); welcome(); return; }
+  if (!tabs.isConnected) {
+    app.className = '';
+    app.replaceChildren(h('header', { cls: 'top' }, cityBtn, h('div', { cls: 'top-right' }, status, h('button', { cls: 'icon-btn', 'aria-label': 'About this app', onclick: () => openAbout(platform, isInstalled()) }, svg(UI.info)))), banner, main, tabs);
+  }
+  cityBtn.replaceChildren(svg(UI.pin), h('span', null, `${city.name}, ${city.state}`), svg(UI.down));
+  cityBtn.setAttribute('aria-label', `${city.name}, ${city.state}. Change city`);
+  for (const b of tabs.children) { const on = (b as HTMLElement).dataset.tab === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  app.dataset.tab = tab;
+
+  const y = main.scrollTop;
+  if (tab !== 'radar' && radar?.player.playing) radar.player.pause();
+  const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
+  switch (tab) {
+    case 'today':
+      main.replaceChildren(wx ? todayView({ city, wx, air, airFailed: airError, go, radarSlot }) : wait());
+      if (wx) placeRadar(radarSlot, false);
+      break;
+    case 'hourly': main.replaceChildren(wx?.hourly.length ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'daily': main.replaceChildren(wx?.daily.length ? dailyView(city, wx) : wx ? problem('The 7-day forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
+    case 'air': main.replaceChildren(air ? airView(city, air) : airError ? problem(navigator.onLine ? 'Air quality is not responding right now.' : 'You are offline, and no air quality is saved for this city yet.', () => void refresh(true)) : skeleton()); break;
+    case 'radar':
+      if (radarView) {
+        if (main.firstElementChild !== radarView.el) main.replaceChildren(radarView.el);
+        radarView.conditions(city, wx);
+        placeRadar(radarView.slot, true);
+      } else main.replaceChildren(radarError ? problem(navigator.onLine ? 'The map could not be loaded.' : 'You are offline. Radar needs a connection.', () => { radarError = false; render(); }) : skeleton());
+      void startRadar();
+      break;
+  }
+  main.scrollTop = y;
+  chrome();
+}
+
+function placeRadar(slot: HTMLElement, full: boolean): void {
+  if (radar && slot.isConnected) {
+    radar.mount(slot, full, radarView?.covered);
+    radarView?.update();
+  } else if (!full) {
+    slot.firstElementChild!.textContent = radarError ? 'Radar is unavailable right now.' : 'Loading radar…';
+    void startRadar();
+  }
+}
+
+/** The map code is large, so it loads after the forecast is already on screen. */
+async function startRadar(): Promise<void> {
+  const city = store.active;
+  if (radar || radarStarting || radarError || !city) return;
+  radarStarting = true;
+  try {
+    const [{ RadarMap }, { RadarView }] = await Promise.all([import('./radar/map'), import('./views/radar')]);
+    const r = new RadarMap();
+    // The map needs a sized element on the page before it can start.
+    const hold = h('div', { cls: 'radar-hold' }, r.host);
+    document.body.append(hold);
+    try { await r.init(city); } finally { hold.remove(); }
+    radar = r;
+    radarView = new RadarView(r, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => void r.refresh());
+    r.onState = () => radarView!.update();
+    radarAt = Date.now();
+    if (store.active) r.setCity(store.active);
+  } catch (e) {
+    console.warn('Radar failed to start', e);
+    radarError = true;
+  }
+  radarStarting = false;
+  if (tab === 'radar' || tab === 'today') render();
+}
+
+function chrome(): void {
+  const t = wx?.updated;
+  status.textContent = loading ? 'Updating…' : t ? `Updated ${ago(t)}` : '';
+  status.setAttribute('aria-label', `${status.textContent}. Refresh now`);
+  const stale = t ? Date.now() - t > 45 * MIN : false;
+  let msg = '';
+  if (!navigator.onLine) msg = wx ? `You are offline. Showing what was saved ${ago(wx.updated)}.` : 'You are offline.';
+  else if (wx && wxError) msg = `Weather updates are failing. Showing what was saved ${ago(wx.updated)}.`;
+  else if (failed.includes('warnings')) msg = 'Warnings could not be checked. They may be out of date.';
+  else if (failed.length) msg = `Could not update the ${failed.join(' or ')}.`;
+  else if (store.saveFailed) msg = 'This browser is blocking storage, so your cities will not be saved.';
+  else if (stale && !loading) msg = `This forecast is from ${ago(t!)}.`;
+  if (banner.textContent !== msg) banner.textContent = msg;
+  banner.classList.toggle('show', !!msg);
+}
+
+let loading = false;
+let seq = 0;
+async function refresh(force = false): Promise<void> {
+  const city = store.active;
+  if (!city) return;
+  const now = Date.now();
+  const n = ++seq;
+  if (radar && (force || now - radarAt > 4.5 * MIN)) { radarAt = now; void radar.refresh(); }
+  if (force) radarError = false;
+  const needWx = force || !wx || !!wxError || failed.length > 0 || now - wx.updated > 9.5 * MIN;
+  const needAir = force || !air || now - air.updated > 55 * MIN;
+  if (!needWx && !needAir) { chrome(); return; }
+  loading = true;
+  chrome();
+  const mine = () => n === seq && store.active?.id === city.id;
+  await Promise.all([
+    needWx ? loadWeather(city).then((r) => { if (mine()) { wx = r.data; failed = r.failed; wxError = ''; } }, () => { if (mine()) { failed = []; wxError = navigator.onLine ? 'The National Weather Service is not responding right now.' : 'You are offline, and nothing is saved for this city yet.'; } }) : null,
+    needAir ? loadAir(city).then((a) => { if (mine()) { air = a; airError = false; } }, () => { if (mine()) airError = true; }) : null,
+  ]);
+  if (!mine()) return;
+  loading = false;
+  render();
+}
+
+function cityChanged(): void {
+  const city: City | null = store.active;
+  if (city && city.id !== shownCity) {
+    shownCity = city.id;
+    wx = cachedWeather(city); air = cachedAir(city);
+    wxError = ''; airError = false; failed = [];
+    radar?.setCity(city);
+    render();
+    void refresh();
+  } else render();
+}
+store.subscribe(cityChanged);
+
+// Stay current while open, and catch up right away when the phone wakes or reconnects.
+setInterval(() => { if (!document.hidden) { chrome(); void refresh(); } }, MIN);
+document.addEventListener('visibilitychange', () => { if (document.hidden) radar?.player.pause(); else { chrome(); void refresh(); } });
+addEventListener('online', () => void refresh(true));
+addEventListener('offline', () => { chrome(); radarView?.update(); });
+addEventListener('hashchange', () => { if (fromHash() !== tab) { tab = fromHash(); render(); } });
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => undefined);
+cityChanged();

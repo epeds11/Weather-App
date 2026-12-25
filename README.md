@@ -1,2 +1,51 @@
-# Weather-App
-A better weather app
+# The Weather
+
+A radar and forecast app for US cities, made for phones. No account, no server, no tracking.
+
+| Phone | Link |
+|---|---|
+| iPhone | https://epeds11.github.io/Weather-App/iphone/ |
+| Android | https://epeds11.github.io/Weather-App/android/ |
+
+Both links run the same app. Only the install steps differ. On iPhone, add your cities **after** adding the app to the Home Screen, because the installed app keeps its own list.
+
+## What it does
+
+- **Today:** current conditions, a one-sentence rain or snow summary, warnings, and a radar preview
+- **Daily:** 7-day forecast
+- **Hourly:** about 6 days, hour by hour
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap
+- **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
+
+## Limits
+
+- It cannot alert you when it is closed. Keep emergency alerts turned on in your phone settings.
+- Forecast radar shows the general pattern, not exact storm positions.
+- Radar covers the lower 48 states.
+- Air quality numbers are model estimates for a wide area and can miss local smoke.
+
+Your cities are stored only on your phone. They are never in this repository.
+
+## Publishing
+
+One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. After that, every change merged to `main` is tested and published automatically.
+
+## Working on it
+
+```
+npm install
+npm run dev      # then open /android/ or /iphone/
+npm test
+npm run build
+```
+
+`tools/icons.cjs` redraws the app icons from `tools/icon.svg`.
+
+## Data
+
+- [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/): radar mosaics and HRRR model images
+- [National Weather Service](https://www.weather.gov/) / NOAA: forecasts, conditions, warnings, HRRR
+- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use): city search and air quality, using CAMS and GeoNames data
+- [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+A personal project, not affiliated with any of these organizations or any weather company.

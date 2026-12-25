@@ -1,0 +1,23 @@
+export class HttpError extends Error {
+  constructor(public status: number, url: string) { super(`HTTP ${status} from ${new URL(url).host}`); }
+}
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** GET JSON with a timeout. Server errors and dropped connections are retried twice. */
+export async function getJson<T>(url: string, opts: { timeout?: number; cache?: RequestCache } = {}): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), opts.timeout ?? 15_000);
+    try {
+      const r = await fetch(url, { signal: ctl.signal, cache: opts.cache });
+      if (!r.ok) throw new HttpError(r.status, url);
+      return (await r.json()) as T;
+    } catch (e) {
+      const permanent = e instanceof HttpError && e.status < 500 && e.status !== 429;
+      if (permanent || attempt >= 2 || !navigator.onLine) throw e;
+      await sleep(700 * (attempt + 1));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}

@@ -1,0 +1,93 @@
+import { MIN } from '../time';
+import type { RadarLayer } from './layer';
+import type { RadarLoader } from './loader';
+import { bracket } from './timeline';
+
+const SPEED = (70 * MIN) / 1000; // forecast time per real millisecond: the whole loop takes about 16 seconds
+const END_PAUSE = 1300;
+
+/** Moves the playhead and keeps the right pair of frames on screen. */
+export class Player {
+  t: number;
+  playing = false;
+  /** True while the playhead should stay at the newest radar as time passes. */
+  live = true;
+  onTick: () => void = () => {};
+  private raf = 0;
+  private last = 0;
+  private hold = 0;
+  private drawn = '';
+
+  constructor(private loader: RadarLoader, private layer: RadarLayer) { this.t = loader.timeline.latest; }
+
+  toggle(): void { if (this.playing) this.pause(); else this.play(); }
+  play(): void {
+    if (this.playing) return;
+    this.playing = true; this.live = false; this.last = 0;
+    if (this.t >= this.range()[1] - MIN) this.t = this.range()[0];
+    this.raf = requestAnimationFrame(this.step);
+    this.onTick();
+  }
+  pause(): void { this.playing = false; cancelAnimationFrame(this.raf); this.draw(); this.onTick(); }
+  seek(t: number): void {
+    const { start, end } = this.loader.timeline;
+    this.t = Math.min(end, Math.max(start, t));
+    this.live = false;
+    this.hold = 0;
+    this.draw();
+    this.onTick();
+  }
+  goLive(): void { this.live = true; this.t = this.loader.timeline.latest; this.pause(); }
+
+  /** Playback stays inside what has loaded, so it never runs on over a frozen picture. */
+  private range(): [number, number] {
+    const r = this.loader.readyFrames();
+    const { start, end } = this.loader.timeline;
+    return r.length ? [Math.max(start, r[0]!.t), Math.min(end, r[r.length - 1]!.t)] : [start, end];
+  }
+
+  private step = (ms: number): void => {
+    if (!this.playing) return;
+    const dt = this.last ? Math.min(60, ms - this.last) : 0;
+    this.last = ms;
+    if (this.hold > 0) {
+      this.hold -= dt;
+      if (this.hold <= 0) this.t = this.range()[0];
+    }
+    if (this.hold <= 0 && this.draw()) {
+      // Ease through "now", where radar hands over to the model, so the change reads as a slow fade.
+      const d = this.t - this.loader.timeline.latest;
+      const slow = d > -10 * MIN && d < 25 * MIN ? 0.4 : 1;
+      this.t += dt * SPEED * slow;
+      const end = this.range()[1];
+      if (this.t >= end) { this.t = end; this.hold = END_PAUSE; }
+    }
+    this.onTick();
+    this.raf = requestAnimationFrame(this.step);
+  };
+
+  /** Shows the frames around the playhead. Returns false while they are still being decoded. */
+  draw(): boolean {
+    const ready = this.loader.readyFrames();
+    const br = bracket(ready, this.t);
+    if (!br) return false;
+    const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
+    const i = ready.indexOf(br.b);
+    if (this.playing) for (const f of ready.slice(i + 1, i + 4)) void this.loader.image(f);
+    if (a && b) {
+      const key = `${br.a.t}|${br.b.t}|${br.mix.toFixed(3)}`;
+      const shown = this.layer.shown;
+      if (key !== this.drawn || shown[0] !== a || shown[1] !== b) this.layer.show(a, b, br.mix);
+      this.drawn = key;
+      return true;
+    }
+    void Promise.all([this.loader.image(br.a), this.loader.image(br.b)]).then(([x, y]) => { if (x && y && !this.playing) this.draw(); });
+    return false;
+  }
+
+  /** True when no loaded frame is near the playhead. */
+  get waiting(): boolean {
+    const br = bracket(this.loader.readyFrames(), this.t);
+    return !br || Math.min(Math.abs(br.a.t - this.t), Math.abs(br.b.t - this.t)) > 60 * MIN;
+  }
+}

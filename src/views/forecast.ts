@@ -1,0 +1,73 @@
+import { h, svg } from '../dom';
+import { UI, weatherIcon } from '../icons';
+import { isOvernight, pairDays, type Hourly, type Period, type Weather } from '../nws';
+import type { City } from '../store';
+import { ago, dayKey, dayName, hourLabel, longDate, zoneName } from '../time';
+import { deg } from './common';
+
+function zoneNote(city: City, t: number): HTMLElement | null {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return dayKey(t, mine) + hourLabel(t, mine) === dayKey(t, city.tz) + hourLabel(t, city.tz) ? null : h('p', { cls: 'fine center' }, `Times are local to ${city.name} (${zoneName(t, city.tz)}).`);
+}
+const issued = (wx: Weather): HTMLElement | null => (wx.issued ? h('p', { cls: 'fine center' }, `National Weather Service forecast, issued ${ago(wx.issued)}.`) : null);
+
+const openHours = new Set<number>();
+let hoursShown = 48;
+
+export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLElement {
+  const t = Date.now();
+  const hours = wx.hourly.filter((p) => p.end > t);
+  const shown = hours.slice(0, hoursShown);
+  const groups = new Map<string, Hourly[]>();
+  for (const p of shown) { const k = dayKey(p.t, city.tz); const g = groups.get(k); if (g) g.push(p); else groups.set(k, [p]); }
+  const row = (p: Hourly): HTMLElement => {
+    const facts: [string, string][] = [['Chance of rain or snow', `${p.pop}%`], ['Wind', `${p.dir} ${p.wind}`]];
+    if (p.hum !== null) facts.push(['Humidity', `${Math.round(p.hum)}%`]);
+    if (p.dew !== null) facts.push(['Dew point', deg(p.dew)]);
+    return h('details', { cls: 'row', open: openHours.has(p.t), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openHours.add(p.t); else openHours.delete(p.t); } },
+      h('summary', null,
+        h('span', { cls: 'when' }, p === hours[0] ? 'Now' : hourLabel(p.t, city.tz)),
+        svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+        h('b', { cls: 'num' }, deg(p.temp)),
+        h('span', { cls: 'chance' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
+        h('span', { cls: 'wind' }, `${p.dir} ${p.wind.replace(' mph', '')}`, h('small', null, ' mph')),
+        svg(UI.down, 'chev')),
+      h('div', { cls: 'row-more' }, h('p', null, p.text), h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))));
+  };
+  return h('div', { cls: 'view plain' },
+    h('h1', null, 'Hourly'), zoneNote(city, t),
+    [...groups.values()].map((g) => h('section', { cls: 'card list' }, h('h2', null, `${dayName(g[0]!.t, t, city.tz)}, ${longDate(g[0]!.t, city.tz).replace(/^\w+, /, '')}`), g.map(row))),
+    hours.length > hoursShown ? h('button', { cls: 'btn wide', onclick: () => { hoursShown += 48; rerender(); } }, 'Show 48 more hours') : null,
+    issued(wx));
+}
+
+const openDays = new Set<string>();
+
+export function dailyView(city: City, wx: Weather): HTMLElement {
+  const t = Date.now();
+  const days = pairDays(wx.daily.filter((p) => p.end > t));
+  const temps = days.flatMap((d) => [d.day?.temp, d.night?.temp]).filter((v): v is number => v !== undefined);
+  const lo = Math.min(...temps), span = Math.max(1, Math.max(...temps) - lo);
+  const part = (label: string, p: Period | null) => p && h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+    h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, p.detail || p.text), h('p', { cls: 'fine' }, `${p.pop}% chance of rain or snow  •  Wind ${p.dir} ${p.wind}`)));
+  return h('div', { cls: 'view plain' },
+    h('h1', null, '7-day forecast'), zoneNote(city, t),
+    h('section', { cls: 'card list' }, days.map((d, i) => {
+      const p = d.day ?? d.night!;
+      const pop = Math.max(d.day?.pop ?? 0, d.night?.pop ?? 0);
+      const a = d.night?.temp ?? d.day!.temp, b = d.day?.temp ?? d.night!.temp;
+      const l = Math.min(a, b), r = Math.max(a, b);
+      const key = `${city.id}:${dayKey(d.t, city.tz)}`;
+      return h('details', { cls: 'row day', open: openDays.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) openDays.add(key); else openDays.delete(key); } },
+        h('summary', null,
+          h('span', { cls: 'when' }, i === 0 && !d.day ? (isOvernight(days, city.tz) ? 'Overnight' : 'Tonight') : dayName(d.t, t, city.tz), h('small', null, longDate(d.t, city.tz).replace(/^\w+, /, ''))),
+          svg(weatherIcon(p.icon, p.day, p.text), 'w'),
+          h('span', { cls: 'pop' }, pop >= 5 ? `${pop}%` : ''),
+          h('span', { cls: 'num dim' }, d.night ? deg(d.night.temp) : '--'),
+          h('span', { cls: 'range' }, h('i', { style: `left:${((l - lo) / span) * 100}%;right:${100 - ((r - lo) / span) * 100}%` })),
+          h('b', { cls: 'num' }, d.day ? deg(d.day.temp) : '--'),
+          svg(UI.down, 'chev')),
+        h('div', { cls: 'row-more' }, part('Day', d.day), part('Night', d.night)));
+    })),
+    issued(wx));
+}
