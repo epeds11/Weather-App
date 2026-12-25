@@ -17,7 +17,7 @@ export function openAbout(platform: Platform, installed: boolean): void {
     h('h3', null, 'Warnings'),
     h('p', null, 'The Today tab lists every active alert for your saved place, then any others in the same county, marked with how far away they are.'),
     h('h3', null, 'Past weather'),
-    h('p', null, 'The History tab covers the past 30 days. Rain is measured at the nearest reliable rain gauge within 10 miles, with an estimate from radar and gauges on days without one. Snow is measured by hand by nearby observers, and ice comes from airport sensors. The figures are early ones and can be corrected later.'),
+    h('p', null, 'The History tab covers the past 30 days. Rain is measured at a reliable rain gauge when there is one within 3 miles. Otherwise it is estimated from radar and gauges, which is usually closer to the truth than a gauge farther away. Snow is measured by hand by nearby observers, and ice comes from airport sensors. The figures are early ones and can be corrected later.'),
     h('h3', null, 'Cities and zip codes'),
     h('p', null, 'The National Weather Service forecasts in squares about 1.5 miles wide. A zip code picks the square nearest that zip, which helps most in big cities, hills and near the coast. Current conditions still come from the nearest weather station, and air quality covers a much wider area.'),
     h('h3', null, 'Your privacy'),

@@ -1,5 +1,5 @@
 import { h, svg } from '../dom';
-import { inches, total, type HistDay, type History, type Place } from '../history';
+import { GAUGE_MILES, inches, total, type HistDay, type History, type Place } from '../history';
 import { UI, weatherIcon } from '../icons';
 import type { City } from '../store';
 import { ago, longDate, weekday } from '../time';
@@ -47,7 +47,7 @@ export function historyView(city: City, x: History): HTMLElement {
     const usual = counted.length > span * 0.8 ? counted.reduce((a, d) => a + d.usualWater!, 0) : null;
     const guessed = days.filter((d) => d.water !== null && !d.gauge).length;
     const main = x.rainFrom[0] && commonest(days);
-    const how = x.partial || !x.gridded ? '' : main ? `Measured at rain gauges, mostly one ${away(main)}.${guessed ? ` ${guessed} ${guessed === 1 ? 'day has' : 'days have'} no gauge report and ${guessed === 1 ? 'is' : 'are'} estimated.` : ''}` : guessed ? (x.failed.includes('rain gauge and snow') ? 'Estimated from radar.' : 'Estimated from radar, since no reliable rain gauge nearby is reporting.') : '';
+    const how = x.partial || !x.gridded ? '' : main ? `Measured at rain gauges, mostly one ${away(main)}.${guessed ? ` ${guessed} ${guessed === 1 ? 'day has' : 'days have'} no gauge report and ${guessed === 1 ? 'is' : 'are'} estimated.` : ''}` : guessed ? (x.failed.includes('rain gauge and snow') ? 'Estimated from radar.' : `Estimated from radar, since no reliable rain gauge within ${GAUGE_MILES} miles is reporting.`) : '';
     const all = (n: number): boolean => n === days.length;
     const stat = (name: string, t: { sum: number; missing: number; trace: boolean }, places: 1 | 2, none: string): HTMLElement =>
       h('div', null, h('span', null, name), h('b', null, all(t.missing) ? none : t.trace ? 'Trace' : t.sum ? t.sum.toFixed(places) : '0', all(t.missing) || t.trace ? null : h('small', null, ' in')));
@@ -87,7 +87,7 @@ export function historyView(city: City, x: History): HTMLElement {
       h('section', { cls: 'card list' }, [...days].reverse().map(row)),
       x.partial ? null : card('Where these numbers come from', h('ul', { cls: 'credits' },
         h('li', null, x.gridded ? `Temperature: worked out for ${city.zip ? 'your zip code' : 'the city center'} from nearby weather stations.` : x.waterFrom ? `Rain and temperature: measured at ${x.waterFrom.name}, ${away(x.waterFrom)}, with rain from a nearby observer when there is one.` : 'Rain and temperature: unavailable.'),
-        x.gridded ? h('li', null, `Rain: ${x.rainFrom.length ? `measured at ${x.rainFrom.length === 1 ? 'a rain gauge' : `${x.rainFrom.length} rain gauges, the nearest`} ${away(x.rainFrom[0]!)}. Showers can miss a gauge and still hit you, or the other way around. ` : ''}Days with no reliable gauge within 10 miles use an estimate from radar and gauges, marked "est."`) : null,
+        x.gridded ? h('li', null, x.rainFrom.length ? `Rain: measured at ${x.rainFrom.length === 1 ? 'a rain gauge' : `${x.rainFrom.length} rain gauges, the nearest`} ${away(x.rainFrom[0]!)}. Days with no report from a reliable gauge within ${GAUGE_MILES} miles use an estimate for this spot from radar and gauges, marked "est."` : `Rain: estimated for this spot from radar and gauges. No reliable gauge within ${GAUGE_MILES} miles is reporting, and radar is usually closer to the truth than a gauge farther away.`) : null,
         h('li', null, x.snowFrom.length ? `Snow: measured by hand by ${x.snowFrom.length === 1 ? 'an observer' : `${x.snowFrom.length} observers`}, the nearest ${away(x.snowFrom[0]!)}${x.snowFrom.length > 1 ? ` and the farthest ${away(x.snowFrom[x.snowFrom.length - 1]!)}` : ''}. Most measure around 7 AM, so amounts are matched to the day most of it fell, which can be off by one. Sleet counts as snow.` : 'Snow: no observer nearby is reporting.'),
         h('li', null, x.airport ? `Ice: freezing rain buildup from airport sensors, the nearest ${away(x.airport)}. Not every airport has one, so light icing can be missed. It counts only on days with freezing rain.` : 'Ice: no airport nearby is reporting.')),
         h('p', { cls: 'fine' }, `Early figures that can be corrected later. Collected by the Iowa Environmental Mesonet, with rain and snow from CoCoRaHS volunteers, National Weather Service observers and airports. Updated ${ago(x.at)}.`)),
