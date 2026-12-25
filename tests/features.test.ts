@@ -483,6 +483,9 @@ describe('small things that must agree', () => {
     const h = hoursAhead(wx({ temp: 48.2, text: 'Light Rain', icon: '/day/rain' }), 1.5 * HOUR);
     expect(h.map((p) => [p.temp, p.text])).toEqual([[48.2, 'Light Rain'], [47, 'Sunny']]);
     expect(hoursAhead(wx({ temp: 48, text: '', icon: '' }), 1.5 * HOUR)[0]).toMatchObject({ temp: 48, text: 'Sunny', icon: '/day/few' });
+    expect(hoursAhead(wx({ temp: 48, wind: 12.4, dir: 'WNW' }), 1.5 * HOUR).map((p) => `${p.dir} ${p.wind}`)).toEqual(['WNW 12 mph', 'N 5 mph']);
+    expect(hoursAhead(wx({ temp: 48, wind: 0.6, dir: '' }), 1.5 * HOUR)[0]).toMatchObject({ wind: '0 mph', dir: '' });
+    expect(hoursAhead(wx({ temp: 48, wind: null, dir: '' }), 1.5 * HOUR)[0]).toMatchObject({ wind: '5 mph', dir: 'N' });
     expect(hoursAhead(wx(null), 1.5 * HOUR)[0]!.temp).toBe(46);
     expect(hoursAhead(wx({ temp: 48 }), 9 * HOUR)).toEqual([]);
   });

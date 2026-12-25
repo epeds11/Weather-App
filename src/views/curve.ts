@@ -7,6 +7,8 @@ import { gustIn, topSpeed, type Gust } from '../wind';
 import { deg } from './common';
 
 const W = 340, TOP = 26, BASE = 104, LEFT = 14, RIGHT = 14;
+/** A dark edge around a number keeps it readable where a line runs behind it. */
+const HALO = 'stroke="#14233c" stroke-width="4" stroke-linejoin="round" paint-order="stroke"';
 /** 48 hours, with both ends. */
 const HOURS = 49;
 const WIND_LINE = '#5fd0d8', GUST_LINE = '#ffc56b';
@@ -94,7 +96,7 @@ function tempChart(list: Hourly[], tz: string): Chart {
   const wide = list.length > 30 ? 4.5 : 8;
   const bars = wet ? list.map((p, i) => `<rect x="${(x(i) - wide / 2).toFixed(1)}" y="${(168 - high(p)).toFixed(1)}" width="${wide}" height="${high(p).toFixed(1)}" rx="2" fill="${p.pop >= 5 ? '#4db5ff' : '#2a3b5a'}"/>`).join('') : '';
   const peak = list.reduce((a, p, i) => (p.pop > list[a]!.pop ? i : a), 0);
-  const label = (i: number, up: boolean): string => `<text x="${(i ? clamp(x(i), 18, W - 18) : LEFT + 7).toFixed(1)}" y="${(y(temps[i]!) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" fill="#fff">${temps[i]!}°</text><circle cx="${x(i).toFixed(1)}" cy="${y(temps[i]!).toFixed(1)}" r="3.6" fill="#fff"/>`;
+  const label = (i: number, up: boolean): string => `<text x="${(i ? clamp(x(i), 18, W - 18) : LEFT + 7).toFixed(1)}" y="${(y(temps[i]!) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" ${HALO} fill="#fff">${temps[i]!}°</text><circle cx="${x(i).toFixed(1)}" cy="${y(temps[i]!).toFixed(1)}" r="3.6" fill="#fff"/>`;
   const art = svg(`<svg viewBox="0 0 ${W} ${tall}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(lo).toFixed(1)}" y2="${(y(hi) - 0.01).toFixed(2)}">${stops}</linearGradient><linearGradient id="cf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="${(BASE / tall).toFixed(2)}" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="cm"><rect width="${W}" height="${tall}" fill="url(#cf)"/></mask></defs>`
     + `<path d="${line}L${x(list.length - 1).toFixed(1)} ${BASE}L${LEFT} ${BASE}Z" fill="url(#cv)" mask="url(#cm)"/><path d="${line}" fill="none" stroke="url(#cv)" stroke-width="3" stroke-linecap="round"/>`
     + label(best, true) + (lo === hi ? '' : label(worst, false))
@@ -120,7 +122,7 @@ function windChart(list: Hourly[], gusts: Gust[], tz: string): Chart {
   const top = Math.max(...speeds), first = speeds.indexOf(top), after = speeds.findIndex((v, i) => i > first && v < top);
   const best = Math.floor((first + (after < 0 ? list.length : after)) / 2), peak = puffs.indexOf(Math.max(...puffs));
   // At the first hour the number moves aside, clear of the marker line.
-  const dot = (i: number, v: number, up: boolean, fill: string): string => `<text x="${(i ? clamp(x(i), 14, W - 14) : LEFT + 7).toFixed(1)}" y="${(y(v) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" fill="${fill}">${v}</text><circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.6" fill="${fill}"/>`;
+  const dot = (i: number, v: number, up: boolean, fill: string): string => `<text x="${(i ? clamp(x(i), 14, W - 14) : LEFT + 7).toFixed(1)}" y="${(y(v) + (up ? -9 : 18)).toFixed(1)}" text-anchor="${i ? 'middle' : 'start'}" font-size="14" font-weight="700" ${HALO} fill="${fill}">${v}</text><circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.6" fill="${fill}"/>`;
   const arrows = list.map((p, i) => {
     const from = COMPASS.indexOf(p.dir);
     return i % 4 || from < 0 || !speeds[i] ? '' : `<path transform="translate(${x(i).toFixed(1)} ${BASE + 39}) rotate(${from * 22.5 + 180})" d="M0 6V-5M-3.6-1.4 0-5.4 3.6-1.4" fill="none" stroke="#c6d9f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;

@@ -17,6 +17,13 @@ function zoneNote(city: City, t: number): HTMLElement | null {
   return dayKey(t, mine) + hourLabel(t, mine) === dayKey(t, city.tz) + hourLabel(t, city.tz) ? null : h('p', { cls: 'fine zone' }, `Times are local to ${city.name} (${zoneName(t, city.tz)}).`);
 }
 
+/** An hour's wind: "NW 15 mph", or "NW 15–25" where the speed is a range and needs the room. */
+function breeze({ wind, dir }: Hourly): HTMLElement {
+  if (!topSpeed(wind)) return h('span', { cls: 'wind' }, wind ? 'Calm' : '');
+  const speed = wind.replace(' mph', '').replace(' to ', '–');
+  return h('span', { cls: 'wind' }, windArrow(dir), `${dir} ${speed}`.trim(), speed.includes('–') ? null : h('small', null, ' mph'));
+}
+
 const openHours = new Set<number>();
 
 /** Opens one hour and closes the rest, for arriving from the Today tab. */
@@ -42,7 +49,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
         svg(weatherIcon(p.icon, p.day, p.text), 'w'),
         h('b', { cls: 'num' }, deg(p.temp)),
         h('span', { cls: p.pop >= 5 ? 'chance' : 'chance low' }, h('i', { style: `width:${p.pop}%` }), h('em', null, `${p.pop}%`)),
-        h('span', { cls: 'wind' }, topSpeed(p.wind) ? windArrow(p.dir) : null, `${p.dir} ${p.wind.replace(' mph', '')}`, h('small', null, ' mph')),
+        breeze(p),
         svg(UI.down, 'chev')),
       h('div', { cls: 'row-more' }, h('p', null, p.text), !facts.length ? null : h('dl', { cls: 'facts' }, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))));
   };
@@ -66,9 +73,9 @@ export function dailyView(city: City, wx: Weather, outlook: Outlook | null, outl
   const part = (label: string, p: Period | null) => {
     if (!p) return null;
     const { words, facts } = brief(p);
-    const said = facts.replace(' mph', '\u00a0mph').replace('gusts to ', 'gusts\u00a0to\u00a0'), wind = /^(.*\bWind )([NESW]{1,3} .*)$/.exec(said);
+    const said = facts.replace(' mph', '\u00a0mph').replace('gusts to ', 'gusts\u00a0to\u00a0'), wind = /^(.*\bWind )([NESW]{1,3})( .*)$/.exec(said);
     return h('div', { cls: 'part' }, svg(weatherIcon(p.icon, p.day, p.text), 'w'),
-      h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, words), facts ? h('p', { cls: 'fine' }, wind ? [wind[1]!, windArrow(p.dir), wind[2]!] : said) : null));
+      h('div', null, h('h3', null, `${label} ${deg(p.temp)}`), h('p', null, words), facts ? h('p', { cls: 'fine' }, wind ? [wind[1]!, h('span', { cls: 'nowrap' }, windArrow(p.dir), wind[2]!), wind[3]!] : said) : null));
   };
   return h('div', { cls: 'view plain' },
     h('h1', null, `${far > 0 ? 14 : 7}-day forecast`), zoneNote(city, t),

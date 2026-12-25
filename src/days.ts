@@ -38,7 +38,9 @@ export function forecastDays(wx: Weather, outlook: Outlook | null, now: number, 
 export function hoursAhead({ hourly, now }: Weather, t: number): Hourly[] {
   const [first, ...rest] = hourly.filter((p) => p.end > t);
   if (!first) return [];
-  return [now ? { ...first, temp: now.temp, text: now.text || first.text, icon: now.icon || first.icon } : first, ...rest];
+  if (!now) return [first, ...rest];
+  const wind = now.wind === null ? {} : { wind: `${now.wind < 1 ? 0 : Math.round(now.wind)} mph`, dir: now.dir };
+  return [{ ...first, temp: now.temp, text: now.text || first.text, icon: now.icon || first.icon, ...wind }, ...rest];
 }
 
 /** What a day still has in store: its picture, and the best chance of rain or snow. By evening that is the night's. */
