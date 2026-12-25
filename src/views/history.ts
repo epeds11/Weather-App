@@ -49,7 +49,7 @@ function tempChart(bars: TempBar[]): HTMLElement {
   const root = h('div');
   const draw = (sel: TempBar): void => {
     root.replaceChildren(
-      bars.some(({ t }) => t && usual(t)) ? h('p', { cls: 'key fine' }, h('i', { cls: 'heat' }), 'Low to high', h('i', { cls: 'band' }), 'Usual') : '',
+      bars.some(({ t }) => t && usual(t)) ? h('p', { cls: 'key fine' }, h('i', { cls: 'heat' }), 'Low to high', h('i', { cls: 'band' }), 'Usual high and low') : '',
       h('div', { cls: 'chart hist temps' },
         h('div', { cls: 'grid', 'aria-hidden': 'true' }, Array.from({ length: (top - bottom) / step + 1 }, (_, i) => bottom + i * step).map((v) => h('span', { style: `bottom:${at(v)}%` }, h('em', null, deg(v))))),
         h('div', { cls: 'cols' }, bars.map((b) => h('button', { cls: `col${b === sel ? ' on' : ''}`, disabled: !b.t, 'aria-pressed': String(b === sel), 'aria-label': b.t ? `${b.name}, high ${deg(b.t.high)}, low ${deg(b.t.low)}` : b.name, onclick: () => draw(b) },
@@ -57,7 +57,7 @@ function tempChart(bars: TempBar[]): HTMLElement {
             b.t ? h('i', { style: `${between(b.t.low, b.t.high)};background:linear-gradient(0deg,${tempStops(b.t.low, b.t.high).map(([p, c]) => `${c} ${Math.round(p * 100)}%`).join(',')})` }) : null),
           h('span', { cls: 'tick' }, b.tick))))),
       picked(sel.name, both(sel.t!.high, sel.t!.low)),
-      usual(sel.t!) ? h('p', { cls: 'fine center' }, `Usual ${usual(sel.t!)}`) : '');
+      usual(sel.t!) ? h('p', { cls: 'usual' }, 'Usual: ', h('b', null, usual(sel.t!))) : '');
   };
   draw(bars.filter((b) => b.t).at(-1)!);
   return root;

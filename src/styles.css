@@ -286,9 +286,11 @@ thead th { color: var(--dim); }
 .totals b { font-size: 26px; line-height: 1.2; white-space: nowrap; }
 .totals small { font-size: 14px; font-weight: 400; color: var(--dim); }
 .chart.temps .plot i { position: absolute; left: max(1px, calc(50% - 7px)); right: max(1px, calc(50% - 7px)); width: auto; border-radius: 4px; }
-.chart.temps .plot s { position: absolute; left: 0; right: 0; background: #2c3f63; }
+.chart.temps .plot s { position: absolute; left: 0; right: 0; background: #3a5284; border: solid #e6eefc; border-width: 2px 0; }
 .key .heat { background: linear-gradient(0deg, #4db5ff, #ffc93f); }
-.key .band { background: #2c3f63; margin-left: 12px; }
+.key .band { width: 18px; border-radius: 0; background: #3a5284; border: solid #e6eefc; border-width: 2px 0; margin-left: 12px; }
+.usual { color: #d4dff0; font-size: 15px; text-align: center; }
+.usual b { color: #fff; }
 .picked { color: var(--dim); font-size: 14px; text-align: center; text-wrap: balance; }
 .picked b { color: #fff; font-size: 20px; white-space: nowrap; }
 .chart-title { font-size: 14px; color: var(--dim); font-weight: 600; margin-top: 6px; }
