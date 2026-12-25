@@ -17,7 +17,7 @@ import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, t
 import { HOUR, MIN, dayKey } from '../src/time';
 import { sceneFor } from '../src/sky';
 import { falls } from '../src/amounts';
-import { goldenLight } from '../src/sky';
+import { goldenLight, topColor } from '../src/sky';
 import { moonLit, moonName, moonPhase, nextPhase } from '../src/moon';
 import { compared, comingUp } from '../src/coming';
 import { firstWords, rainSummary, brief } from '../src/summary';
@@ -405,6 +405,11 @@ describe('what is changing', () => {
     const M = 60_000, sun = { rise: 0, set: 600 * M };
     expect([goldenLight(300 * M, sun), goldenLight(-60 * M, sun), goldenLight(0, sun), goldenLight(600 * M, sun), goldenLight(0, null)]).toEqual([0, 0, 1, 1, 0]);
     expect(goldenLight(575 * M, sun)).toBeCloseTo(0.5, 1);
+  });
+  it('gives the phone the exact color of the top edge', () => {
+    expect(topColor('rgb(37, 133, 216)', 0, true)).toBe('rgb(23, 76, 126)');
+    expect(topColor('color(srgb 0.2 0.4 0.6)', 0, false)).toBe('rgb(51, 102, 153)');
+    expect(topColor('rgb(37, 133, 216)', 1, false)).toBe('rgb(56, 64, 124)');
   });
   it('knows the moon to within an hour', () => {
     const near = (from: string, p: number, real: string) => expect(Math.abs(nextPhase(Date.parse(from), p) - Date.parse(real))).toBeLessThan(HOUR);

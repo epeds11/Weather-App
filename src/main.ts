@@ -20,7 +20,7 @@ import { dailyView, hourlyView, openOnly } from './views/forecast';
 import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
 import type { RadarView } from './views/radar';
-import { showSky } from './sky';
+import { showSky, topColor } from './sky';
 import { skyNow, todayView } from './views/today';
 import { cachedYear, loadYear, yearIsCurrent, type Year } from './year';
 
@@ -81,9 +81,7 @@ function paintSky(city: City): void {
   backdrop.className = `backdrop ${sky && tab !== 'radar' ? sky.name : 'none'}${tab === 'today' ? '' : ' calm'}`;
   backdrop.style.setProperty('--gold', sky ? sky.gold.toFixed(2) : '0');
   if (sky && tab === 'today') { const c = showSky(sky.scene); if (!c.isConnected) backdrop.append(c); } else backdrop.replaceChildren();
-  // Android colors its status bar to match.
-  const rgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(getComputedStyle(backdrop).backgroundColor);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', rgb ? `rgb(${rgb.slice(1, 4).map((v) => Math.round(Number(v) * 255)).join(' ')})` : getComputedStyle(backdrop).backgroundColor);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', topColor(getComputedStyle(backdrop).backgroundColor, tab === 'radar' || !sky ? 0 : sky.gold * (tab === 'today' ? 1 : 0.4), tab === 'today' && !!sky));
 }
 const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
   h('button', { 'data-tab': t, onclick: () => go(t) }, svg(UI[t]), h('span', null, NAMES[t]))));

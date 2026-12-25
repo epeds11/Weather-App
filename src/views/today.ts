@@ -45,12 +45,14 @@ function fit(box: HTMLElement): HTMLElement {
       el.style.setProperty('--hw', `${width}px`);
       // On a busy day the words need the room. The temperature gets a little smaller, then the forecast sentence goes.
       const row = el.firstElementChild as HTMLElement;
-      const fits = (size: number): boolean => {
-        el.style.setProperty('--shrink', String(size));
+      const needs = (): number => {
         const all = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height);
-        return Math.max(...all.map((r) => r.bottom)) - Math.min(...all.map((r) => r.top)) <= height - parseFloat(getComputedStyle(row).paddingBottom);
+        return Math.max(...all.map((r) => r.bottom)) - Math.min(...all.map((r) => r.top)) + parseFloat(getComputedStyle(row).paddingBottom);
       };
-      if (height < 225 || [1, 0.92, 0.84, 0.76].some(fits)) continue;
+      const fits = (size: number): boolean => { el.style.setProperty('--shrink', String(size)); return needs() <= height; };
+      // With warnings and rain on screen as well, there may be no room left to give. Then the box grows instead of overlapping.
+      if (height < 225) { fits(1); const tall = Math.ceil(needs()); if (tall > height + 1) el.style.minHeight = `${Math.min(tall, 200)}px`; continue; }
+      if ([1, 0.92, 0.84, 0.76].some(fits)) continue;
       el.classList.remove('roomy');
       [1, 0.9, 0.8, 0.7, 0.6, 0.5].some(fits);
     }
@@ -93,10 +95,9 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
         h('div', { cls: /\S{12}/.test(text) ? 'phrase tight' : 'phrase' }, text || 'Conditions unavailable'),
         h('div', { cls: 'hilo' }, [hi !== undefined ? `Day ${deg(hi)}` : null, lo !== undefined ? `Night ${deg(lo)}` : null].filter(Boolean).join('  •  ')),
         now ? h('div', { cls: 'feels' }, `Feels like ${deg(now.feels)}`) : null,
-        versus ? h('div', { cls: `versus ${versus.diff > 0 ? 'warm' : 'cool'}` }, versus.text) : null,
       ),
-      wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
-        h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null,
+      versus || wind ? h('div', { cls: 'extras' }, versus ? h('div', { cls: `versus ${versus.diff > 0 ? 'warm' : 'cool'}` }, versus.text) : null, wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
+        h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null) : null,
       next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), expect) : null,
     ))),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : coming ? h('button', { cls: 'summary coming', onclick: () => go('daily') }, h('span', null, 'Next up: '), coming) : null));

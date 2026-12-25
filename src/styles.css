@@ -84,13 +84,15 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .backdrop::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--top) + 84px); background: linear-gradient(rgb(8 18 36 / .5), rgb(8 18 36 / .36) 55%, transparent); } /* keeps the header readable beside the sun */
 .backdrop.calm::after, .backdrop.none::after { display: none; }
 .backdrop.calm { background: color-mix(in srgb, var(--sky-a) 46%, var(--bg)) linear-gradient(180deg, color-mix(in srgb, var(--sky-a) 46%, var(--bg)), var(--bg) 62%); }
-.sky { position: absolute; left: 0; top: 0; width: 100%; height: max(300px, calc(100% - var(--tabs) - var(--bottom) - 130px)); pointer-events: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent); mask-image: linear-gradient(#000 calc(100% - 90px), transparent); }
+.sky { position: absolute; left: 0; top: 0; width: 100%; height: max(300px, calc(100% - var(--tabs) - var(--bottom) - 130px)); pointer-events: none; --top-fade: max(0px, 44px - var(--top)); -webkit-mask-image: linear-gradient(transparent, #000 var(--top-fade), #000 calc(100% - 90px), transparent); mask-image: linear-gradient(transparent, #000 var(--top-fade), #000 calc(100% - 90px), transparent); } /* where the phone draws its own strip above the page, the sky settles into that strip's color */
 .first { display: flex; flex-direction: column; min-height: calc(var(--view-h, 0px) - 10px); }
 .hero { flex: 1; display: flex; flex-direction: column; padding: 6px 6px 2px; text-shadow: 0 1px 8px rgb(8 18 36 / .5); }
 /* The current weather sizes itself to whatever space the phone, warnings and rain notes leave. */
 .hero-box { flex: 1 1 auto; min-height: 122px; display: grid; grid-template-columns: minmax(0, 1fr); contain: size; }
 /* Whether it is a windy day, with the speed. Real wind gets a brighter pill. */
-.windy { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 15px; font-weight: 500; color: #fff; text-align: left; text-shadow: inherit; }
+.extras { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.big .extras { display: grid; justify-items: start; gap: 3px; padding-left: 4px; }
+.windy { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 15px; font-weight: 500; color: #fff; text-align: left; text-shadow: inherit; }
 .windy .ico { width: 24px; height: 24px; }
 .windy > span:last-child { display: flex; flex-wrap: wrap; gap: 0 9px; }
 .windy b, .windy span span { white-space: nowrap; }
@@ -103,10 +105,10 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .phrase { overflow-wrap: anywhere; font-size: 19px; font-weight: 650; line-height: 1.2; }
 .feels { font-size: 15px; font-weight: 600; margin-top: 2px; }
 .hilo { color: #fff; font-weight: 500; font-size: 14px; margin-top: 2px; white-space: nowrap; }
-.versus { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; margin-top: 3px; white-space: nowrap; }
-.versus::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #7cc4ff; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .55); }
+.versus { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; min-height: 26px; white-space: nowrap; }
+.versus::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #7cc4ff; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .55); }
 .versus.warm::before { background: #ff9f43; }
-.big .versus { flex: 0 0 100%; font-size: 17px; }
+.big .versus { font-size: 17px; }
 .hero-art .ico { width: 66px; height: 66px; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .25)); }
 @media (max-width: 350px) { .hero-row { gap: 8px; } .temp { font-size: 58px; } .hero-art .ico { width: 50px; height: 50px; } }
 .phrase.tight { font-size: 17px; } /* long words, such as Thunderstorms, stay on one line */
@@ -121,7 +123,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .big .hero-text { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding-left: 4px; }
 .big .phrase, .big .phrase.tight { flex: 0 0 100%; font-size: clamp(24px, var(--hw) * .076, 34px); }
 .big .feels, .big .hilo { font-size: 17px; font-weight: 600; }
-.big .windy { font-size: 17px; margin: 5px 0 0 2px; }
+.big .windy { font-size: 17px; margin-left: -2px; }
 .big.roomy .temp { font-size: calc(min(var(--hh) * .42, var(--hw) * .43, 176px) * var(--shrink, 1)); }
 .big.roomy .temp.long { font-size: calc(min(var(--hh) * .38, var(--hw) * .32, 140px) * var(--shrink, 1)); }
 .big.roomy .next { display: block; grid-column: 1 / -1; margin: 6px 0 0 4px; text-align: left; font-size: 16px; line-height: 1.4; color: #eaf2ff; text-shadow: inherit; }

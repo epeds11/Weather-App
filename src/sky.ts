@@ -49,6 +49,15 @@ export function goldenLight(t: number, sun: { rise: number; set: number } | null
   return x * x * (3 - 2 * x);
 }
 
+/** The exact color along the top edge of the page. Android paints the strip behind its clock with it, so the two run together. Same layers as .backdrop in the styles: the sky, the sunset tint, then the shade behind the header. */
+export function topColor(sky: string, gold: number, shaded: boolean): string {
+  const n = (sky.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+  const base = sky.startsWith('color(') ? n.map((v) => v * 255) : n;
+  const over = (from: number[], to: number[], by: number): number[] => from.map((v, i) => v + (to[i]! - v) * by);
+  const c = over(over(base, [56, 64, 124], gold), [8, 18, 36], shaded ? 0.5 : 0);
+  return `rgb(${c.map(Math.round).join(', ')})`;
+}
+
 const TINT = { light: '255,255,255', grey: '214,226,242', dark: '150,150,190', night: '150,172,214' };
 const THICK = { light: 0.085, grey: 0.062, dark: 0.09, night: 0.075 };
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
