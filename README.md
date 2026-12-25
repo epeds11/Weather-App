@@ -17,7 +17,7 @@ Both links run the same app. Only the install steps differ. On iPhone, add your 
 - **Today:** current conditions over a moving sky that matches the weather and turns orange and pink at sunrise and sunset, how today compares with yesterday, the next big change ahead, when rain or snow will start or stop over the next three hours, warnings, storm totals, the severe storm outlook, UV, a sun and moon card, the next 24 hours, and a radar preview
 - **Daily:** 14-day forecast, with each day's high and the low of the night that follows. Days 1 to 7 are the National Weather Service forecast
 - **Hourly:** about 6 days, hour by hour, with a 48-hour graph that switches between temperature, wind, and rain and snow amounts
-- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours
+- **Radar:** 6 hours of observed radar and 12 hours of forecast radar on one timeline, with warnings you can tap and rain, snow, sleet and ice colors, plus clouds, temperature and wind layers with past and forecast hours. In storm season it adds hurricane and tropical storm tracks, cones, watches and warnings
 - **Air:** air quality now, the past week, and about 4 days ahead, with a link to official AirNow readings
 
 ## Days 8 to 14

@@ -78,7 +78,7 @@ const mercY = (lat: number): number => {
   return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
 };
 /** Tiles covering a view. Radar detail tops out near zoom 8, and the tile count is capped to spare data and memory. */
-export function gridFor(b: { west: number; east: number; north: number; south: number }, mapZoom: number, maxTiles = 20): Grid {
+export function gridFor(b: View, mapZoom: number, maxTiles = 20): Grid {
   for (let z = Math.min(8, Math.max(3, Math.floor(mapZoom + 1))); ; z--) {
     const n = 2 ** z;
     const lim = (v: number) => Math.min(n - 1, Math.max(0, Math.floor(v * n)));
@@ -87,6 +87,14 @@ export function gridFor(b: { west: number; east: number; north: number; south: n
     const g = { z, x0, y0, nx: x1 - x0 + 1, ny: y1 - y0 + 1 };
     if (g.nx * g.ny <= maxTiles || z <= 2) return g;
   }
+}
+interface View { west: number; east: number; north: number; south: number }
+/** Where the pictures exist. Seen from far away, the rest of the view would only be empty tiles. */
+export const RADAR_AREA: View = { west: -126, east: -65, north: 50, south: 23 };
+export const CLOUD_AREA: View = { west: -135, east: -60, north: 57, south: 17 };
+export function clip(v: View, to: View): View {
+  const x = (n: number): number => Math.min(to.east, Math.max(to.west, n)), y = (n: number): number => Math.min(to.north, Math.max(to.south, n));
+  return { west: x(v.west), east: x(v.east), north: y(v.north), south: y(v.south) };
 }
 export function covers(outer: Grid, inner: Grid): boolean {
   return outer.z === inner.z && outer.x0 <= inner.x0 && outer.y0 <= inner.y0

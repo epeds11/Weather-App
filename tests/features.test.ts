@@ -4,14 +4,15 @@ import type { UvHour } from '../src/air';
 import { tempStops } from '../src/colors';
 import { headline, motion, sample, wait, type Bar, type Field } from '../src/nowcast';
 import type { Hourly, Now, Period, Weather } from '../src/nws';
-import { expectedCloud, lookup, seenCloud } from '../src/radar/clouds';
+import { expectedCloud, lookup, seenCloud, edgeFade } from '../src/radar/clouds';
 import { SOLID, pictureTime, satelliteCell, soften } from '../src/radar/goes';
 import { newest, readBox, unpackTile } from '../src/radar/grids';
 import { atHour, parsePast, parseReadings, shapes } from '../src/radar/stations';
 import { ahead, forecastDays } from '../src/days';
 import { readOutlook, type Outlook, type OutlookDay } from '../src/outlook';
 import { hourlyTimeline } from '../src/radar/steps';
-import { gridFor } from '../src/radar/timeline';
+import { RADAR_AREA, clip, gridFor } from '../src/radar/timeline';
+import { parseStorms, stormShapes, stormTime, strength } from '../src/radar/storms';
 import { outlookStart, readOutlooks, riskDayName, threatLine, type OutlookRow, type RiskDay } from '../src/risk';
 import { HOUR, MIN, dayKey } from '../src/time';
 import { sceneFor } from '../src/sky';
@@ -286,7 +287,7 @@ describe('windy day line', () => {
     expect(say(hrs(['5 mph']), [], seen(0))).toBe('Winds light and variable');
   });
   it('gives a time when the wind comes later, and speaks of the night after 6 PM', () => {
-    expect(say(hrs(['5 mph', '8 mph', '10 mph', '10 mph', '22 mph']), [], seen(4))).toBe('Windy around 2 PM | 4 mph');
+    expect(say(hrs(['5 mph', '8 mph', '10 mph', '10 mph', '22 mph']), [], seen(4))).toBe('Windy around 2 PM | 22 mph');
     const eve = start + 10 * HOUR; // 8 PM
     expect(say(hrs(['20 mph', '20 mph'], eve), [], null, eve)).toBe('Windy night | 20 mph');
     expect(say(hrs([...Array<string>(12).fill('5 mph'), '30 mph'], eve), [], null, eve)).toBe('Winds light and variable');
@@ -412,5 +413,46 @@ describe('what is changing', () => {
     expect(moonName(Date.parse('2027-01-22T20:00Z'), tz)).toBe('Full moon');
     expect(moonName(Date.parse('2027-01-18T20:00Z'), tz)).toBe('Waxing gibbous');
     expect(moonLit(0.5)).toBe(1);
+  });
+});
+
+describe('hurricane tracks', () => {
+  const now = Date.UTC(2024, 9, 9, 3);
+  // From the National Hurricane Center's advisory 16 for Milton, October 8, 2024
+  const spot = (tau: number, validtime: string, maxwind: number, at: [number, number], more: object = {}) => ({ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: at }, properties: { stormname: 'Hurricane Milton', stormnum: 14, basin: 'AL', tau, validtime, maxwind, gust: maxwind + 30, stormsrc: 'Tropical Cyclone', tcdir: 9999, tcspd: 9999, advdate: '1000 PM CDT Tue Oct 08 2024', ...more } });
+  const rows = [spot(24, '10/0000', 115, [-83.3, 26.8]), spot(0, '09/0000', 140, [-86.5, 23.4], { tcdir: 55, tcspd: 10 }), spot(12, '09/1200', 135, [-85.2, 24.7]), spot(72, '12/0000', 55, [-72, 29], { stormsrc: 'Post-Tropical Cyclone' })];
+  it('reads a storm and its forecast in order', () => {
+    const [s] = parseStorms(rows, now);
+    expect(s).toMatchObject({ id: 'AL14', name: 'Hurricane Milton', short: 'Milton', moving: 'Moving northeast at 12 mph', advisory: '10:00 PM CDT Tue Oct 08' });
+    expect(s!.spots.map((x) => [x.level, x.mph, x.now, x.post])).toEqual([['5', 160, true, false], ['4', 155, false, false], ['4', 130, false, false], ['S', 65, false, true]]);
+    expect(s!.spots[0]!.lat).toBe(23.4);
+  });
+  it('ignores an advisory left behind, and refuses data it cannot read', () => {
+    expect(parseStorms(rows, now + 3 * 24 * HOUR)).toEqual([]);
+    expect(parseStorms([], now)).toEqual([]);
+    expect(() => parseStorms([spot(0, 'soon', 100, [0, 0])], now)).toThrow();
+  });
+  it('places days in the right month', () => {
+    expect(stormTime('01/0600', Date.UTC(2026, 7, 31, 20))).toBe(Date.UTC(2026, 8, 1, 6));
+    expect(stormTime('31/1800', Date.UTC(2026, 8, 1, 2))).toBe(Date.UTC(2026, 7, 31, 18));
+    expect(stormTime('01/0000', Date.UTC(2026, 11, 31, 20))).toBe(Date.UTC(2027, 0, 1));
+  });
+  it('knows the hurricane categories', () => {
+    expect([33, 34, 63, 64, 82, 83, 95, 96, 112, 113, 136, 137].map(strength).join('')).toBe('DSS112233445');
+  });
+  it('draws the longest cone only, with colored coasts', () => {
+    const cone = (fcstprd: number) => ({ type: 'Feature' as const, geometry: { type: 'Polygon' as const, coordinates: [] }, properties: { stormnum: 14, basin: 'AL', fcstprd } });
+    const coast = { type: 'Feature' as const, geometry: { type: 'LineString' as const, coordinates: [] }, properties: { stormnum: 14, basin: 'AL', fcstprd: 120, tcww: 'HWR' } };
+    const kinds = stormShapes(parseStorms(rows, now), [cone(72), cone(120)], [], [], [coast]).features.map((f) => f.properties!.kind);
+    expect(kinds).toEqual(['cone', 'watch', 'now', 'spot', 'spot', 'spot']);
+  });
+  it('fades the satellite picture only past the lower 48', () => {
+    for (const [lat, lon] of [[48.4, -124.7], [24.5, -81.8], [32.5, -117.1], [25.9, -97.4], [49.4, -95.2], [47.4, -68.3], [44.8, -66.9], [40.4, -124.4]] as const) expect(edgeFade(...satelliteCell(lat, lon))).toBe(1);
+    expect(edgeFade(0, 1200)).toBe(0);
+  });
+  it('loads radar only where radar exists when zoomed out', () => {
+    const g = gridFor(clip({ west: -170, east: -20, north: 75, south: -40 }, RADAR_AREA), 1.5);
+    expect(g.z).toBe(3);
+    expect(g.nx * g.ny).toBeLessThanOrEqual(4);
   });
 });

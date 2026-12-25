@@ -43,9 +43,10 @@ export function windNote(hourly: Hourly[], gusts: Gust[], now: Now | null, t: nu
   if (!level) return { level, title: '', now: mph <= 6 ? 'Winds light and variable' : `Wind ${Math.round(mph)} mph`, gust: '' };
   const title = later ? `${NAMES[level]!} around ${hourLabel(hours[from]!.t, tz)}` : `${NAMES[level]!} ${part}`;
   const gust = Math.max(now?.gust ?? 0, ...hours.map(gustAt));
+  const speed = later ? topSpeed(hours[from]!.wind) : mph; // the speed at the time it names
   return {
     level, title,
-    now: mph < 1 ? 'Calm now' : `${Math.round(mph)} mph`,
-    gust: gust >= mph + 5 ? `gusts to ${Math.round(gust)}` : '',
+    now: speed < 1 ? 'Calm now' : `${Math.round(speed)} mph`,
+    gust: gust >= speed + 5 ? `gusts to ${Math.round(gust)}` : '',
   };
 }

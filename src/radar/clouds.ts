@@ -27,6 +27,8 @@ const inside = (p: Patch, r: number, c: number): boolean => r >= p.r0 && c >= p.
 
 /** How solid a cloud looks, 0 to 1. Any cloud shows, and colder, higher tops come out brighter. */
 export const seenCloud = (mask: number, k: number): number => mask * (0.35 + 0.55 * Math.min(1, Math.max(0, (285 - k) / 60)));
+/** The satellite picture is 1,500 by 2,500 squares. Its last few fade out, so it does not end in a hard line when seen from far away. */
+export const edgeFade = (r: number, c: number): number => Math.min(1, Math.max(0, Math.min(r, 1499 - r, c, 2499 - c) / 45));
 /** The same for a forecast, from the percent of sky that will be covered. */
 export const expectedCloud = (percent: number): number => 0.78 * (Math.min(100, Math.max(0, percent)) / 100) ** 1.2;
 
@@ -68,7 +70,7 @@ export class CloudLoader extends StepLoader<Image> {
         const r = at[i * 2]!, c = at[i * 2 + 1]!;
         if (!inside(mask, r, c)) continue;
         const m = sampleAt(mask, r, c) / SOLID;
-        if (m > 0) data[i] = seenCloud(m, cold ? kelvin(sampleAt(cold, r, c)) : 250) * 255;
+        if (m > 0) data[i] = seenCloud(m, cold ? kelvin(sampleAt(cold, r, c)) : 250) * edgeFade(r, c) * 255;
       }
     }
     return { grid, typed: false, px: PX, keep: true, data, tex: null };
