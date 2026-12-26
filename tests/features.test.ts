@@ -26,7 +26,7 @@ import { compared, comingUp } from '../src/coming';
 import { firstWords, rainSummary, brief } from '../src/summary';
 import { uvDay, uvLevel } from '../src/uv';
 import { parseGusts, windLevel, windNote, type Gust, gustIn, topSpeed } from '../src/wind';
-import { snows, usualByMonth, usualOnDay } from '../src/normals';
+import { snowSeason, snows, usualByMonth, usualOnDay } from '../src/normals';
 import { overall, summarize, yearDays, type YearDay } from '../src/year';
 
 const TZ = 'America/Chicago';
@@ -133,6 +133,10 @@ describe('usual snow', () => {
     expect(v[0]).toBeGreaterThan(20);
     expect(v[0]).toBeLessThan(20.2);
     expect(usualByMonth(gone, { lat: 40, lon: -90 })).toBeNull();
+  });
+  it('knows when snow is in season', () => {
+    const n = { year: 83, on: (k: string) => usualOnDay(months, k) };
+    expect([snowSeason(n, '2026-01-10'), snowSeason(n, '2026-07-10'), snowSeason({ year: 0, on: () => 0 }, '2026-01-10'), snowSeason(null, '2026-07-10')]).toEqual([true, false, false, true]);
   });
   it('leaves snow out only where it never falls, until it does', () => {
     expect([snows(0, 0), snows(0.02, 0), snows(0, 3), snows(1.2, 0), snows(null, 0)]).toEqual([false, false, true, true, true]);

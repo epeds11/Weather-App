@@ -28,6 +28,9 @@ export function usualOnDay(months: number[], key: string): number {
 /** False where snow is unheard of and none fell, so there is nothing to say about it. When the usual amount is unknown, snow is assumed possible. */
 export const snows = (usualYear: number | null, fell: number): boolean => usualYear === null || usualYear >= 0.05 || fell >= 0.05;
 
+/** Whether snow is usual around this time of year. Assumed so when nothing is known. */
+export const snowSeason = (n: SnowNormals | null, key: string): boolean => !n || n.on(key) * 30 >= 0.05;
+
 export interface SnowNormals { year: number; on: (key: string) => number }
 /** NOAA's 1991 to 2020 snowfall averages around a place, for a whole year and by day. Null when they are not at hand, since nothing else depends on them. */
 export async function usualSnow(at: { lat: number; lon: number }): Promise<SnowNormals | null> {

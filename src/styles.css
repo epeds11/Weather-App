@@ -520,11 +520,13 @@ thead th { color: var(--dim); }
   .r-kind { font-size: 11px; padding: 3px 6px; }
   .chip { padding: 0 12px; }
 }
+@media (max-width: 439px) { .curve-head:has(button:nth-child(4)) h2 span { display: none; } } /* four buttons need the room */
 /* The most common Android width is 360. */
 @media (max-width: 389px) {
   .row summary { grid-template-columns: 50px 34px 44px minmax(0, 1fr) 100px 16px; gap: 6px; padding: 4px 10px 4px 16px; }
   .row .chev { width: 16px; height: 16px; }
   .curve-head h2 { font-size: 16px; white-space: nowrap; }
+  .seg.small:has(button:nth-child(4)) button { min-width: 51px; }
   .r-time { font-size: 18px; }
   .row:not(.day) .w { width: 34px; }
   .totals > div { padding: 10px; }
@@ -552,6 +554,7 @@ thead th { color: var(--dim); }
   .chip { padding: 0 9px; }
   .curve-head { gap: 6px; }
   .seg.small button { min-width: 47px; font-size: 13px; }
+  .seg.small:has(button:nth-child(4)) button { min-width: 44px; }
   .curve-read { font-size: 14px; }
   .sun-mid b { font-size: 15px; }
   .sun-mid small, .moon-row small { font-size: 12.5px; }

@@ -34,16 +34,19 @@ const times = (list: Hourly[], tz: string): string => {
 };
 
 interface Chart { art: HTMLElement; tall: number; about: string; words: (i: number) => string; /** A stretch of time to name instead of the hour. */ when?: (i: number) => string; /** Left and right edges to light up, in place of a line at the hour. */ band?: (i: number) => [number, number] | null }
-type Kind = 'temp' | 'wind' | 'rain';
+type Kind = 'temp' | 'wind' | 'rain' | 'snow';
 let kind: Kind = 'temp';
 /** Hourly always opens on temperature. */
 export function startOnTemp(): void { kind = 'temp'; }
 
-/** One card for the next 48 hours, switching between temperature, wind, and rain or snow. Slide a finger along it to read an hour. */
-export function hourCurve(hours: Hourly[], gusts: Gust[], amounts: Amount[] | undefined, tz: string): HTMLElement | null {
+/** One card for the next 48 hours, switching between temperature, wind, rain and snow. Slide a finger along it to read an hour.
+ * Snow is left out where and when it never falls, unless some is on the way. */
+export function hourCurve(hours: Hourly[], gusts: Gust[], amounts: Amount[] | undefined, tz: string, snowSeason = true): HTMLElement | null {
   const list = hours.slice(0, HOURS), n = list.length;
   if (n < 8) return null;
-  const charts: Record<Kind, Chart> = { temp: tempChart(list, tz), wind: windChart(list, gusts, tz), rain: rainChart(list, amounts, tz) };
+  const snowy = snowSeason || list.some((p) => WORDS.snow.test(p.text)) || total(falls(amounts ?? [], list[0]!.t, list[n - 1]!.end), 'snow') >= 0.05;
+  const charts: Record<Kind, Chart> = { temp: tempChart(list, tz), wind: windChart(list, gusts, tz), rain: fallChart(list, amounts, tz, 'rain'), snow: fallChart(list, amounts, tz, 'snow') };
+  if (!snowy && kind === 'snow') kind = 'temp';
   const mark = h('i', { cls: 'curve-mark' }), read = h('p', { cls: 'curve-read' });
   const box = h('div', { cls: 'curve-box' });
   let hour = 0;
@@ -74,8 +77,8 @@ export function hourCurve(hours: Hourly[], gusts: Gust[], amounts: Amount[] | un
     for (const b of buttons) { const on = b.dataset.kind === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', String(on)); }
     show(hour); // the hour being read stays put
   };
-  const buttons = ([['temp', 'Temp'], ['wind', 'Wind'], ['rain', mostlySnow(list, amounts) ? 'Snow' : 'Rain']] as const).map(([k, name]) => h('button', { 'data-kind': k, onclick: () => pick(k, true) }, name));
-  const el = h('section', { cls: 'card' }, h('div', { cls: 'curve-head' }, h('h2', null, 'Next 48 hours'), h('div', { cls: 'seg small', role: 'group', 'aria-label': 'Show' }, buttons)), read, box);
+  const buttons = ([['temp', 'Temp'], ['wind', 'Wind'], ['rain', 'Rain'], ['snow', 'Snow']] as const).filter(([k]) => snowy || k !== 'snow').map(([k, name]) => h('button', { 'data-kind': k, onclick: () => pick(k, true) }, name));
+  const el = h('section', { cls: 'card' }, h('div', { cls: 'curve-head' }, h('h2', null, h('span', null, 'Next '), '48 hours'), h('div', { cls: 'seg small', role: 'group', 'aria-label': 'Show' }, buttons)), read, box);
   pick(kind);
   return el;
 }
@@ -144,51 +147,55 @@ function windChart(list: Hourly[], gusts: Gust[], tz: string): Chart {
 }
 
 const RAIN_BAR = '#4db5ff', SNOW_BAR = '#dfe6ff', ICE_BAR = '#ff9ecb';
-const total = (f: Fall[], k: 'rain' | 'snow' | 'ice'): number => f.reduce((a, x) => a + x[k], 0);
+const WORDS = { snow: /snow|flurr/i, rain: /rain|drizzle|storm|(?<!snow )shower/i };
+/** The least worth showing, in inches. */
+const LEAST = { rain: 0.002, snow: 0.05, ice: 0.005 };
+type Wet = keyof typeof LEAST;
+const total = (f: Fall[], k: Wet): number => f.reduce((a, x) => a + x[k], 0);
 const inches = (v: number, places: number): string => (v < 0.5 / 10 ** places ? `under ${(1 / 10 ** places).toFixed(places)}` : v.toFixed(places));
-const parts = (x: { rain: number; snow: number; ice: number }): string[] => [
-  x.snow >= 0.05 ? `Snow ${inches(x.snow, 1)} in` : '', x.ice >= 0.005 ? `Ice ${inches(x.ice, 2)} in` : '', x.rain >= 0.002 ? `Rain ${inches(x.rain, 2)} in` : ''].filter(Boolean);
-function mostlySnow(list: Hourly[], amounts: Amount[] = []): boolean {
-  const f = falls(amounts, list[0]!.t, list[list.length - 1]!.end);
-  return total(f, 'snow') >= 0.1 && total(f, 'rain') < 0.02;
-}
+const said = (x: Record<Wet, number>, k: Wet): string => (x[k] < LEAST[k] ? '' : k === 'snow' ? `Snow ${inches(x.snow, 1)} in` : k === 'ice' ? `Ice ${inches(x.ice, 2)} in` : `Rain ${inches(x.rain, 2)} in`);
 
-/** How much rain, snow and ice is expected in each 6-hour block. An inch of snow stands as tall as a tenth of an inch of rain, which is about what it melts to. */
-function rainChart(list: Hourly[], amounts: Amount[] | undefined, tz: string): Chart {
-  const from = list[0]!.t, to = list[list.length - 1]!.end;
+/** How much is expected in each 6-hour block: snow by itself, or rain along with any ice it leaves by freezing. */
+function fallChart(list: Hourly[], amounts: Amount[] | undefined, tz: string, what: 'rain' | 'snow'): Chart {
+  const from = list[0]!.t, to = list[list.length - 1]!.end, snow = what === 'snow';
+  const mine: Wet[] = snow ? ['snow'] : ['ice', 'rain'], other = snow ? 'rain' : 'snow';
+  const parts = (v: Record<Wet, number>): string[] => mine.map((k) => said(v, k)).filter(Boolean);
   const all = falls(amounts ?? [], from, to);
   const x = (t: number): number => Math.min(W - RIGHT, LEFT + ((t - from) / HOUR / (list.length - 1)) * (W - LEFT - RIGHT));
   const sum = { rain: total(all, 'rain'), snow: total(all, 'snow'), ice: total(all, 'ice') };
   const any = parts(sum).length > 0;
-  const size = (f: Fall): number => f.rain + f.snow / 10 + f.ice;
-  const most = Math.max(0.12, ...all.map(size)), k = (BASE - TOP - 14) / most;
+  const most = Math.max(snow ? 1 : 0.12, ...all.map((f) => mine.reduce((a, k) => a + f[k], 0))), k = (BASE - TOP - 14) / most;
   const bars = !any ? '' : all.map((f) => {
     const a = x(f.from) + 1.5, wide = x(f.to) - 1.5 - a;
     if (wide < 3 || !parts(f).length) return '';
     let y = BASE;
-    const bar = (v: number, fill: string): string => { if (v <= 0) return ''; const tall = Math.max(2, v * k); y -= tall; return `<rect x="${a.toFixed(1)}" y="${y.toFixed(1)}" width="${wide.toFixed(1)}" height="${tall.toFixed(1)}" rx="3" fill="${fill}"/>`; };
-    const drawn = bar(f.rain >= 0.002 ? f.rain : 0, RAIN_BAR) + bar(f.ice >= 0.005 ? f.ice : 0, ICE_BAR) + bar(f.snow >= 0.05 ? f.snow / 10 : 0, SNOW_BAR);
-    const mid = clamp((a * 2 + wide) / 2, 16, W - 16).toFixed(1);
-    const labels = [f.rain >= 0.005 ? [f.rain.toFixed(2).replace(/^0/, ''), RAIN_BAR] : null, f.snow >= 0.05 ? [f.snow.toFixed(1), SNOW_BAR] : null].filter((v): v is [string, string] => v !== null);
-    return drawn + (wide < 20 ? '' : labels.map(([v, fill], i) => `<text x="${mid}" y="${(y - 5 - i * 13).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${fill === RAIN_BAR ? '#a5d8ff' : fill}">${v}</text>`).join(''));
+    const bar = (kind: Wet, fill: string): string => { if (!mine.includes(kind) || f[kind] < LEAST[kind]) return ''; const tall = Math.max(2, f[kind] * k); y -= tall; return `<rect x="${a.toFixed(1)}" y="${y.toFixed(1)}" width="${wide.toFixed(1)}" height="${tall.toFixed(1)}" rx="3" fill="${fill}"/>`; };
+    const drawn = bar('rain', RAIN_BAR) + bar('ice', ICE_BAR) + bar('snow', SNOW_BAR);
+    const label = snow ? f.snow.toFixed(1) : f.rain >= 0.005 ? f.rain.toFixed(2).replace(/^0/, '') : '';
+    return drawn + (wide < 20 ? '' : `<text x="${clamp((a * 2 + wide) / 2, 16, W - 16).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${snow ? SNOW_BAR : '#a5d8ff'}">${label}</text>`);
   }).join('');
-  const key = [sum.rain >= 0.002 ? [`Rain ${inches(sum.rain, 2)} in`, RAIN_BAR] : null, sum.snow >= 0.05 ? [`Snow ${inches(sum.snow, 1)} in`, SNOW_BAR] : null, sum.ice >= 0.005 ? [`Ice ${inches(sum.ice, 2)} in`, ICE_BAR] : null].filter((v): v is [string, string] => v !== null);
+  const key = [['rain', RAIN_BAR], ['snow', SNOW_BAR], ['ice', ICE_BAR]].filter(([kind]) => mine.includes(kind as Wet) && said(sum, kind as Wet)).map(([kind, fill]) => [`Total ${said(sum, kind as Wet).toLowerCase()}`, fill!]);
   const tall = any ? 156 : 132;
+  // The chance is for rain and snow together, so it counts here only when the words mention this one.
+  const slim = list.some((p) => p.pop >= 15 && WORDS[what].test(p.text));
+  const none = !amounts?.length ? 'Amounts are not available right now' : said(sum, other) && !slim ? `${snow ? 'Rain' : 'Snow'} is expected, but no ${what}` : `${slim ? 'Little or no' : 'No'} ${what} expected`;
   const art = svg(`<svg viewBox="0 0 ${W} ${tall}" xmlns="http://www.w3.org/2000/svg"><path d="M${LEFT} ${BASE}H${W - RIGHT}" stroke="#2a3b5a"/>${times(list, tz)}${bars}`
-    + (any ? key.map(([name, fill], i) => `<rect x="${10 + i * 108}" y="143" width="10" height="10" rx="2.5" fill="${fill}"/><text x="${26 + i * 108}" y="152" font-size="11.5" fill="#a9b9d3">${name}</text>`).join('')
-      : `<text x="${W / 2}" y="68" text-anchor="middle" font-size="14" fill="#a9b9d3" stroke="#121f36" stroke-width="8" paint-order="stroke">${amounts?.length ? list.some((p) => p.pop >= 15) ? `Little or no ${list.some((p) => /snow|flurr/i.test(p.text)) ? 'snow' : 'rain'} expected` : 'No rain or snow expected' : 'Amounts are not available right now'}</text>`)
+    + (any ? key.map(([name, fill], i) => `<rect x="${10 + i * 130}" y="143" width="10" height="10" rx="2.5" fill="${fill}"/><text x="${26 + i * 130}" y="152" font-size="11.5" fill="#a9b9d3">${name}</text>`).join('')
+      : `<text x="${W / 2}" y="68" text-anchor="middle" font-size="14" fill="#a9b9d3" stroke="#121f36" stroke-width="8" paint-order="stroke">${none}</text>`)
     + '</svg>', 'curve');
   const block = (i: number): Fall | undefined => all.find((f) => list[i]!.t < f.to && list[i]!.end > f.from);
-  return { art, tall, about: `Rain and snow over the next 48 hours: ${parts(sum).join(', ') || 'none expected'}`,
+  return { art, tall, about: `${snow ? 'Snow' : 'Rain'} over the next 48 hours: ${parts(sum).join(', ') || 'none expected'}`,
     when: (i) => {
       const f = block(i), t = list[i]!.t;
       const day = (v: number): string => (dayKey(v, tz) === dayKey(from, tz) ? '' : `${weekday(v, tz)} `);
       return f ? `${f.from === from ? 'Now' : day(f.from) + hourLabel(f.from, tz)} to ${hourLabel(f.to, tz)}` : i ? day(t) + hourLabel(t, tz) : 'Now';
     },
     words: (i) => {
-      const f = block(i), pop = Math.max(0, ...list.filter((p) => (f ? p.t < f.to && p.end > f.from : p === list[i])).map((p) => p.pop));
-      const what = f ? parts(f).join(', ') : '';
-      return what ? `${what}${pop >= 5 ? `, ${pop}%` : ''}` : pop >= 15 ? `Little or none, ${pop}%` : 'None expected';
+      const f = block(i), here = list.filter((p) => (f ? p.t < f.to && p.end > f.from : p === list[i])), pop = Math.max(0, ...here.map((p) => p.pop));
+      const got = f ? parts(f).join(', ') : '';
+      if (got) return `${got}${pop >= 5 ? `, ${pop}%` : ''}`;
+      if (f && said(f, other)) return snow ? 'Rain, not snow' : 'Snow, not rain';
+      return here.some((p) => p.pop >= 15 && WORDS[what].test(p.text)) ? `Little or none, ${pop}%` : 'None expected';
     },
     band: (i) => { const f = any ? block(i) : undefined; return f ? [x(f.from), x(f.to)] : null; } };
 }

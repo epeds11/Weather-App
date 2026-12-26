@@ -55,7 +55,7 @@ export function hourlyView(city: City, wx: Weather, rerender: () => void): HTMLE
   };
   return h('div', { cls: 'view plain' },
     h('h1', null, 'Hourly'), zoneNote(city, t),
-    hourCurve(hours, wx.gusts ?? [], wx.amounts, city.tz),
+    hourCurve(hours, wx.gusts ?? [], wx.amounts, city.tz, wx.snowSeason),
     [...groups.values()].map((g) => h('section', { cls: 'card list' }, h('h2', null, `${dayName(g[0]!.t, t, city.tz)}, ${longDate(g[0]!.t, city.tz).replace(/^\w+, /, '')}`), g.map(row))),
     hours.length > hoursShown ? h('button', { cls: 'btn wide', onclick: () => { hoursShown += 48; rerender(); } }, 'Show 48 more hours') : null,
     officeNote(city, wx));
