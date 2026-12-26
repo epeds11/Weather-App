@@ -33,32 +33,65 @@ export function skyNow(city: City, wx: Weather): { name: string; scene: Scene; g
   return { name: `sky-${kind}-${day ? 'day' : 'night'}`, scene: sceneFor(kind, text, day, at?.wind ?? null, at?.dir ?? '', gold), gold };
 }
 
-let fitter: ResizeObserver | null = null;
+const fitter = new ResizeObserver((all) => { for (const { target } of all) if (target.isConnected) size(target as HTMLElement); });
 /** Lets the current weather grow to fill the space the phone, warnings and rain notes leave. */
-function fit(box: HTMLElement): HTMLElement {
-  fitter ??= new ResizeObserver((all) => {
-    for (const { target, contentRect: { width, height } } of all) {
-      const el = target as HTMLElement;
-      el.classList.toggle('big', height >= 225);
-      el.classList.toggle('roomy', height >= 305);
-      el.style.setProperty('--hh', `${height}px`);
-      el.style.setProperty('--hw', `${width}px`);
-      // On a busy day the words need the room. The temperature gets a little smaller, then the forecast sentence goes.
-      const row = el.firstElementChild as HTMLElement;
-      const needs = (): number => {
-        const all = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height);
-        return Math.max(...all.map((r) => r.bottom)) - Math.min(...all.map((r) => r.top)) + parseFloat(getComputedStyle(row).paddingBottom);
-      };
-      const fits = (size: number): boolean => { el.style.setProperty('--shrink', String(size)); return needs() <= height; };
-      // With warnings and rain on screen as well, there may be no room left to give. Then the box grows instead of overlapping.
-      if (height < 225) { fits(1); const tall = Math.ceil(needs()); if (tall > height + 1) el.style.minHeight = `${Math.min(tall, 200)}px`; continue; }
-      if ([1, 0.92, 0.84, 0.76].some(fits)) continue;
-      el.classList.remove('roomy');
-      [1, 0.9, 0.8, 0.7, 0.6, 0.5].some(fits);
-    }
-  });
-  fitter.observe(box);
-  return box;
+function size(el: HTMLElement): void {
+  el.style.minHeight = '';
+  const { clientHeight: height, clientWidth: width } = el, row = el.firstElementChild as HTMLElement;
+  el.classList.toggle('big', height >= 225);
+  el.classList.toggle('roomy', height >= 305);
+  el.style.setProperty('--hh', `${height}px`);
+  el.style.setProperty('--hw', `${width}px`);
+  // On a busy day the words need the room. The temperature gets a little smaller, then the forecast sentence goes.
+  const needs = (): number => {
+    const all = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height);
+    return Math.max(...all.map((r) => r.bottom)) - Math.min(...all.map((r) => r.top)) + parseFloat(getComputedStyle(row).paddingBottom);
+  };
+  const fits = (shrink: number): boolean => { el.style.setProperty('--shrink', String(shrink)); return needs() <= height; };
+  // With warnings and rain on screen as well, there may be no room left to give. Then the box grows instead of overlapping.
+  if (height < 225) { fits(1); const tall = Math.ceil(needs()); if (tall > height + 1) el.style.minHeight = `${Math.min(tall, 200)}px`; return; }
+  if ([1, 0.92, 0.84, 0.76].some(fits)) return;
+  el.classList.remove('roomy');
+  [1, 0.9, 0.8, 0.7, 0.6, 0.5].some(fits);
+}
+
+const PARTS = '.temp, .hero-art, .hero-text > *, .extras, .next, .hero > .soon, .hero > .summary';
+/** Puts Today on the page. An update to the same place leaves the weather picture where it is, still moving, and fades only what changed. */
+export function showToday(main: HTMLElement, fresh: HTMLElement, update: boolean): void {
+  const old = main.firstElementChild, was = update ? old?.querySelector<HTMLElement>('.hero-box') : null;
+  const pieces = (e: Element): HTMLElement[] => [...e.querySelectorAll<HTMLElement>(PARTS)];
+  const spot = (): string => ['.temp', '.hero-art'].map((k) => { const r = main.querySelector(k)!.getBoundingClientRect(); return `${Math.round(r.left / 8)} ${Math.round(r.height / 8)}`; }).join();
+  // Sized before anything is drawn, so the sky never aims its light at where the sun used to be.
+  const settle = (): void => { const box = main.querySelector<HTMLElement>('.hero-box')!; size(box); fitter.observe(box); };
+  if (!old || !was) { main.replaceChildren(fresh); settle(); return; }
+  for (const e of pieces(old)) e.classList.remove('fresh');
+  const ghost = was.cloneNode(true) as HTMLElement, place = `top:${was.offsetTop}px;left:${was.offsetLeft}px;width:${was.offsetWidth}px;height:${was.offsetHeight}px;min-height:0`, from = spot();
+  const had = new Set(pieces(old).map((e) => e.outerHTML)), has = new Set(pieces(fresh).map((e) => e.outerHTML));
+  renew(old, fresh, ['.first', '.hero', '.hero-box', '.hero-row', ...(has.has(was.querySelector('.hero-art')!.outerHTML) ? ['.hero-art'] : [])]);
+  settle();
+  const moved = spot() !== from; // rain on the way makes room for its own box, so everything shifts
+  const changed = pieces(main).filter((e) => (moved && was.contains(e)) || !had.has(e.outerHTML));
+  if (!changed.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const e of changed) e.classList.add('fresh');
+  if (!moved) for (const e of pieces(ghost)) if (has.has(e.outerHTML)) e.style.visibility = 'hidden';
+  ghost.classList.add('ghost');
+  ghost.inert = true;
+  ghost.style.cssText += `;${place}`;
+  was.after(ghost);
+  setTimeout(() => ghost.remove(), 200);
+  setTimeout(() => { for (const e of changed) e.classList.remove('fresh'); }, 700);
+}
+/** Swaps everything inside `old` for what is in `fresh`. The one child at each step of the path never leaves the page, and the weather picture is left just as it is. */
+function renew(old: Element, fresh: Element, [step, ...rest]: string[]): void {
+  if (old.matches('.hero-art')) return;
+  const at = (e: Element): Element | undefined => (step ? [...e.children].find((c) => c.matches(step)) : undefined);
+  const stay = at(old), next = at(fresh);
+  if (!stay || !next) { old.replaceChildren(...fresh.childNodes); return; }
+  for (const c of [...old.childNodes]) if (c !== stay) c.remove();
+  const kids = [...fresh.childNodes], i = kids.indexOf(next);
+  stay.before(...kids.slice(0, i));
+  stay.after(...kids.slice(i + 1));
+  renew(stay, next, rest);
 }
 
 export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, risk, go, goHour, radarSlot }: TodayCtx): HTMLElement {
@@ -87,7 +120,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
   const wind = windNote(wx.hourly, wx.gusts ?? [], now, t, tz);
 
   const hero = h('header', { cls: 'hero' },
-    fit(h('div', { cls: 'hero-box' }, h('div', { cls: 'hero-row' },
+    h('div', { cls: 'hero-box' }, h('div', { cls: 'hero-row' },
       h('div', { cls: now && deg(now.temp).length > 3 ? 'temp long' : 'temp' }, now ? deg(now.temp) : '--'),
       h('div', { cls: 'hero-art' }, svg(weatherIcon(icon, isDay, text))),
       h('div', { cls: 'hero-text' },
@@ -98,7 +131,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
       versus || wind ? h('div', { cls: 'extras' }, versus ? h('div', { cls: `versus ${versus.diff > 0 ? 'warm' : 'cool'}` }, versus.text) : null, wind ? h('button', { cls: `windy w${wind.level}`, onclick: () => go('hourly') }, svg(WIND, 'w'),
         h('span', null, wind.title ? h('b', null, wind.title) : null, h('span', { cls: 'wind-now' }, windArrow(wind.dir), wind.dir ? h('span', { cls: 'sr' }, `From ${wind.dir}, `) : null, [wind.now, wind.gust].filter(Boolean).join(', ')))) : null) : null,
       next ? h('button', { cls: 'next', onclick: () => go('daily') }, h('b', null, `${next.name}: `), expect) : null,
-    ))),
+    )),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : coming ? h('button', { cls: 'summary coming', onclick: () => go('daily') }, h('span', null, 'Next up: '), coming) : null));
 
   const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>

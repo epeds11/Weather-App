@@ -21,8 +21,8 @@ import { dailyView, hourlyView, openOnly } from './views/forecast';
 import { historyView } from './views/history';
 import { installSteps, isInstalled, type Platform } from './views/install';
 import type { RadarView } from './views/radar';
-import { showSky, topColor } from './sky';
-import { skyNow, todayView } from './views/today';
+import { showSky, skyChanges, topColor } from './sky';
+import { showToday, skyNow, todayView } from './views/today';
 import { cachedYear, loadYear, yearIsCurrent, type Year } from './year';
 
 const TABS = ['today', 'daily', 'hourly', 'radar', 'air', 'history'] as const;
@@ -61,6 +61,7 @@ let radarError = false;
 let radarStarting = false;
 let radarAt = 0;
 let shownCity = '';
+let drawn = ''; // the place Today is showing right now
 const radarSlot = h('div', { cls: 'radar-slot mini' }, h('p', { cls: 'slot-note' }, 'Loading radar…'));
 
 const cityBtn = h('button', { cls: 'city-btn', onclick: () => openCities(store) });
@@ -68,7 +69,8 @@ const status = h('button', { cls: 'status', onclick: () => void refresh(true) })
 const banner = h('div', { cls: 'banner', role: 'status' });
 const main = h('main', { id: 'main' });
 // Lets Today fill exactly one screen, whatever the phone or browser bars leave free.
-new ResizeObserver(() => main.style.setProperty('--view-h', `${main.clientHeight}px`)).observe(main);
+const measure = (): void => main.style.setProperty('--view-h', `${main.clientHeight}px`);
+new ResizeObserver(measure).observe(main);
 const backdrop = h('div', { cls: 'backdrop', 'aria-hidden': 'true' });
 main.addEventListener('scroll', () => fadeSky(), { passive: true });
 // Phones flash a scroll line when a screen opens. The styles hide it until that screen has been scrolled.
@@ -88,9 +90,22 @@ function fadeSky(): void {
   const c = backdrop.querySelector('canvas');
   if (c) c.style.opacity = String(Math.max(0, Math.round((1 - main.scrollTop / Math.max(200, main.clientHeight * 0.7)) * 50) / 50));
 }
+/** Leaves a picture of the sky as it was, fading away over the new one. */
+function blendSky(): void {
+  const c = backdrop.querySelector('canvas');
+  if (!c?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const old = backdrop.cloneNode(false) as HTMLElement, copy = c.cloneNode() as HTMLCanvasElement;
+  copy.getContext('2d')?.drawImage(c, 0, 0);
+  old.append(copy);
+  old.classList.add('leaving');
+  setTimeout(() => old.remove(), 800);
+  app.querySelector('.leaving')?.remove();
+  backdrop.after(old);
+}
 /** The sky fills the screen behind Today, and leaves a quiet tint behind the other tabs. */
 function paintSky(city: City): void {
   const sky = wx ? skyNow(city, wx) : null;
+  if (sky && tab === 'today' && (!backdrop.classList.contains(sky.name) || Math.abs(Number(backdrop.style.getPropertyValue('--gold')) - sky.gold) > 0.1 || skyChanges(sky.scene))) blendSky();
   backdrop.className = `backdrop ${sky && tab !== 'radar' ? sky.name : 'none'}${tab === 'today' ? '' : ' calm'}`;
   backdrop.style.setProperty('--gold', sky ? sky.gold.toFixed(2) : '0');
   if (sky && tab === 'today') { const c = showSky(sky.scene); if (!c.isConnected) backdrop.append(c); } else backdrop.replaceChildren();
@@ -102,6 +117,7 @@ const tabs = h('nav', { cls: 'tabs', 'aria-label': 'Sections' }, TABS.map((t) =>
 function go(t: string): void {
   const same = tab === t, from = tab;
   tab = t as Tab;
+  if (!same) app.querySelector('.leaving')?.remove();
   if (t === 'radar') radarView?.showRadar(); // tapping Radar always leaves whatever layer was open
   history.replaceState(history.state, '', `#${t}`);
   if (!same) startOnTemp();
@@ -158,12 +174,16 @@ function render(): void {
   const y = main.scrollTop;
   const x = main.querySelector('.strip.hours')?.scrollLeft ?? 0;
   if (tab !== 'radar') radar?.pause();
+  if (tab !== 'today') drawn = '';
   const wait = () => (wxError ? problem(wxError, () => void refresh(true)) : skeleton());
   switch (tab) {
     case 'today':
-      main.replaceChildren(wx ? todayView({ city, wx, yesterday: hist?.days.find((d) => d.key === dayKey(Date.now() - DAY, city.tz))?.high ?? null, outlook, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }) : wait());
+      if (!wx) { main.replaceChildren(wait()); break; }
+      measure();
+      showToday(main, todayView({ city, wx, yesterday: hist?.days.find((d) => d.key === dayKey(Date.now() - DAY, city.tz))?.high ?? null, outlook, air, airFailed: airError, soon: soon && Date.now() - soon.at < 15 * MIN ? soon : null, risk, go, goHour, radarSlot }), drawn === city.id);
+      drawn = city.id;
       if (x) main.querySelector('.strip.hours')?.scrollTo(x, 0); // an update must not lose the hour being looked at
-      if (wx) placeRadar(radarSlot, false);
+      placeRadar(radarSlot, false);
       break;
     case 'hourly': main.replaceChildren(wx?.hourly.some(ahead) ? hourlyView(city, wx, render) : wx ? problem('The hourly forecast is unavailable right now.', () => void refresh(true)) : wait()); break;
     case 'daily': main.replaceChildren(wx?.daily.some(ahead) ? dailyView(city, wx, outlook, outlookError) : wx ? problem('The daily forecast is unavailable right now.', () => void refresh(true)) : wait()); break;

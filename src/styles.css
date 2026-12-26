@@ -94,7 +94,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .backdrop.calm { background: color-mix(in srgb, var(--sky-a) 46%, var(--bg)) linear-gradient(180deg, color-mix(in srgb, var(--sky-a) 46%, var(--bg)), var(--bg) 62%); }
 .sky { position: absolute; left: 0; top: 0; width: 100%; height: max(300px, calc(100% - var(--tabs) - var(--bottom) - 130px)); pointer-events: none; --top-fade: max(0px, 44px - var(--top)); -webkit-mask-image: linear-gradient(transparent, #000 var(--top-fade), #000 calc(100% - 90px), transparent); mask-image: linear-gradient(transparent, #000 var(--top-fade), #000 calc(100% - 90px), transparent); } /* where the phone draws its own strip above the page, the sky settles into that strip's color */
 .first { display: flex; flex-direction: column; min-height: calc(var(--view-h, 0px) - 10px); }
-.hero { flex: 1; display: flex; flex-direction: column; padding: 6px 6px 2px; text-shadow: 0 1px 8px rgb(8 18 36 / .5); }
+.hero { position: relative; flex: 1; display: flex; flex-direction: column; padding: 6px 6px 2px; text-shadow: 0 1px 8px rgb(8 18 36 / .5); }
 /* The current weather sizes itself to whatever space the phone, warnings and rain notes leave. */
 .hero-box { flex: 1 1 auto; min-height: 122px; display: grid; grid-template-columns: minmax(0, 1fr); contain: size; }
 /* Whether it is a windy day, with the speed. Real wind gets a brighter pill. */
@@ -499,11 +499,13 @@ thead th { color: var(--dim); }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
-@keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade-out { to { opacity: 0; } }
 .enter > .view { animation: slide-in .26s cubic-bezier(.2, .7, .3, 1); }
 .enter > .view.radar, .enter > .view.today { animation-name: fade-in; }
-.enter .temp, .enter .hero-art { animation: settle .45s cubic-bezier(.2, .8, .3, 1); }
-.enter .hero-art { animation-duration: .6s; }
+.leaving { animation: fade-out .8s ease-in-out forwards; }
+.fresh { animation: fade-in .4s .17s ease-out backwards; }
+.hero-box.ghost { position: absolute; pointer-events: none; animation: fade-out .18s ease-out forwards; }
+.ghost .hero-row::before { display: none; }
 .enter .curve svg, .curve.draw svg { animation: wipe .6s cubic-bezier(.4, 0, .3, 1); }
 .enter .range i { transform-origin: left; animation: grow-x .5s cubic-bezier(.2, .8, .3, 1); }
 .enter .col i, .enter .uv-bars i { transform-origin: bottom; animation: grow-y .5s cubic-bezier(.2, .8, .3, 1); }

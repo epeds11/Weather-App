@@ -112,16 +112,23 @@ class Sky {
     this.canvas.setAttribute('aria-hidden', 'true');
     new ResizeObserver(() => { if (this.canvas.isConnected) this.draw(0); }).observe(this.canvas);
     this.still.addEventListener('change', () => this.start());
+    // Phones can throw away finished pictures while the app is in the background, so they are painted again on the way back.
+    this.canvas.addEventListener('contextrestored', () => this.paint());
+    let left = 0;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 60_000) this.paint(); });
   }
 
   /** Keeps going smoothly when the same weather is shown again after an update. */
   show(scene: Scene): HTMLCanvasElement {
-    const key = JSON.stringify({ ...scene, wind: Math.round(scene.wind / 5) });
+    const key = keyOf(scene);
     this.scene = scene;
     if (key !== this.key) { this.key = key; this.stale = true; }
     this.start();
     return this.canvas;
   }
+
+  /** Whether showing this would redraw the sky rather than carry on with it. */
+  changes(scene: Scene): boolean { return !!this.key && keyOf(scene) !== this.key; }
 
   private start(): void {
     if (this.running) return;
@@ -150,6 +157,13 @@ class Sky {
     this.puffs = Array.from({ length: s.clouds }, (_, i) => ({ x: (i + rnd(0, 0.7)) / s.clouds, y: rnd(-0.12, 0.42), z: rnd(0.4, 1), k: rnd(0.75, 1.35) * Math.min(1.35, more), art: i % 3 }));
     this.bolt = null;
     this.nextBolt = this.t + rnd(2, 4);
+    this.paint();
+  }
+
+  /** The clouds, fog and sunbeams, painted once and then moved about. */
+  private paint(): void {
+    const s = this.scene;
+    if (!s) return;
     const tint = s.gold && s.tone !== 'dark' ? '255,205,190' : TINT[s.tone], thick = THICK[s.tone];
     this.cloudArt = s.clouds ? [0, 1, 2].map(() => sprite(480, 200, (g) => {
       // Many faint puffs, piled high in the middle and thin at the ends, over a flatter base.
@@ -333,5 +347,9 @@ class Sky {
 }
 
 let sky: Sky | null = null;
+/** What a sky is made of. A little more wind, or a sun a little lower, carries on with the same one. */
+const keyOf = (s: Scene): string => JSON.stringify({ ...s, wind: Math.round(s.wind / 5), gold: s.gold > 0 });
+export const skyChanges = (scene: Scene): boolean => !!sky?.changes(scene);
+
 /** The one moving sky, reused each time Today is drawn so it never jumps back to the start. */
 export const showSky = (scene: Scene): HTMLCanvasElement => (sky ??= new Sky()).show(scene);
