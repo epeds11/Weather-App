@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { nextStorm, parseAmounts, partOfDay, stormLine, validTime, type Amount } from '../src/amounts';
 import type { UvHour } from '../src/air';
@@ -547,5 +548,16 @@ describe('small things that must agree', () => {
   it('mends words split at the end of a line', () => {
     expect(joinLines('flooding of low-\nlying areas\nand mid- \nlevel or upper-\n  level clouds')).toBe('flooding of low-lying areas and mid- level or upper-level clouds');
     expect(joinLines('mid-\nand upper levels')).toBe('mid- and upper levels');
+  });
+});
+
+describe('Android app pictures', () => {
+  // Chrome takes the smallest one at least as big as it wants, or else the biggest: 83 dp for the Home Screen, 128 dp while opening.
+  const sizes = [335, 1024], pick = (want: number): number => sizes.find((s) => s >= want) ?? 1024;
+  it('puts the real picture on the Home Screen and the plain one on the opening screen', () => {
+    const icons = (JSON.parse(readFileSync('public/android/manifest.webmanifest', 'utf8')) as { icons: { src: string; sizes: string; purpose?: string }[] }).icons.filter((i) => i.purpose === 'maskable');
+    expect(icons.map((i) => i.sizes)).toEqual(sizes.map((s) => `${s}x${s}`));
+    expect(icons.map((i) => /launch/.test(i.src))).toEqual([false, true]);
+    for (const density of [2.625, 2.8125, 3, 3.5, 4]) expect([pick(83 * density), pick(128 * density)]).toEqual(sizes);
   });
 });

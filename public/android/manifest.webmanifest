@@ -10,6 +10,7 @@
   "icons": [
     { "src": "../icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" },
     { "src": "../icons/icon-512.png?v=4", "sizes": "512x512", "type": "image/png" },
-    { "src": "../icons/maskable-512.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "../icons/maskable-335.png?v=4", "sizes": "335x335", "type": "image/png", "purpose": "maskable" },
+    { "src": "../icons/launch-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
   ]
 }
