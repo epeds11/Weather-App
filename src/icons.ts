@@ -25,11 +25,17 @@ const ART: Record<string, [string, ((t: number) => string)?]> = {
   showers: [S(peekSun + cloud(0, 1) + drops([17, 27])), (t) => S(peekMoon(t) + cloud(0, 1) + drops([17, 27]))],
   storm: [S(cloud(0, 0, 1, dark) + bolt + drops([13, 36]))],
   snow: [S(cloud(0, 0) + flakes([14, 24, 34]))],
-  mix: [S(cloud(0, 0, 1, '#c6d5ea') + drops([15, 32]) + flakes([24]))],
+  mix: [S(cloud(0, 0, 1, '#c6d5ea') + drops([12]) + drops([28]) + flakes([19.5], 40) + flakes([35.5], 40))],
   fog: [S(cloud(0, -3, 1, dark) + lines('#c6d5ea'))],
   wind: [S('<g fill="none" stroke="#c6d9f0" stroke-width="3.2" stroke-linecap="round"><path d="M6 19h22a5.5 5.5 0 1 0-5.3-7"/><path d="M6 27h30a5.5 5.5 0 1 1-5.3 7"/><path d="M6 35h13a4 4 0 1 1-3.8 5.3"/></g>')],
   hot: [S(sun().replaceAll('#ffc93f', '#ff9340'))],
 };
+
+const RAIN = /rain|drizzle/i, SNOW = /snow|flurr/i;
+export const rainAndSnow = (words: string): boolean => RAIN.test(words) && SNOW.test(words);
+/** The short wording can stop at "Patchy Fog" under a snow picture. Then the full description says whether rain is falling as well. */
+export const fullerIcon = (icon: string, short: string, full: string): string =>
+  !RAIN.test(short) && !SNOW.test(short) && rainAndSnow(full.replace(/\bNew [^.]*possible\./g, '')) ? icon.replace(/\/(day|night)\/snow(?=[,?/]|$)/, '/$1/rain_snow') : icon;
 
 /** Reads the condition code out of a weather.gov icon address, e.g. .../day/tsra_sct,40/rain,60?size=medium */
 export function condition(iconUrl: string, text = ''): keyof typeof ART {
@@ -37,6 +43,8 @@ export function condition(iconUrl: string, text = ''): keyof typeof ART {
   const t = text.toLowerCase();
   if (/tsra|tornado|hurricane|tropical/.test(code) || (!code && t.includes('thunder'))) return 'storm';
   if (/rain_snow|rain_sleet|snow_sleet|fzra|sleet|rain_fzra|snow_fzra/.test(code)) return 'mix';
+  // The Weather Service sends its snow picture for rain and snow together, so only the words tell them apart.
+  if (/^(?:rain|snow)|^$/.test(code) && rainAndSnow(t)) return 'mix';
   if (/snow|blizzard/.test(code) || (!code && t.includes('snow'))) return 'snow';
   if (code.startsWith('rain_showers')) return 'showers';
   if (code === 'rain' || (!code && /rain|drizzle/.test(t))) return 'rain';

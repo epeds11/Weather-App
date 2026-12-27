@@ -1,5 +1,6 @@
 import { parseAmounts, type Amount, type RawGrid } from './amounts';
 import { parseGusts, type Gust } from './wind';
+import { fullerIcon } from './icons';
 import { getJson } from './net';
 import { DAY, HOUR, dayKey, sunUp } from './time';
 import { snowSeason, usualSnow } from './normals';
@@ -68,7 +69,7 @@ export function byTheSun<T extends { t: number; end: number; day: boolean; text:
 const parseHourly = (r: RawForecast, city: City): Hourly[] =>
   r.properties.periods.map((p) => ({ ...byTheSun(base(p), city), hum: num(p.relativeHumidity), dew: c2f(num(p.dewpoint)) }));
 const parseDaily = (r: RawForecast): Period[] =>
-  r.properties.periods.map((p) => ({ ...base(p), name: p.name, detail: p.detailedForecast }));
+  r.properties.periods.map((p) => ({ ...base(p), name: p.name, detail: p.detailedForecast, icon: fullerIcon(p.icon ?? '', p.shortForecast, p.detailedForecast ?? '') }));
 
 interface RawObs { properties: { timestamp: string; textDescription: string; icon: string | null } & Record<'temperature' | 'dewpoint' | 'windDirection' | 'windSpeed' | 'windGust' | 'barometricPressure' | 'seaLevelPressure' | 'visibility' | 'relativeHumidity' | 'windChill' | 'heatIndex', Q> }
 
@@ -179,8 +180,9 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
     failed.push(label);
     return prev;
   };
-  const hourly = got(hr, (x) => parseHourly(x, city), old?.hourly ?? [], 'hourly forecast');
   const daily = got(dy, parseDaily, old?.daily ?? [], 'daily forecast');
+  const hourly = got(hr, (x) => parseHourly(x, city), old?.hourly ?? [], 'hourly forecast')
+    .map((p) => ({ ...p, icon: fullerIcon(p.icon, p.text, daily.find((d) => d.t <= p.t && d.end > p.t)?.detail ?? '') }));
   if (!al) failed.push('warnings');
   if (failed.length === 3) throw new Error('weather.gov is not responding');
   if (al && !county) failed.push('nearby warnings');

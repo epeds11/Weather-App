@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest';
 import { airDays, levelOf } from '../src/air';
-import { condition } from '../src/icons';
+import { condition, fullerIcon } from '../src/icons';
 import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
@@ -346,6 +346,14 @@ describe('other logic', () => {
     expect(condition('https://api.weather.gov/icons/land/day/tsra_sct,40/rain,60?size=medium')).toBe('storm');
     expect(condition('https://api.weather.gov/icons/land/night/bkn?size=small')).toBe('cloudy');
     expect(condition('', 'Partly Cloudy')).toBe('few');
+    const snow = 'https://api.weather.gov/icons/land/day/snow,60?size=medium';
+    expect(['Rain And Snow Likely', 'Chance Rain And Snow Showers', 'Light Snow', 'Snow Showers', 'Heavy Snow then Slight Chance T-storms'].map((t) => condition(snow, t))).toEqual(['mix', 'mix', 'snow', 'snow', 'snow']);
+    expect(condition('https://api.weather.gov/icons/land/day/rain,30/snow,20', 'Chance Light Rain then Slight Chance Light Snow')).toBe('mix');
+    expect(condition('https://api.weather.gov/icons/land/day/rain,60', 'Rain Showers Likely')).toBe('rain');
+    const full = (short: string, long: string): string => condition(fullerIcon('https://api.weather.gov/icons/land/night/snow,40/bkn?size=medium', short, long), short);
+    expect(full('Patchy Fog then Mostly Cloudy', 'Patchy fog and a chance of rain and snow before midnight.')).toBe('mix');
+    expect(full('Patchy Fog', 'A chance of snow. New rainfall amounts less than a tenth of an inch possible.')).toBe('snow');
+    expect(full('Heavy Snow', 'Heavy snow, then a slight chance of rain.')).toBe('snow');
   });
   it('writes ages', () => expect(ago(0, 90 * MIN)).toBe('2 hr ago'));
 });
