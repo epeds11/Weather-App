@@ -188,6 +188,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .strip::-webkit-scrollbar { display: none; }
 .slot { flex: 0 0 60px; display: grid; justify-items: center; gap: 3px; font-size: 14px; }
 .slot b { font-size: 18px; }
+.slot .new-day { font-size: inherit; }
 .preview-box { position: relative; height: 210px; border-radius: 14px; overflow: hidden; background: #16233a; }
 .radar-slot.mini { position: absolute; inset: 0; }
 .slot-note { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); }

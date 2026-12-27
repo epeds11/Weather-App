@@ -9,7 +9,7 @@ import { goldenLight, sceneFor, type Scene } from '../sky';
 import { compared, comingUp } from '../coming';
 import { windNote } from '../wind';
 import { brief, firstWords, rainSummary } from '../summary';
-import { HOUR, ago, dayName, hourLabel, sunTimes, sunUp } from '../time';
+import { HOUR, ago, dayName, hourLabel, sunTimes, sunUp, hourOf, weekday } from '../time';
 import { alertRow, card, deg, more, windArrow } from './common';
 import type { Soon } from '../nowcast';
 import type { Risk } from '../risk';
@@ -134,9 +134,10 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
     )),
     falling ?? (summary ? h('p', { cls: 'summary' }, summary) : coming ? h('button', { cls: 'summary coming', onclick: () => go('daily') }, h('span', null, 'Next up: '), coming) : null));
 
-  const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 24).map((p, i) =>
+  // Times come round again after a day, so midnight carries the name of the day it starts.
+  const strip = h('div', { cls: 'strip hours' }, hours.slice(0, 36).map((p, i) =>
     h('button', { cls: 'slot', onclick: () => goHour(p.t) },
-      h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, i === 0 ? isDay : p.day, p.text, p.t), 'w'),
+      i && hourOf(p.t, tz) === 0 ? h('b', { cls: 'new-day' }, weekday(p.t, tz)) : h('span', { cls: 'dim' }, i === 0 ? 'Now' : hourLabel(p.t, tz)), svg(weatherIcon(p.icon, i === 0 ? isDay : p.day, p.text, p.t), 'w'),
       h('b', null, deg(p.temp)), h('span', { cls: p.pop >= 5 ? 'pop' : 'pop low', 'aria-label': `${p.pop}% chance of rain or snow` }, `${p.pop}%`))));
 
   const week = h('div', { cls: 'strip', role: 'list' }, days.slice(0, 6).map((d) => {
@@ -170,7 +171,7 @@ export function todayView({ city, wx, yesterday, outlook, air, airFailed, soon, 
       hero,
       // One line for warnings keeps the coming hours on the first screen. Tapping it lists them all.
       alerts.length ? h('div', { cls: 'alerts' }, alertRow(alerts[0]!, tz, alerts)) : null,
-      hours.length ? card('Next 24 hours', strip) : null),
+      hours.length ? card('Next 36 hours', strip) : null),
     place,
     preview,
     stormCard(wx.amounts, t, tz),
