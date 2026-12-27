@@ -306,6 +306,18 @@ describe('plain-English summary', () => {
   it('rain now', () => expect(s(pops(30, { 0: 90, 1: 80 }))).toBe('Rain likely now, ending by 2 PM.'));
   it('ignores a one-hour lull', () => expect(s(pops(30, { 4: 60, 6: 80 }))).toBe('Rain likely around 4 PM, ending by 7 PM.'));
   it('a single hour', () => expect(s(pops(30, { 4: 60 }))).toBe('Rain likely around 4 PM, but not for long.'));
+  it('carries on through a lower chance', () => {
+    expect(s(pops(40, { 14: 24, 15: 43, 16: 55, 17: 49, 18: 37, 19: 47, 20: 54, 21: 75, 22: 90, 23: 100, 24: 100, 25: 100 }))).toBe('Rain likely around 4 AM tonight, continuing after that.');
+    expect(s(pops(30, { 0: 90, 1: 60, 2: 40, 3: 31, 4: 28 }))).toBe('Rain likely now, ending by 3 PM.');
+  });
+  it('mentions another round', () => {
+    expect(s(pops(40, { 4: 60, 8: 70, 9: 80 }))).toBe('Rain likely around 4 PM, then more around 8 PM.');
+    expect(s(pops(40, { 0: 90, 1: 80, 8: 70 }))).toBe('Rain likely now, ending by 2 PM, then more around 8 PM.');
+    expect(s(pops(40, { 19: 60, 20: 60, 26: 70 }))).toBe('Rain likely around 7 AM, ending by 9 AM, then more around 2 PM tomorrow.');
+    expect(s(pops(40, { 4: 60, 9: 30 }))).toBe('Rain likely around 4 PM, but not for long.'); // a slim chance later is not another round
+    const p = hours(pops(40, { 0: 90, 1: 80, 8: 70 })); p[8]!.text = 'Snow Likely';
+    expect(rainSummary(p, NOW, TZ)).toBe('Rain likely now, ending by 2 PM, then snow around 8 PM.');
+  });
   it('only possible', () => expect(s(pops(30, { 4: 30, 5: 35 }))).toBe('Rain possible around 4 PM, ending by 6 PM.'));
   it('overnight', () => expect(s(pops(30, { 14: 60, 15: 60 }))).toBe('Rain likely around 2 AM, ending by 4 AM tonight.'));
   it('tomorrow morning', () => expect(s(pops(30, { 19: 60, 20: 60 }))).toBe('Rain likely around 7 AM, ending by 9 AM tomorrow.'));

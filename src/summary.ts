@@ -3,6 +3,8 @@ import { DAY, HOUR, dayKey, hourLabel, hourOf } from './time';
 
 const LIKELY = 50;
 const POSSIBLE = 25;
+/** Likely rain carries on until its chance falls below this. */
+const LULL = 35;
 
 /** The kind of weather in a run of wet hours. */
 export function kind(block: Hourly[]): string {
@@ -34,24 +36,25 @@ export function rainSummary(hourly: Hourly[], now: number, tz: string, clearNow 
   const likely = max >= LIKELY;
   const min = likely ? LIKELY : POSSIBLE;
   const start = hrs.findIndex((p) => p.pop >= min);
-  // It ends at the first hour that begins two drier hours in a row. A single dry hour is just a lull.
+  // It ends at the first hour that begins two dry hours in a row. A single dry hour, or a slightly lower chance, is just a lull.
+  const dry = likely ? LULL : POSSIBLE;
   let end = start + 1;
-  while (end < hrs.length && !(hrs[end]!.pop < min && (hrs[end + 1]?.pop ?? 0) < min)) end++;
+  while (end < hrs.length && !(hrs[end]!.pop < dry && (hrs[end + 1]?.pop ?? 0) < dry)) end++;
   const block = hrs.slice(start, end);
   const what = `${kind(block)} ${likely ? 'likely' : 'possible'}`;
-  const open = end >= hrs.length;
-  const endT = open ? 0 : hrs[end]!.t;
-  const from = hrs[start]!.t;
-  const at = clearNow ? 'at times' : 'now';
-  if (start === 0) return open ? `${what} ${at}${clearNow ? '' : ' and'} through the next 24 hours.` : `${what} ${at}, ending by ${when(endT, now, tz)}.`;
-  if (open) return `${what} around ${when(from, now, tz)}, continuing after that.`;
-  if (endT - from <= HOUR) return `${what} around ${when(from, now, tz)}, but not for long.`;
-  let a = when(from, now, tz);
-  const b = when(endT, now, tz);
+  const at = clearNow ? 'at times' : 'now', from = hrs[start]!.t;
+  if (end >= hrs.length) return start === 0 ? `${what} ${at}${clearNow ? '' : ' and'} through the next 24 hours.` : `${what} around ${when(from, now, tz)}, continuing after that.`;
+  const endT = hrs[end]!.t, brief = endT - from <= HOUR;
+  // Another round later on is worth a mention, or it sounds as if the day is dry from here.
+  const tomorrow = dayKey(now + DAY, tz), later = hourly.filter((p) => p.t > endT && p.t < now + 1.5 * DAY && dayKey(p.t, tz) <= tomorrow && p.pop >= POSSIBLE);
+  const again = later.findIndex((p) => p.pop >= min), next = again < 0 ? '' : kind(later.slice(again));
   // "around 4 AM tomorrow, ending by 8 AM tomorrow" repeats itself.
-  const same = / (tomorrow|tonight)$/.exec(a)?.[0];
-  if (same && b.endsWith(same)) a = a.slice(0, -same.length);
-  return `${what} around ${a}, ending by ${b}.`;
+  const times = [from, endT, ...(next ? [later[again]!.t] : [])].filter((_, i) => i !== 1 || !brief || start === 0).map((t) => when(t, now, tz));
+  const said = times.map((t, i) => { const day = / (tomorrow|tonight)$/.exec(t)?.[0]; return day && times[i + 1]?.endsWith(day) ? t.slice(0, -day.length) : t; });
+  const more = next ? `, then ${next === kind(block) ? 'more' : next.toLowerCase()} around ${said.pop()}` : '';
+  if (start === 0) return `${what} ${at}, ending by ${said[1]}${more}.`;
+  if (brief) return `${what} around ${said[0]}${more || ', but not for long'}.`;
+  return `${what} around ${said[0]}, ending by ${said[1]}${more}.`;
 }
 
 /** Whole sentences from the start of a forecast, up to about two lines on a phone. */
