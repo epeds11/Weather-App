@@ -37,6 +37,17 @@ export const rainAndSnow = (words: string): boolean => RAIN.test(words) && SNOW.
 export const fullerIcon = (icon: string, short: string, full: string): string =>
   !RAIN.test(short) && !SNOW.test(short) && rainAndSnow(full.replace(/\bNew [^.]*possible\./g, '')) ? icon.replace(/\/(day|night)\/snow(?=[,?/]|$)/, '/$1/rain_snow') : icon;
 
+/** A chance smaller than this leaves the picture to the sky. */
+export const LIKELY = 30;
+/** A day that starts dry and turns wet comes as two pictures, like day/bkn/snow,70. This puts the wet one first, as its chance is the one shown. Thunder always wins. */
+export function wetterIcon(icon: string): string {
+  const m = /^(.*\/(?:day|night)\/)([^?/]+)\/([^?/]+)(.*)$/.exec(icon);
+  if (!m) return icon;
+  const [, start, one, two, rest] = m as unknown as string[], chance = (x: string): number => Number(/,(\d+)/.exec(x)?.[1] ?? 0), storm = (x: string): boolean => x.startsWith('tsra');
+  const swap = chance(two!) >= LIKELY && !storm(one!) && (storm(two!) || chance(two!) > chance(one!));
+  return swap ? `${start}${two}/${one}${rest}` : icon;
+}
+
 /** Reads the condition code out of a weather.gov icon address, e.g. .../day/tsra_sct,40/rain,60?size=medium */
 export function condition(iconUrl: string, text = ''): keyof typeof ART {
   const code = /\/(?:day|night)\/([a-z_]+)/.exec(iconUrl)?.[1] ?? '';
@@ -55,6 +66,7 @@ export function condition(iconUrl: string, text = ''): keyof typeof ART {
   if (/few|sct/.test(code) || (!code && t.includes('part'))) return 'few';
   return 'clear';
 }
+export const isWet = (iconUrl: string, text = ''): boolean => ['rain', 'showers', 'storm', 'snow', 'mix'].includes(condition(iconUrl, text));
 export const WIND = ART['wind']![0];
 export function weatherIcon(iconUrl: string, day: boolean, text = '', t = Date.now()): string {
   const a = ART[condition(iconUrl, text)]!;

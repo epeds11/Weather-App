@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest';
 import { airDays, levelOf } from '../src/air';
-import { condition, fullerIcon } from '../src/icons';
+import { condition, fullerIcon, wetterIcon } from '../src/icons';
 import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
@@ -354,6 +354,9 @@ describe('other logic', () => {
     expect(full('Patchy Fog then Mostly Cloudy', 'Patchy fog and a chance of rain and snow before midnight.')).toBe('mix');
     expect(full('Patchy Fog', 'A chance of snow. New rainfall amounts less than a tenth of an inch possible.')).toBe('snow');
     expect(full('Heavy Snow', 'Heavy snow, then a slight chance of rain.')).toBe('snow');
+    const wet = (parts: string): string => wetterIcon(`https://api.weather.gov/icons/land/day/${parts}?size=medium`).replace(/^.*day\/|\?.*$/g, '');
+    expect(['bkn/snow,70', 'rain,20/rain,60', 'bkn/rain,20', 'rain,60/snow,40', 'snow,50', 'tsra,40/rain,80', 'rain,80/tsra,40', 'sct/bkn'].map(wet)).toEqual(['snow,70/bkn', 'rain,60/rain,20', 'bkn/rain,20', 'rain,60/snow,40', 'snow,50', 'tsra,40/rain,80', 'tsra,40/rain,80', 'sct/bkn']);
+    expect(wetterIcon('')).toBe('');
   });
   it('writes ages', () => expect(ago(0, 90 * MIN)).toBe('2 hr ago'));
 });

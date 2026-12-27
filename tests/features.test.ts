@@ -376,6 +376,15 @@ describe('14-day forecast', () => {
     expect(ahead(r[0]!, at(0, 20)).pop).toBe(40); // the picture and chance are for tonight
     expect(temps(forecastDays(wx(official(0, 7).slice(1), per(true, -1, 99)), far, at(0, 20), tz))[0]).toBe('70/50'); // yesterday's is not reused
   });
+  it('shows the picture that goes with the chance', () => {
+    const icon = (code: string, day: boolean): string => `/land/${day ? 'day' : 'night'}/${code}`;
+    const row = (a: [string, number], b: [string, number]) => ({ key: '', t: at(0, 6), rough: false, day: { ...per(true, 0, 70), icon: icon(a[0], true), pop: a[1] }, night: { ...per(false, 0, 50), icon: icon(b[0], false), pop: b[1] } });
+    const pick = (a: [string, number], b: [string, number]): string => { const r = ahead(row(a, b), at(0, 10)); return `${r.p.day ? 'day' : 'night'} ${r.pop}`; };
+    expect(pick(['bkn', 10], ['snow,70', 70])).toBe('night 70');
+    expect(pick(['rain,60', 60], ['snow,30', 30])).toBe('day 60');
+    expect(pick(['few', 0], ['rain,20', 20])).toBe('day 20'); // a slight chance overnight leaves a sunny day sunny
+    expect(pick(['few', 5], ['fog', 40])).toBe('day 40');
+  });
   it('moves on to the new day after midnight', () =>
     expect(temps(forecastDays(wx([per(false, -1, 49), ...official(0, 7)]), far, at(0, 2), tz))[0]).toBe('70/50'));
   it('completes a last day without a night, and still works with no outlook', () => {

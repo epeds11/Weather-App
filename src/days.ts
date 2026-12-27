@@ -1,3 +1,4 @@
+import { LIKELY, isWet } from './icons';
 import { isOvernight, pairDays, type Hourly, type Period, type Weather } from './nws';
 import type { Outlook, OutlookDay } from './outlook';
 import { dayKey } from './time';
@@ -46,5 +47,8 @@ export function hoursAhead({ hourly, now }: Weather, t: number): Hourly[] {
 /** What a day still has in store: its picture, and the best chance of rain or snow. By evening that is the night's. */
 export function ahead(d: DayRow, now: number): { p: Period; pop: number } {
   const day = d.day && d.day.end > now ? d.day : null;
-  return { p: day ?? d.night ?? d.day!, pop: Math.max(day?.pop ?? 0, d.night?.pop ?? 0) };
+  const pop = Math.max(day?.pop ?? 0, d.night?.pop ?? 0);
+  // When the night is the likelier half to be wet, its picture goes with its chance.
+  const wetNight = day && d.night && d.night.pop > day.pop && pop >= LIKELY && isWet(d.night.icon, d.night.text);
+  return { p: (wetNight ? d.night : day ?? d.night) ?? d.day!, pop };
 }
