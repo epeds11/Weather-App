@@ -1,7 +1,8 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest';
 import { airDays, levelOf } from '../src/air';
-import { condition, fullerIcon, wetterIcon } from '../src/icons';
+import { forceOf } from '../src/force';
+import { condition, fullerIcon, weatherIcon, wetterIcon, wordForce } from '../src/icons';
 import { feelsLike, mergeAlerts, milesTo, type Alert, isOvernight, pairDays, type Hourly, type Period } from '../src/nws';
 import { rainSummary } from '../src/summary';
 import { HOUR, MIN, ago, sunTimes } from '../src/time';
@@ -357,6 +358,20 @@ describe('other logic', () => {
     const wet = (parts: string): string => wetterIcon(`https://api.weather.gov/icons/land/day/${parts}?size=medium`).replace(/^.*day\/|\?.*$/g, '');
     expect(['bkn/snow,70', 'rain,20/rain,60', 'bkn/rain,20', 'rain,60/snow,40', 'snow,50', 'tsra,40/rain,80', 'rain,80/tsra,40', 'sct/bkn'].map(wet)).toEqual(['snow,70/bkn', 'rain,60/rain,20', 'bkn/rain,20', 'rain,60/snow,40', 'snow,50', 'tsra,40/rain,80', 'tsra,40/rain,80', 'sct/bkn']);
     expect(wetterIcon('')).toBe('');
+  });
+  it('tells light, moderate and heavy rain and snow apart', () => {
+    expect(['Chance Light Snow', 'Flurries', 'Heavy Snow then Slight Chance T-storms', 'Light Rain then Rain', 'Light Snow then Partly Cloudy', 'Rain Showers Likely', 'Light Wind', 'Sunny'].map(wordForce)).toEqual([1, 1, 3, null, 1, null, null, null]);
+    const at = Date.UTC(2026, 11, 26, 12), H = 36e5, half = (water: number, snow = 0) => [0, 6].map((h) => ({ t: at + h * H, end: at + (h + 6) * H, water: water / 2, snow: snow / 2, ice: 0 }));
+    const f = (code: string, text: string, amounts = half(0), hours = 12) => forceOf({ t: at, end: at + hours * H, icon: `/land/day/${code}`, text }, amounts);
+    expect([0.05, 0.4, 1.2].map((w) => f('rain,80', 'Rain', half(w)))).toEqual([1, 2, 3]);
+    expect([0.05, 0.4, 1.2].map((w) => f('rain,80', 'Light Rain', half(w)))).toEqual([1, 1, 1]); // the forecasters' own word comes first
+    expect([[0.04, 0.5], [0.2, 2], [0.6, 6]].map(([w, s]) => f('snow,80', 'Snow', half(w!, s)))).toEqual([1, 2, 3]);
+    expect(f('snow,80', 'Snow', half(0.5))).toBe(3); // snowfall not forecast yet, so judged from its water
+    expect(f('snow,80', 'Rain And Snow', half(0.4, 0.1))).toBe(2);
+    expect([0.12, 0.9, 3.6].map((w) => f('rain,80', 'Rain', half(w), 1))).toEqual([1, 2, 3]);
+    expect(f('rain,80', 'Rain', [])).toBe(2);
+    const marks = (code: string, force: 1 | 2 | 3): number => (weatherIcon(`/land/day/${code}`, true, '', 0, force).match(/l-1\.6 5|M0-3\.2v6\.4/g) ?? []).length;
+    expect(['rain', 'rain_showers', 'snow', 'rain_snow', 'tsra'].map((c) => [marks(c, 1), marks(c, 2), marks(c, 3)])).toEqual([[2, 3, 5], [2, 3, 5], [2, 3, 5], [2, 4, 6], [2, 4, 6]]);
   });
   it('writes ages', () => expect(ago(0, 90 * MIN)).toBe('2 hr ago'));
 });

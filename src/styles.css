@@ -225,9 +225,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: tou
 .rough-note { padding: 14px 16px 12px; border-top: 1px solid var(--line, rgb(255 255 255 / .1)); background: rgb(255 255 255 / .05); font-size: 14px; line-height: 1.4; color: #b9c9e2; }
 .rough-note b { display: block; font-size: 16px; color: #fff; }
 .day-art { display: grid; justify-items: center; line-height: 1.1; }
-.day-art .pop { margin-top: 2px; } /* clear of the snowflakes */
-.day-art .ico { width: 44px; height: 44px; }
-.day-art .pop { font-size: 13px; margin-top: -3px; }
+.day-art .ico { width: 44px; height: 44px; margin-top: -3px; }
+.day-art .pop { font-size: 13px; margin-top: 2px; } /* clear of the snowflakes */
 .chance.low::before, .chance.low i { display: none; }
 .chance.low em { color: var(--dim); }
 .range { position: relative; height: 8px; border-radius: 3px; background: var(--card-2); }

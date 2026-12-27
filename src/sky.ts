@@ -1,5 +1,5 @@
 import { clamp } from './dom';
-import type { condition } from './icons';
+import { wordForce, type Force, type condition } from './icons';
 import { moonLit, moonPhase } from './moon';
 import { MIN } from './time';
 
@@ -17,10 +17,10 @@ export interface Scene {
 
 const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
-export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: boolean, mph: number | null, dir: string, gold = 0): Scene {
+export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: boolean, mph: number | null, dir: string, gold = 0, force: Force = wordForce(text) ?? 2): Scene {
   const at = POINTS.indexOf(dir);
   const wind = clamp(mph ?? 0, 0, 45) * (at < 0 ? 0.5 : -Math.sin((at * Math.PI) / 8));
-  const much = /heavy/i.test(text) ? 1.7 : /light|drizzle|slight|flurr/i.test(text) ? 0.55 : 1;
+  const much = [0.55, 1, 1.7][force - 1]!;
   const s: Scene = { sun: false, moon: false, stars: 0, clouds: 0, tone: day ? 'light' : 'night', rain: 0, snow: 0, fog: false, gusts: false, bolts: false, hot: false, wind, gold: Math.round(gold * 2) / 2 };
   const open = (stars: number) => { s.sun = day; s.moon = !day; s.stars = day ? 0 : stars * (1 - 0.7 * s.gold); };
   switch (kind) {
@@ -32,9 +32,9 @@ export function sceneFor(kind: ReturnType<typeof condition>, text: string, day: 
     case 'fog': s.clouds = 3; s.fog = true; break;
     case 'showers': open(14); s.clouds = 6; s.rain = 0.7 * much; break;
     case 'rain': s.clouds = 8; s.rain = much; break;
-    case 'storm': s.clouds = 9; s.rain = 1.5; s.bolts = true; break;
+    case 'storm': s.clouds = 9; s.rain = [0.8, 1.5, 2.1][force - 1]!; s.bolts = true; break;
     case 'snow': s.clouds = 6; s.snow = much; break;
-    case 'mix': s.clouds = 8; s.rain = 0.5; s.snow = 0.5; break;
+    case 'mix': s.clouds = 8; s.rain = s.snow = 0.5 * much; break;
   }
   if (day && (['rain', 'mix', 'snow', 'cloudy', 'fog'].includes(kind))) s.tone = 'grey';
   if (kind === 'storm') s.tone = 'dark';

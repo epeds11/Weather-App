@@ -41,7 +41,7 @@ export function hoursAhead({ hourly, now }: Weather, t: number): Hourly[] {
   if (!first) return [];
   if (!now) return [first, ...rest];
   const wind = now.wind === null ? {} : { wind: `${now.wind < 1 ? 0 : Math.round(now.wind)} mph`, dir: now.dir };
-  return [{ ...first, temp: now.temp, text: now.text || first.text, icon: now.icon || first.icon, ...wind }, ...rest];
+  return [{ ...first, temp: now.temp, text: now.text || first.text, force: now.text && !now.estimated ? undefined : first.force, icon: now.icon || first.icon, ...wind }, ...rest];
 }
 
 /** What a day still has in store: its picture, and the best chance of rain or snow. By evening that is the night's. */

@@ -8,24 +8,30 @@ const cloud = (x = 0, y = 0, k = 1, fill = '#dfe9f7') =>
 const rays = Array.from({ length: 8 }, (_, i) => `<path d="M24 5.5v4.5" transform="rotate(${i * 45} 24 24)"/>`).join('');
 const sun = (t = '') => `<g class="orb" transform="${t}"><circle cx="24" cy="24" r="9.5" fill="#ffc93f"/><g class="rays" stroke="#ffc93f" stroke-width="3" stroke-linecap="round">${rays}</g></g>`;
 const moon = (t: number, x = 24, y = 24, r = 16): string => `<g class="orb lunar">${moonShape(moonPhase(t), x, y, r, '#f6e8b4', 'fill="#9db4dd" fill-opacity=".2" stroke="#b9cbea" stroke-opacity=".55" stroke-width="1"')}</g>`;
-const drops = (xs: number[], c = '#4db5ff', y = 36) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${xs.map((x, i) => `<path d="M${x} ${y + (i % 2) * 2}l-1.6 5"/>`).join('')}</g>`;
-const flakes = (xs: number[], y = 39) => xs.map((x, i) => `<g transform="translate(${x} ${y + (i % 2) * 3})" stroke="#e8f4ff" stroke-width="1.7" stroke-linecap="round"><path d="M0-3.2v6.4M-2.8-1.6l5.6 3.2M2.8-1.6l-5.6 3.2"/></g>`).join('');
-const bolt = '<path fill="#ffc93f" d="m25.5 30-6 9h4.2l-1.7 7 7.5-10h-4.5l2.5-6Z"/>';
-const dark = '#a9bbd6';
+type Spot = [x: number, y: number];
+const drops = (at: Spot[]): string => `<g stroke="#4db5ff" stroke-width="3" stroke-linecap="round">${at.map(([x, y]) => `<path d="M${x} ${y}l-1.6 5"/>`).join('')}</g>`;
+const flakes = (at: Spot[]): string => at.map(([x, y]) => `<g transform="translate(${x} ${y})" stroke="#e8f4ff" stroke-width="1.7" stroke-linecap="round"><path d="M0-3.2v6.4M-2.8-1.6l5.6 3.2M2.8-1.6l-5.6 3.2"/></g>`).join('');
+const bolt = (y = 0): string => `<path fill="#ffc93f" transform="translate(0 ${y})" d="m25.5 30-6 9h4.2l-1.7 7 7.5-10h-4.5l2.5-6Z"/>`;
+const grey = '#c6d5ea', dark = '#a9bbd6';
 const lines = (c: string) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M9 37h30M14 43h20"/></g>`;
 
 const peekSun = sun('translate(9 -5) scale(.72)');
 const peekMoon = (t: number): string => moon(t, 32.5, 12.5, 9.5);
+/** How hard it rains or snows: light, moderate or heavy. */
+export type Force = 1 | 2 | 3;
+/** Rain and snow in light, moderate and heavy. More falls when it is heavier, from a higher, darker cloud that makes room for it. */
+const FALLING: Record<string, (sky: string) => [string, string, string]> = {
+  rain: () => [cloud(0, 0, 1, grey) + drops([[19.5, 36], [29.5, 38]]), cloud(0, 0, 1, grey) + drops([[15, 36], [24, 38], [33, 36]]), cloud(0, -6, 1, dark) + drops([[14, 30], [24, 30], [34, 30], [18.4, 39], [28.4, 39]])],
+  showers: (sky) => [cloud(0, 1) + drops([[19.5, 37], [29.5, 39]]), cloud(0, 1) + drops([[15, 37], [24, 39], [33, 37]]), cloud(0, -1.5, 1, grey) + drops([[14, 34], [24, 34], [34, 34], [18.4, 41.5], [28.4, 41.5]])].map((x) => sky + x) as [string, string, string],
+  snow: () => [cloud() + flakes([[18.5, 39], [29.5, 41]]), cloud() + flakes([[14, 39], [24, 42], [34, 39]]), cloud(0, -6, 1, grey) + flakes([[13.5, 33], [24, 33], [34.5, 33], [18.7, 41.5], [29.3, 41.5]])],
+  mix: () => [cloud(0, 0, 1, grey) + drops([[19.5, 36]]) + flakes([[30, 40]]), cloud(0, 0, 1, grey) + drops([[12, 36], [28, 36]]) + flakes([[19.5, 40], [35.5, 40]]), cloud(0, -6, 1, dark) + drops([[14, 30], [34.5, 30], [24.5, 39]]) + flakes([[24, 33], [16, 42], [32.5, 42]])],
+  storm: () => [cloud(0, 0, 1, grey) + bolt() + drops([[14.5, 36], [35, 38]]), cloud(0, 0, 1, dark) + bolt() + drops([[10.5, 36], [17.5, 38], [33, 38], [39, 36]]), cloud(0, -6, 1, '#8ea2c4') + bolt(-5) + drops([[10.5, 30], [17.5, 32], [33, 32], [39.5, 30], [13, 40], [35.5, 40]])],
+};
 /** By day, and at night when that looks different. The moon is drawn as it is at that time. */
 const ART: Record<string, [string, ((t: number) => string)?]> = {
   clear: [S(sun()), (t) => S(moon(t))],
   few: [S(peekSun + cloud(0, 6)), (t) => S(peekMoon(t) + cloud(0, 6))],
   cloudy: [S(cloud(9, -2, .8, dark) + cloud(0, 6))],
-  rain: [S(cloud(0, 0, 1, '#c6d5ea') + drops([15, 24, 33]))],
-  showers: [S(peekSun + cloud(0, 1) + drops([17, 27])), (t) => S(peekMoon(t) + cloud(0, 1) + drops([17, 27]))],
-  storm: [S(cloud(0, 0, 1, dark) + bolt + drops([13, 36]))],
-  snow: [S(cloud(0, 0) + flakes([14, 24, 34]))],
-  mix: [S(cloud(0, 0, 1, '#c6d5ea') + drops([12]) + drops([28]) + flakes([19.5], 40) + flakes([35.5], 40))],
   fog: [S(cloud(0, -3, 1, dark) + lines('#c6d5ea'))],
   wind: [S('<g fill="none" stroke="#c6d9f0" stroke-width="3.2" stroke-linecap="round"><path d="M6 19h22a5.5 5.5 0 1 0-5.3-7"/><path d="M6 27h30a5.5 5.5 0 1 1-5.3 7"/><path d="M6 35h13a4 4 0 1 1-3.8 5.3"/></g>')],
   hot: [S(sun().replaceAll('#ffc93f', '#ff9340'))],
@@ -68,8 +74,16 @@ export function condition(iconUrl: string, text = ''): keyof typeof ART {
 }
 export const isWet = (iconUrl: string, text = ''): boolean => ['rain', 'showers', 'storm', 'snow', 'mix'].includes(condition(iconUrl, text));
 export const WIND = ART['wind']![0];
-export function weatherIcon(iconUrl: string, day: boolean, text = '', t = Date.now()): string {
-  const a = ART[condition(iconUrl, text)]!;
+/** What the words say about how hard it falls, or null when they do not say. */
+export function wordForce(text: string): Force | null {
+  const wet = text.split(/ then /i).filter((x) => /rain|snow|shower|storm|sleet|drizzle|flurr|freezing|blizzard|wintry/i.test(x));
+  if (wet.some((x) => /heavy|blizzard/i.test(x))) return 3;
+  return wet.length && wet.every((x) => /light|drizzle|flurr/i.test(x)) ? 1 : null;
+}
+export function weatherIcon(iconUrl: string, day: boolean, text = '', t = Date.now(), force: Force = wordForce(text) ?? 2): string {
+  const kind = condition(iconUrl, text), falling = FALLING[kind];
+  if (falling) return S(falling(day ? peekSun : peekMoon(t))[force - 1]!);
+  const a = ART[kind]!;
   return day || !a[1] ? a[0] : a[1](t);
 }
 

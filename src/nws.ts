@@ -1,6 +1,7 @@
 import { parseAmounts, type Amount, type RawGrid } from './amounts';
 import { parseGusts, type Gust } from './wind';
-import { fullerIcon, wetterIcon } from './icons';
+import { forceOf } from './force';
+import { fullerIcon, wetterIcon, type Force } from './icons';
 import { getJson } from './net';
 import { DAY, HOUR, dayKey, sunUp } from './time';
 import { snowSeason, usualSnow } from './normals';
@@ -9,8 +10,8 @@ import { readCache, writeCache, type City } from './store';
 const API = 'https://api.weather.gov';
 type Q = { value: number | null } | null | undefined;
 
-export interface Hourly { t: number; end: number; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; day: boolean; hum: number | null; dew: number | null }
-export interface Period { name: string; t: number; end: number; day: boolean; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; detail: string }
+export interface Hourly { t: number; end: number; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; day: boolean; hum: number | null; dew: number | null; force?: Force }
+export interface Period { name: string; t: number; end: number; day: boolean; temp: number; pop: number; wind: string; dir: string; icon: string; text: string; detail: string; /** How hard it rains or snows. */ force?: Force }
 export interface Now { t: number; station: string; text: string; icon: string; temp: number; feels: number; hum: number | null; dew: number | null; wind: number | null; gust: number | null; dir: string; pressure: number | null; vis: number | null; estimated: boolean }
 export interface Alert { id: string; event: string; area: string; severity: string; desc: string; instruction: string; ends: number; sender: string; /** Miles from the saved place to the alert area, when the place itself is outside it. */ near?: number }
 /** The local forecast office responsible for a place. */
@@ -180,15 +181,16 @@ export async function loadWeather(city: City): Promise<{ data: Weather; failed: 
     failed.push(label);
     return prev;
   };
-  const daily = got(dy, parseDaily, old?.daily ?? [], 'daily forecast');
+  const amounts = grid?.amounts ?? old?.amounts;
+  const daily = got(dy, parseDaily, old?.daily ?? [], 'daily forecast').map((p) => ({ ...p, force: forceOf(p, amounts) }));
   const hourly = got(hr, (x) => parseHourly(x, city), old?.hourly ?? [], 'hourly forecast')
-    .map((p) => ({ ...p, icon: fullerIcon(p.icon, p.text, daily.find((d) => d.t <= p.t && d.end > p.t)?.detail ?? '') }));
+    .map((p) => { const q = { ...p, icon: fullerIcon(p.icon, p.text, daily.find((d) => d.t <= p.t && d.end > p.t)?.detail ?? '') }; return { ...q, force: forceOf(q, amounts) }; });
   if (!al) failed.push('warnings');
   if (failed.length === 3) throw new Error('weather.gov is not responding');
   if (al && !county) failed.push('nearby warnings');
   const t = Date.now();
   const data: Weather = {
-    office: info.office, amounts: grid?.amounts ?? old?.amounts, gusts: grid?.gusts ?? old?.gusts, updated: t, hourly, daily,
+    office: info.office, amounts, gusts: grid?.gusts ?? old?.gusts, updated: t, hourly, daily,
     snowSeason: normal ? snowSeason(normal, dayKey(t, city.tz)) : old?.snowSeason,
     today: daily.find((p) => p.day && dayKey(p.t, city.tz) === dayKey(t, city.tz)) ?? old?.today,
     now: obs ?? fromHourly(hourly.find((p) => p.end > t)),
