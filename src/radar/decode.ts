@@ -1,15 +1,16 @@
 import { ahead, flow, rough, type Flow, type Rough, type Start } from './ahead';
 import { classify, noaaClass, type TypeSource } from './observed';
-import { dbzToIndex, strengthTable, typeTable, type ColorTable } from './palette';
+import { dbzToIndex, noaaToIndex, strengthTable, typeTable, type ColorTable } from './palette';
 import type { Grid } from './timeline';
 
-let strengths: ColorTable | null = null;
+let powers: ColorTable | null = null;
 let types: ColorTable | null = null;
+type Tiles = (Blob | null)[];
 let ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null = null;
 
 /** Stitches PNG tiles, or a single picture of the whole area, into one image of radar intensity. Typed tiles give two bytes per pixel: intensity, then type. */
 async function assemble(tiles: (Blob | null)[], nx: number, ny: number, typed: boolean): Promise<Uint8Array> {
-  const table = typed ? (types ??= typeTable()) : (strengths ??= strengthTable());
+  const table = typed ? (types ??= typeTable()) : (powers ??= strengthTable());
   const bitmaps = await Promise.all(tiles.map((b) => (b ? createImageBitmap(b) : null)));
   const w = nx * 256;
   const whole = tiles.length === 1, pw = whole ? w : 256, ph = whole ? ny * 256 : 256;
@@ -44,6 +45,14 @@ async function assemble(tiles: (Blob | null)[], nx: number, ny: number, typed: b
   return out;
 }
 
+/** One radar scan: tiles from Iowa State, or a single picture from NOAA. */
+export interface Scanned { tiles: Tiles; noaa: boolean }
+async function strengths(s: Scanned, nx: number, ny: number): Promise<Uint8Array> {
+  const d = await assemble(s.tiles, nx, ny, false);
+  if (s.noaa) for (let i = 0; i < d.length; i++) d[i] = noaaToIndex[d[i]!]!;
+  return d;
+}
+
 async function readNoaa(b: Blob, w: number, h: number): Promise<Uint8Array | null> {
   const bmp = await createImageBitmap(b);
   if (bmp.width !== w || bmp.height !== h) { bmp.close(); return null; }
@@ -58,9 +67,11 @@ async function readNoaa(b: Blob, w: number, h: number): Promise<Uint8Array | nul
   return out;
 }
 
-/** Observed radar strength combined with the type of precipitation, in the same two-byte form as typed forecast tiles. */
-async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, src: TypeSource): Promise<Uint8Array> {
-  const power = await assemble(tiles, nx, ny, false);
+type Types = ReturnType<typeof classify>;
+const known = new Map<string, Types>();
+async function typesOf(src: TypeSource, nx: number, ny: number): Promise<Types> {
+  const had = known.get(src.key);
+  if (had) return had;
   const W = nx * 256, w = nx * 128, h = ny * 128;
   let model: Uint8Array | null = null;
   if (src.model) {
@@ -68,7 +79,17 @@ async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, 
     model = new Uint8Array(w * h);
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) model[i] = full[(y * 2 * W + x * 2) * 2 + 1]!;
   }
-  const { type, sure } = classify(src.noaa && (await readNoaa(src.noaa, w, h).catch(() => null)), model, w, h, src.z, src.old);
+  const made = classify(src.noaa && (await readNoaa(src.noaa, w, h).catch(() => null)), model, w, h, src.z, src.old);
+  known.set(src.key, made);
+  for (const k of known.keys()) { if (known.size <= 6) break; known.delete(k); }
+  return made;
+}
+
+/** Observed radar strength combined with the type of precipitation, in the same two-byte form as typed forecast tiles. */
+async function assembleObserved(scan: Scanned, nx: number, ny: number, src: TypeSource): Promise<Uint8Array> {
+  const power = await strengths(scan, nx, ny);
+  const W = nx * 256, w = nx * 128;
+  const { type, sure } = await typesOf(src, nx, ny);
   const out = new Uint8Array(power.length * 2);
   const faint = dbzToIndex(15);
   for (let i = 0; i < power.length; i++) {
@@ -83,13 +104,12 @@ async function assembleObserved(tiles: (Blob | null)[], nx: number, ny: number, 
   return out;
 }
 
-type Tiles = (Blob | null)[];
 /** Everything needed to move the newest radar ahead. `key` names it, so it is worked out once for all the forecast frames. */
-export interface Lead { key: string; t: number; grid: Grid; now: Tiles; source: TypeSource | null; around: Grid; wide: Tiles; before: Tiles; gap: number }
+export interface Lead { key: string; t: number; grid: Grid; now: Scanned; source: TypeSource | null; around: Grid; wide: Scanned; before: Scanned; gap: number }
 let start: { key: string; made: Promise<Start> } | null = null;
 async function prepare(l: Lead): Promise<Start> {
   const { grid, around: r } = l;
-  const [data, wide, before] = [await (l.source ? assembleObserved(l.now, grid.nx, grid.ny, l.source) : assemble(l.now, grid.nx, grid.ny, false)), await assemble(l.wide, r.nx, r.ny, false), await assemble(l.before, r.nx, r.ny, false)];
+  const [data, wide, before] = [await (l.source ? assembleObserved(l.now, grid.nx, grid.ny, l.source) : strengths(l.now, grid.nx, grid.ny)), await strengths(l.wide, r.nx, r.ny), await strengths(l.before, r.nx, r.ny)];
   return { typed: !!l.source, data, grid, wide, around: r, flow: flow(rough(before, r.nx * 256, r.ny * 256, r.z), rough(wide, r.nx * 256, r.ny * 256, r.z), l.gap) };
 }
 /** A forecast frame that starts from the real radar. Without that, it is the model alone. */
@@ -100,9 +120,9 @@ async function assembleAhead(tiles: Tiles, l: Lead, minutes: number): Promise<Ui
 }
 
 /** A picture to decode. `source` goes with observed radar, `lead` with a forecast that starts from it. */
-export interface Task { tiles: Tiles; nx: number; ny: number; typed: boolean; source?: TypeSource | null; lead?: { from: Lead; minutes: number } | null; /** Remembers a rough copy under this name, for `between`. */ name?: string; z?: number }
-export async function run({ tiles, nx, ny, typed, source, lead, name, z = 0 }: Task): Promise<Uint8Array> {
-  const d = await (source ? assembleObserved(tiles, nx, ny, source) : lead ? assembleAhead(tiles, lead.from, lead.minutes) : assemble(tiles, nx, ny, typed));
+export interface Task { tiles: Tiles; noaa?: boolean; nx: number; ny: number; typed: boolean; source?: TypeSource | null; lead?: { from: Lead; minutes: number } | null; /** Remembers a rough copy under this name, for `between`. */ name?: string; z?: number }
+export async function run({ tiles, noaa = false, nx, ny, typed, source, lead, name, z = 0 }: Task): Promise<Uint8Array> {
+  const d = await (source ? assembleObserved({ tiles, noaa }, nx, ny, source) : lead ? assembleAhead(tiles, lead.from, lead.minutes) : typed ? assemble(tiles, nx, ny, true) : strengths({ tiles, noaa }, nx, ny));
   if (name) {
     copies.delete(name);
     copies.set(name, rough(d, nx * 256, ny * 256, z, d.length / (nx * ny * 65536)));
@@ -111,8 +131,9 @@ export async function run({ tiles, nx, ny, typed, source, lead, name, z = 0 }: T
   return d;
 }
 const copies = new Map<string, Rough>();
-/** How things moved from one picture to the next, or null when either is not at hand. */
-export function between(a: string, b: string, minutes: number): Flow | null {
-  const A = copies.get(a), B = copies.get(b);
+/** How things moved from one picture to the next, or null when either is not at hand. `quarter` is a picture 15 minutes before the second one. */
+export function between(a: string, b: string, minutes: number, quarter?: string): Flow | null {
+  const A = copies.get(a), B = copies.get(b), Q = quarter ? copies.get(quarter) : undefined;
+  if (Q && B && Q.w === B.w && Q.h === B.h) return { ...flow(Q, B, 15), minutes };
   return A && B && A.w === B.w && A.h === B.h ? flow(A, B, minutes) : null;
 }

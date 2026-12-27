@@ -3,20 +3,21 @@ import { HOUR, MIN } from '../time';
 
 export const PAST = 6 * HOUR;
 export const FUTURE = 12 * HOUR;
-const STEP = 15 * MIN;
+const STEP = 15 * MIN, SCAN = 5 * MIN;
 
-export interface Frame { t: number; kind: 'obs' | 'fcst' }
+/** `extra` marks the radar pictures between quarter hours. They make the movement smoother and load last, and nothing depends on them. */
+export interface Frame { t: number; kind: 'obs' | 'fcst'; extra?: boolean }
 export interface Timeline { now: number; start: number; end: number; latest: number; frames: Frame[] }
 
 export const floorTo = (t: number, step: number): number => Math.floor(t / step) * step;
 
-/** Quarter-hour frames covering -6h to +12h, plus the newest 5-minute radar frame. */
+/** Radar every 5 minutes for the past 6 hours, then the forecast every 15 minutes for the next 12. */
 export function buildTimeline(now: number): Timeline {
-  const latest = floorTo(now - 3 * MIN, 5 * MIN); // the newest scan needs a couple of minutes to be published
+  const latest = floorTo(now - 3 * MIN, SCAN); // the newest scan needs a couple of minutes to be published
   const start = now - PAST;
   const end = now + FUTURE;
   const frames: Frame[] = [];
-  for (let t = floorTo(start, STEP); t < latest; t += STEP) frames.push({ t, kind: 'obs' });
+  for (let t = floorTo(start, STEP); t < latest; t += SCAN) frames.push(t % STEP ? { t, kind: 'obs', extra: true } : { t, kind: 'obs' });
   frames.push({ t: latest, kind: 'obs' });
   for (let t = floorTo(latest, STEP) + STEP; t < end + STEP; t += STEP) frames.push({ t, kind: 'fcst' });
   return { now, start, end, latest, frames };
@@ -49,23 +50,27 @@ export function fcstPicture(t: number, run: number, g: Grid): string | null {
   return `${IEM}/cgi-bin/wms/hrrr/refp.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=refp-t&STYLES=&SRS=EPSG:3857&FORMAT=image/png&TRANSPARENT=TRUE`
     + `&BBOX=${mapBox(g)}&WIDTH=${g.nx * 256}&HEIGHT=${g.ny * 256}&year=${s.slice(0, 4)}&month=${s.slice(4, 6)}&day=${s.slice(6, 8)}&hour=${s.slice(8, 10)}&f=${String(m).padStart(4, '0')}`;
 }
-/** NOAA keeps about two hours of observed precipitation type. */
+/** NOAA keeps about two hours of radar and of observed precipitation type. */
 const TYPE_KEPT = 110 * MIN;
+const noaaMap = (layer: string, at: number, g: Grid, px: number): string =>
+  `https://opengeo.ncep.noaa.gov/geoserver/conus/${layer}/ows?service=WMS&version=1.1.1&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true`
+    + `&srs=EPSG:3857&bbox=${mapBox(g)}&width=${g.nx * px}&height=${g.ny * px}&time=${new Date(at).toISOString().slice(0, 19)}Z`;
+/** The same national radar from NOAA's own server, in the same colors, for when Iowa State's is down. Null for times it no longer keeps. */
+export const backupUrl = (t: number, now: number, g: Grid): string | null => (now - t > TYPE_KEPT || t > now ? null : noaaMap('conus_bref_qcd', t, g, 256));
 /** Address of NOAA's type picture for a frame, and whether it had to settle for a later time. */
 export function noaaUrl(t: number, now: number, g: Grid): { url: string; old: boolean } {
   const oldest = floorTo(now - TYPE_KEPT, 10 * MIN) + 10 * MIN;
   const at = Math.max(oldest, floorTo(t, 10 * MIN));
   return {
     old: at - t > 10 * MIN,
-    url: 'https://opengeo.ncep.noaa.gov/geoserver/conus/conus_pcpn_typ/ows?service=WMS&version=1.1.1&request=GetMap&layers=conus_pcpn_typ&styles=&format=image/png&transparent=true'
-      + `&srs=EPSG:3857&bbox=${mapBox(g)}&width=${g.nx * 128}&height=${g.ny * 128}&time=${new Date(at).toISOString().slice(0, 19)}Z`,
+    url: noaaMap('conus_pcpn_typ', at, g, 128),
   };
 }
 
 /** Load order: the frame on screen, then hourly, half-hourly and quarter-hourly, nearest to now first. */
 export function loadOrder(frames: Frame[], latest: number, at: number): Frame[] {
-  const tier = (f: Frame) => (f.t === latest ? 0 : f.t % HOUR === 0 ? 1 : f.t % (30 * MIN) === 0 ? 2 : 3);
-  const near = frames.reduce((a, b) => (Math.abs(b.t - at) < Math.abs(a.t - at) ? b : a));
+  const tier = (f: Frame) => (f.t === latest ? 0 : f.extra ? 4 : f.t % HOUR === 0 ? 1 : f.t % (30 * MIN) === 0 ? 2 : 3);
+  const near = frames.filter((f) => !f.extra).reduce((a, b) => (Math.abs(b.t - at) < Math.abs(a.t - at) ? b : a));
   return [...frames].sort((a, b) => (a === near ? -1 : b === near ? 1 : tier(a) - tier(b) || Math.abs(a.t - latest) - Math.abs(b.t - latest)));
 }
 
@@ -78,6 +83,22 @@ export function bracket(ready: Frame[], t: number): { a: Frame; b: Frame; x: num
   const b = ready[i + 1] ?? a;
   const x = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
   return { a, b, x, mix: x * x * (3 - 2 * x) };
+}
+
+/** How far each side of the playhead radar scans still count while playing. */
+const SPREAD = 10 * MIN;
+/**
+ * Shares of the scans around t, where `i` is the one just before it. Radar sites finish their scans at different moments, so going from one
+ * scan straight to the next looks jumpy. While playing, a few scans are averaged. Close to the newest one, and when paused, only the two beside t count.
+ */
+export function scansAt(ready: Frame[], i: number, t: number, playing: boolean): { f: Frame; share: number }[] {
+  const a = ready[i]!, b = ready[i + 1]!, gap = b.t - a.t;
+  let last = i + 1;
+  while (ready[last + 1]?.kind === 'obs') last++;
+  const reach = playing ? Math.max(gap, Math.min(SPREAD, gap + (ready[last]!.t - t) / 2)) : gap;
+  const near = [i - 1, i, i + 1, i + 2].filter((n) => n >= 0 && n <= last).map((n) => ({ f: ready[n]!, share: Math.max(0, 1 - Math.abs(t - ready[n]!.t) / reach) })).filter((s) => s.share > 0);
+  const all = near.reduce((n, s) => n + s.share, 0);
+  return near.map((s) => ({ f: s.f, share: s.share / all }));
 }
 
 export interface Grid { z: number; x0: number; y0: number; nx: number; ny: number }

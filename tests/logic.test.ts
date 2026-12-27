@@ -16,8 +16,8 @@ import { Player } from '../src/radar/player';
 import { expectedRun } from '../src/radar/run';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
 import { readFileSync } from 'node:fs';
-import { RAMP_ROWS, TYPES, dbzToIndex, rampPixels, strengthTable, typeTable } from '../src/radar/palette';
-import { noaaUrl, bracket, buildTimeline, covers, fcstPicture, fcstUrl, around, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
+import { RAMP_ROWS, TYPES, dbzToIndex, noaaToIndex, rampPixels, strengthTable, typeTable } from '../src/radar/palette';
+import { noaaUrl, backupUrl, scansAt, bracket, buildTimeline, covers, fcstPicture, fcstUrl, around, gridFor, loadOrder, obsUrl } from '../src/radar/timeline';
 
 const NOW = Date.UTC(2026, 11, 25, 17, 7); // 12:07 PM in New York
 const TZ = 'America/New_York';
@@ -64,6 +64,23 @@ describe('radar timeline', () => {
     expect(bracket([f(0), f(40)], 20)).toMatchObject({ a: { t: 0 }, b: { t: 40 }, mix: 0.5 });
     expect(bracket([f(0), f(40)], 90)).toMatchObject({ a: { t: 40 }, mix: 0 });
     expect(bracket([], 5)).toBeNull();
+  });
+  it('blends scans evenly while playing, and shows only the real ones when paused or at the newest', () => {
+    const f = (m: number, kind: 'obs' | 'fcst' = 'obs') => ({ t: m * MIN, kind });
+    const ready = [f(0), f(5), f(10), f(15), f(20), f(30, 'fcst')];
+    const at = (i: number, m: number, on: boolean): [number, number][] => scansAt(ready, i, m * MIN, on).map((s) => [s.f.t / MIN, +s.share.toFixed(2)]);
+    expect(at(1, 7.5, true)).toEqual([[0, 0.13], [5, 0.38], [10, 0.38], [15, 0.13]]);
+    expect(at(1, 6, false)).toEqual([[5, 0.8], [10, 0.2]]);
+    expect(at(3, 19.999, true).at(-1)![1]).toBe(1); // hands over to the forecast on the newest scan alone
+    for (let m = 0; m < 20; m += 0.5) expect(scansAt(ready, Math.floor(m / 5), m * MIN, true).reduce((n, s) => n + s.share, 0)).toBeCloseTo(1);
+    expect(scansAt([f(0), f(15), f(20)], 0, 5 * MIN, true).map((s) => +s.share.toFixed(2))).toEqual([0.67, 0.33]); // before the pictures in between arrive
+  });
+  it('asks the backup only for times it keeps', () => {
+    const g = { z: 7, x0: 33, y0: 49, nx: 2, ny: 3 };
+    expect(backupUrl(NOW - HOUR, NOW, g)).toMatch(/conus_bref_qcd.*width=512&height=768&time=2026-12-25T16:07:00Z$/);
+    expect([backupUrl(NOW - 2 * HOUR, NOW, g), backupUrl(NOW + MIN, NOW, g)]).toEqual([null, null]);
+    expect([12.5, 24.5, 44].map((d) => noaaToIndex[dbzToIndex(d)]! * 0.5 - 32.5)).toEqual([15, 35, 55]);
+    expect(noaaToIndex[0]).toBe(0);
   });
   it('limits tiles per frame', () => {
     const g = gridFor({ west: -125, east: -66, north: 50, south: 24 }, 9);

@@ -34,6 +34,15 @@ export const strengthTable = (): ColorTable => new ColorTable(Array.from({ lengt
   return [c >> 16, (c >> 8) & 255, c & 255, i];
 }));
 
+/** NOAA's pictures use the same colors for other strengths. Pairs of dBZ, ours and theirs, so that each strength covers as much area in both. Measured on 27 pairs of pictures. */
+const NOAA_DBZ = [[-32.5, -20], [0, -5], [10.5, 10], [12.5, 15], [14.5, 20], [19, 25], [21, 30], [24.5, 35], [30.5, 40], [35, 45], [39.5, 50], [44, 55], [52, 62], [95, 95]] as const;
+export const noaaToIndex: Uint8Array = Uint8Array.from({ length: 256 }, (_, i) => {
+  const d = i * 0.5 - 32.5, k = NOAA_DBZ.findIndex((p) => p[0] >= d);
+  if (i === 0 || k < 1) return 0;
+  const [a, A] = NOAA_DBZ[k - 1]!, [b, B] = NOAA_DBZ[k]!;
+  return Math.min(255, dbzToIndex(A + ((d - a) / (b - a)) * (B - A)));
+});
+
 /** Our own color scale, used for observed AND forecast radar. [dBZ, r, g, b, alpha] */
 export const SCALE: [number, number, number, number, number][] = [
   [12, 90, 205, 170, 0], [18, 84, 204, 150, 0.6], [25, 52, 190, 92, 0.82], [33, 24, 146, 60, 0.9], [39, 14, 104, 46, 0.92],

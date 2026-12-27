@@ -7,6 +7,8 @@ export interface TypeSource {
   /** The NOAA picture is from a later time than the frame, since NOAA keeps only two hours. The model then goes first. */
   old: boolean;
   z: number;
+  /** The same for pictures that share both sources, so the types are worked out once for them. */
+  key: string;
 }
 
 const RAIN = 1, SNOW = 2, SLEET = 3, COOL = 3;

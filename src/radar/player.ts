@@ -1,10 +1,12 @@
 import { MIN } from '../time';
 import type { Flow } from './ahead';
-import { bracket, type Frame, type Timeline } from './timeline';
+import { bracket, scansAt, type Frame, type Timeline } from './timeline';
 
 /** Where the player gets its frames, and where it shows them. */
 export interface Source<T> { timeline: Timeline; readyFrames(): Frame[]; peek(f: Frame): T | null; image(f: Frame): Promise<T | null>; between?(a: T, b: T): Flow | null | undefined }
-export interface Screen<T> { readonly shown: (T | null)[]; show(a: T, b: T, mix: number, x: number, flow: Flow | null): void }
+/** One of several scans drawn together: its share, and how many minutes it has to be moved on. */
+export interface Scan<T> { img: T; share: number; minutes: number }
+export interface Screen<T> { readonly shown: (T | null)[]; show(a: T, b: T, mix: number, x: number, flow: Flow | null, scans?: Scan<T>[]): void }
 
 const SPEED = (56 * MIN) / 1000; // forecast time per real millisecond: the whole loop takes about 20 seconds
 const END_PAUSE = 1300;
@@ -77,16 +79,18 @@ export class Player<T> {
     if (!br) return false;
     if (this.whole) br.mix = br.mix < 0.5 ? 0 : 1;
     // Exactly on a frame, that frame is all there is to show, so it never waits for its neighbor.
-    if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b;
+    const past = !!this.loader.between && br.a !== br.b && br.b.kind === 'obs';
+    if (!past || !this.playing) { if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b; }
     const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
     const i = ready.indexOf(br.b);
-    if (this.playing) this.prepare(ready.slice(i, i + 4));
+    if (this.playing) this.prepare(ready.slice(i, i + 6));
     // Storms slide from one picture to the next. Working out how takes a moment, and the finished answer draws again.
     const flow = a && b && a !== b && this.loader.between ? this.loader.between(a, b) : null;
     if (a && b && flow !== undefined) {
-      const key = `${br.a.t}|${br.b.t}|${br.mix.toFixed(3)}`;
+      const scans = past && a !== b ? scansAt(ready, i - 1, this.t, this.playing).flatMap(({ f, share }) => { const img = this.loader.peek(f); return img ? [{ img, share, minutes: (this.t - f.t) / MIN }] : []; }) : undefined;
+      const key = `${br.a.t}|${br.b.t}|${br.x.toFixed(3)}|${scans?.length}|${this.playing}`;
       const shown = this.layer.shown;
-      if (key !== this.drawn || shown[0] !== a || shown[1] !== b) this.layer.show(a, b, br.mix, br.x, flow);
+      if (key !== this.drawn || shown[0] !== a || shown[1] !== b) this.layer.show(a, b, br.mix, br.x, flow, scans);
       this.drawn = key;
       return true;
     }

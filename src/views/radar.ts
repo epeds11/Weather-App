@@ -155,14 +155,15 @@ export class RadarView {
     const ready = new Set(L.readyFrames());
     const n = ready.size;
     // Once loading stops, anything not loaded counts, whether the server lacked it or the connection dropped.
-    const miss = tl.frames.filter((f) => (radar && L.settled ? !ready.has(f) : L.isMissing(f))).length;
+    const due = tl.frames.filter((f) => !f.extra), miss = due.filter((f) => (radar && L.settled ? !ready.has(f) : L.isMissing(f))).length;
     const what = layer.name.toLowerCase();
     if (this.uncovered && radar) this.say('Radar here covers the lower 48 states only.');
     else if (this.uncovered && layer.id === 'clouds' && past) this.say('Satellite covers the lower 48 states only. Slide ahead for the forecast.');
     else if (!navigator.onLine) this.say(n ? `You are offline. Showing ${what} that already loaded.` : `You are offline. The ${what} map needs a connection.`);
     else if (L.offline) this.say(`The ${what} map is not responding.`, true);
     else if (!n || (P.waiting && !L.settled)) this.say(`Loading ${what}…`);
-    else if (L.settled && !this.uncovered && miss > tl.frames.length / 3) this.say('Some hours could not be loaded.', true);
+    else if (radar?.backup) this.say('Main radar source is down. Showing NOAA’s backup, 2 hours each way.', true);
+    else if (L.settled && !this.uncovered && miss > due.length / 3) this.say('Some hours could not be loaded.', true);
     else if (unknown && !this.showKey) this.say('Rain or snow could not be told apart for this time.');
     else this.say('');
 

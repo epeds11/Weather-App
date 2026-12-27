@@ -1,20 +1,22 @@
 import { tilesAllowed } from '../gate';
 import { HOUR, MIN } from '../time';
 import { LEAD, type Flow } from './ahead';
-import type { Lead } from './decode';
+import type { Lead, Scanned } from './decode';
 import { decode, motionBetween } from './decoder';
 import type { Image } from './layer';
 import type { TypeSource } from './observed';
 import { expectedRun, findRun } from './run';
-import { around, buildTimeline, fcstPicture, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
+import { around, backupUrl, buildTimeline, fcstPicture, fcstUrl, floorTo, gridKey, loadOrder, noaaUrl, obsUrl, tilesOf, type Frame, type Grid, type Tile, type Timeline } from './timeline';
 
+const SILENT = 7000; // when the radar server has sent nothing for this long, NOAA's is asked as well
+const BACKUP_AHEAD = 2 * HOUR; // without the model, the newest radar can be moved ahead about this far
 const MAX_REQUESTS = 6; // as many as a browser opens to this server
 const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
-const MAX_IMAGES = 14; // decoded frames kept, about 1 MB each on a phone
+const MAX_IMAGES = 18; // decoded frames kept, about 1 MB each on a phone
 
 class Missing extends Error {}
 /** source is null for forecasts, and for observed frames whose precipitation type is unavailable. */
-interface Loaded { blobs: (Blob | null)[]; source: TypeSource | null }
+interface Loaded { blobs: (Blob | null)[]; noaa?: boolean; source: TypeSource | null }
 
 /** Downloads radar tiles for every frame and hands out decoded images for the few around the playhead. */
 export class RadarLoader {
@@ -23,6 +25,8 @@ export class RadarLoader {
   grid: Grid | null = null;
   /** Set when the radar server cannot be reached at all. */
   offline = false;
+  /** Set when the usual radar server is down and NOAA's is used instead, which covers less time. */
+  backup = false;
   /** True once every frame of the timeline has been tried. */
   settled = false;
   onChange: () => void = () => {};
@@ -116,12 +120,16 @@ export class RadarLoader {
     const gen = ++this.gen;
     const grid = this.grid;
     const tl = this.timeline;
-    this.offline = false;
+    this.offline = this.backup = false;
+    this.heard = this.spared = 0;
+    this.usual = new AbortController();
     this.settled = false;
     this.onChange();
     let list = this.onlyNow ? tl.frames.filter((f) => f.kind === 'obs' && tl.latest - f.t <= HOUR).reverse() : loadOrder(tl.frames, tl.latest, this.at);
-    list = list.filter((f) => !this.ready.has(f.t));
+    list = list.filter((f) => !this.ready.has(f.t) || this.ready.get(f.t)!.noaa); // what came from the backup is asked for again
     if (this.onlyNow && this.ready.has(tl.latest)) list = [];
+    const extra = list.filter((f) => f.extra);
+    list = list.filter((f) => !f.extra);
     let errors = 0;
     const enough = this.onlyNow ? 4 : MAX_REQUESTS + 2; // one hiccup can fail everything under way at once
     let next = 0;
@@ -135,7 +143,8 @@ export class RadarLoader {
         try {
           const got = await this.fetchFrame(f, grid, signal);
           if (gen !== this.gen) return;
-          this.ready.set(f.t, got);
+          const had = this.ready.has(f.t);
+          if (!had || !got.noaa) { if (had) this.forget(f.t); this.ready.set(f.t, got); }
           this.kind.set(f.t, f.kind);
           errors = 0;
           if (this.onlyNow) next = list.length;
@@ -151,30 +160,78 @@ export class RadarLoader {
     const first = lane();
     this.lead = this.onlyNow ? null : seen.then(() => this.findLead(grid, tl.latest, signal)).catch(() => null);
     await Promise.all([first, ...Array.from({ length: this.onlyNow ? 0 : MAX_REQUESTS - 1 }, lane)]);
+    if (this.backup && !this.onlyNow && gen === this.gen) {
+      // The usual server went quiet along the way. What the backup can give is asked for again.
+      const all = list;
+      list = all.filter((f) => !this.ready.has(f.t) && this.reachable(f)); next = errors = 0;
+      await Promise.all(Array.from({ length: MAX_REQUESTS }, lane));
+      list = all;
+    }
     newest(); // if loading gave up before that frame's turn
     if (gen !== this.gen) return;
     this.settled = !this.onlyNow;
-    this.offline = errors >= enough || (this.ready.size === 0 && list.length > 0);
+    if (this.backup) for (const f of list) if (!this.ready.has(f.t)) this.missing.add(f.t);
+    this.offline = (errors >= enough && !this.backup) || (this.ready.size === 0 && list.length > 0);
     this.trim();
     this.onChange();
+    if (this.onlyNow || this.offline) return;
+    // The pictures in between come last. If they fail, the others still play.
+    list = this.backup ? extra.filter((f) => this.reachable(f)) : extra; next = errors = 0;
+    await Promise.all(Array.from({ length: MAX_REQUESTS - 2 }, lane));
+    if (gen === this.gen) this.trim();
   }
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<Loaded> {
-    if (f.kind === 'fcst') return { blobs: await this.fetchModel(f.t, this.run!, grid, signal), source: null };
-    const [blobs, source] = await Promise.all([Promise.all(tilesOf(grid).map((k) => this.fetchTile(obsUrl(f.t, k), signal))), this.fetchTypes(f.t, grid, signal)]);
-    return { blobs, source };
+    if (this.backup && !this.reachable(f)) throw new Missing();
+    if (f.kind === 'fcst') return this.backup ? { blobs: [null], noaa: true, source: null } : { blobs: await this.fetchModel(f.t, this.run!, grid, signal), source: null };
+    const [scan, source] = await Promise.all([this.fetchScan(f.t, grid, signal), this.fetchTypes(f.t, grid, signal)]);
+    return { blobs: scan.tiles, noaa: scan.noaa, source };
   }
+  /** Without the usual server there are two hours of radar, and that radar moved ahead two hours. */
+  private reachable(f: Frame): boolean { return f.kind === 'obs' ? !!backupUrl(f.t, Date.now(), this.grid!) : f.t - this.timeline.latest <= BACKUP_AHEAD; }
+
+  /** One radar scan. If the usual server fails or takes too long, the same picture comes from NOAA. */
+  private async fetchScan(t: number, grid: Grid, signal: AbortSignal): Promise<Scanned> {
+    const other = backupUrl(t, Date.now(), grid);
+    const spare = async (): Promise<Scanned> => ({ tiles: [await this.fetchTile(other!, signal, true)], noaa: true });
+    if (this.backup && other) return spare();
+    const own = new AbortController(), stop = (): void => own.abort();
+    signal.addEventListener('abort', stop);
+    try {
+      const usual = Promise.all(tilesOf(grid).map((k) => this.fetchTile(obsUrl(t, k), own.signal))).then((tiles): Scanned => ({ tiles, noaa: false }));
+      if (!other) return await usual;
+      const asked = Date.now();
+      let timer = 0;
+      const quiet = new Promise<void>((r) => { timer = window.setInterval(() => { if (Date.now() - Math.max(asked, this.heard) > SILENT) r(); }, 500); });
+      const failed = usual.then(() => new Promise<never>(() => {}), () => undefined);
+      const second = Promise.race([quiet, failed]).then(() => { signal.throwIfAborted(); return spare(); });
+      const first = await Promise.any([usual, second]).finally(() => clearInterval(timer)).catch(() => { signal.throwIfAborted(); throw new Error('no radar'); });
+      // One missing scan can be a hiccup. Two, with nothing else coming in either, mean the server is down.
+      if (!first.noaa) this.spared = 0;
+      else if (!signal.aborted && ++this.spared >= 2 && Date.now() - this.heard > SILENT) { this.backup = true; this.usual.abort(); }
+      return first;
+    } finally {
+      signal.removeEventListener('abort', stop);
+      stop();
+    }
+  }
+  /** Scans in a row that NOAA had to provide. */
+  private spared = 0;
+  /** When the usual server last sent anything. */
+  private heard = 0;
+  /** Stops everything still waiting for the usual server. */
+  private usual = new AbortController();
 
   /** The newest radar and how it is moving. The first forecast frames start from it. */
   private lead: Promise<Lead | null> | null = null;
   private async findLead(grid: Grid, latest: number, signal: AbortSignal): Promise<Lead | null> {
     const t = Math.max(...[...this.ready.keys()].filter((k) => this.kind.get(k) === 'obs' && k <= latest));
     if (!(latest - t <= 20 * MIN)) return null;
-    const { blobs, source } = this.ready.get(t)!;
+    const { blobs, noaa = false, source } = this.ready.get(t)!;
     const area = around(grid), before = floorTo(t - 25 * MIN, 15 * MIN); // the time of a frame, so often here already
-    const scan = (at: number): Promise<Blob[]> => Promise.all(tilesOf(area).map((k) => this.fetchTile(obsUrl(at, k), signal)));
+    const scan = (at: number): Promise<Scanned> => this.fetchScan(at, area, signal);
     const [wide, old] = await Promise.all([scan(t), scan(before)]);
-    return { key: `${t}@${gridKey(grid)}`, t, grid, now: blobs, source, around: area, wide, before: old, gap: (t - before) / MIN };
+    return { key: `${t}@${gridKey(grid)}`, t, grid, now: { tiles: blobs, noaa }, source, around: area, wide, before: old, gap: (t - before) / MIN };
   }
 
   /** One forecast frame. Older runs fill gaps in the newest. */
@@ -192,7 +249,7 @@ export class RadarLoader {
 
   /** Finds out what was falling at a past time. Null when neither source answers, and the frame then shows strength only. */
   private async fetchTypes(t: number, grid: Grid, signal: AbortSignal): Promise<TypeSource | null> {
-    const slot = Math.round(t / (30 * MIN)) * 30 * MIN; // the line between rain and snow moves slowly
+    const slot = Math.round(t / (15 * MIN)) * 15 * MIN;
     let model = this.modelTypes.get(slot);
     if (!model) {
       const run = Math.min(this.run!, floorTo(slot, HOUR) - HOUR);
@@ -202,7 +259,7 @@ export class RadarLoader {
     const { url, old } = noaaUrl(t, Date.now(), grid);
     const [m, noaa] = await Promise.all([model, this.fetchTile(url, signal, true).catch(() => null)]);
     signal.throwIfAborted();
-    return m || noaa ? { noaa, model: m, old, z: grid.z } : null;
+    return m || noaa ? { noaa, model: m, old, z: grid.z, key: `${noaa ? url : ''}|${m ? slot : ''}|${gridKey(grid)}` } : null;
   }
 
   /** Downloads one complete set of tiles from the first address that has it. */
@@ -227,6 +284,7 @@ export class RadarLoader {
   private async fetchTile(url: string, signal: AbortSignal, elsewhere = false): Promise<Blob> {
     const hit = this.tiles.get(url);
     if (hit) { this.tiles.delete(url); this.tiles.set(url, hit); return hit; }
+    const stop = this.usual.signal;
     if (!elsewhere) {
       if (this.active >= MAX_REQUESTS) await new Promise<void>((r) => this.queue.push(r));
       this.active++;
@@ -234,10 +292,11 @@ export class RadarLoader {
     try {
       if (!elsewhere) await tilesAllowed();
       signal.throwIfAborted();
-      const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : signal };
+      if (!elsewhere) stop.throwIfAborted();
+      const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000), ...(elsewhere ? [] : [stop])]) : signal };
       let r: Response;
       try { r = await fetch(url, opts); } catch (e) {
-        if (signal.aborted || !navigator.onLine) throw e;
+        if (signal.aborted || (!elsewhere && stop.aborted) || !navigator.onLine) throw e;
         await new Promise((ok) => setTimeout(ok, 600)); // one dropped tile should not cost the whole frame
         r = await fetch(url, opts);
       }
@@ -245,6 +304,7 @@ export class RadarLoader {
       if (!r.ok) r = await fetch(url, { ...opts, cache: 'reload' });
       if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Missing();
       const b = await r.blob();
+      if (!elsewhere) this.heard = Date.now();
       this.tiles.set(url, b);
       return b;
     } finally {
@@ -289,7 +349,9 @@ export class RadarLoader {
     if (!A || !B || B.t - A.t > 30 * MIN || gridKey(a.grid) !== gridKey(b.grid)) return null; // too far apart to follow
     const move: { to: Image; flow: Flow | null | undefined } = { to: b, flow: undefined };
     this.moves.set(a, move);
-    void motionBetween(A.name, B.name, (B.t - A.t) / MIN).then((f) => { move.flow = f; this.onChange(); });
+    // Over 5 minutes storms hardly move, so their direction comes from a quarter hour when that picture is at hand.
+    const far = B.t - 15 * MIN;
+    void motionBetween(A.name, B.name, (B.t - A.t) / MIN, far < A.t ? A.name.replace(String(A.t), String(far)) : undefined).then((f) => { move.flow = f; this.onChange(); });
     return undefined;
   }
   private async decode(f: Frame, k: string): Promise<Image | null> {
@@ -300,7 +362,8 @@ export class RadarLoader {
     try {
       let from: Lead | null = null;
       if (this.led(f)) for (let wait = null; wait !== this.lead;) from = await (wait = this.lead); // loading may have started over meanwhile
-      const data = await decode(got.blobs, grid.nx, grid.ny, typed, { source: got.source, lead: from && { from, minutes: (f.t - from.t) / MIN }, name: k, z: grid.z });
+      if (got.noaa && f.kind === 'fcst' && !from) throw new Missing(); // an empty picture would read as a dry forecast
+      const data = await decode(got.blobs, grid.nx, grid.ny, typed, { noaa: got.noaa, source: got.source, lead: from && { from, minutes: (f.t - from.t) / MIN }, name: k, z: grid.z });
       if (this.ready.get(f.t) !== got) return null; // replaced while decoding
       const img: Image = { grid, typed, data, tex: null };
       this.names.set(img, { name: k, t: f.t });

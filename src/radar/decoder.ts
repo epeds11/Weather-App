@@ -37,6 +37,6 @@ export async function decode(tiles: Task['tiles'], nx: number, ny: number, typed
   return d.data;
 }
 /** How things moved between two pictures decoded under these names. */
-export async function motionBetween(a: string, b: string, minutes: number): Promise<Flow | null> {
-  return here ? between(a, b, minutes) : (await ask({ pair: [a, b, minutes] })).flow ?? null;
+export async function motionBetween(a: string, b: string, minutes: number, quarter?: string): Promise<Flow | null> {
+  return here ? between(a, b, minutes, quarter) : (await ask({ pair: [a, b, minutes, quarter] })).flow ?? null;
 }
