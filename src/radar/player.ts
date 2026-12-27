@@ -6,7 +6,7 @@ import { bracket, type Frame, type Timeline } from './timeline';
 export interface Source<T> { timeline: Timeline; readyFrames(): Frame[]; peek(f: Frame): T | null; image(f: Frame): Promise<T | null>; between?(a: T, b: T): Flow | null | undefined }
 export interface Screen<T> { readonly shown: (T | null)[]; show(a: T, b: T, mix: number, x: number, flow: Flow | null): void }
 
-const SPEED = (70 * MIN) / 1000; // forecast time per real millisecond: the whole loop takes about 16 seconds
+const SPEED = (56 * MIN) / 1000; // forecast time per real millisecond: the whole loop takes about 20 seconds
 const END_PAUSE = 1300;
 
 /** Moves the playhead and keeps the right pair of frames on screen. */
