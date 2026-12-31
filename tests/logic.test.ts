@@ -11,7 +11,7 @@ import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, nightLows,
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
-import { ahead, flow, rough, shares, speed } from '../src/radar/ahead';
+import { ahead, flow, rough, shares, softened, speed, steer, steered } from '../src/radar/ahead';
 import { Player } from '../src/radar/player';
 import { expectedRun } from '../src/radar/run';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
@@ -68,12 +68,20 @@ describe('radar timeline', () => {
   it('blends scans evenly while playing, and shows only the real ones when paused or at the newest', () => {
     const f = (m: number, kind: 'obs' | 'fcst' = 'obs') => ({ t: m * MIN, kind });
     const ready = [f(0), f(5), f(10), f(15), f(20), f(30, 'fcst')];
-    const at = (i: number, m: number, on: boolean): [number, number][] => scansAt(ready, i, m * MIN, on).map((s) => [s.f.t / MIN, +s.share.toFixed(2)]);
+    const at = (i: number, m: number, on: boolean): [number, number][] => scansAt(ready, i, m * MIN, 20 * MIN, on).map((s) => [s.f.t / MIN, +s.share.toFixed(2)]);
     expect(at(1, 7.5, true)).toEqual([[0, 0.13], [5, 0.38], [10, 0.38], [15, 0.13]]);
     expect(at(1, 6, false)).toEqual([[5, 0.8], [10, 0.2]]);
-    expect(at(3, 19.999, true).at(-1)![1]).toBe(1); // hands over to the forecast on the newest scan alone
-    for (let m = 0; m < 20; m += 0.5) expect(scansAt(ready, Math.floor(m / 5), m * MIN, true).reduce((n, s) => n + s.share, 0)).toBeCloseTo(1);
-    expect(scansAt([f(0), f(15), f(20)], 0, 5 * MIN, true).map((s) => +s.share.toFixed(2))).toEqual([0.67, 0.33]); // before the pictures in between arrive
+    expect(at(4, 20, false)).toEqual([[20, 1]]);
+    for (let m = 0; m < 20; m += 0.5) expect(scansAt(ready, Math.floor(m / 5), m * MIN, 20 * MIN, true).reduce((n, s) => n + s.share, 0)).toBeCloseTo(1);
+    expect(scansAt([f(0), f(15), f(20)], 0, 5 * MIN, 20 * MIN, true).map((s) => +s.share.toFixed(2))).toEqual([0.67, 0.33]); // before the pictures in between arrive
+  });
+  it('changes what it blends little by little, right through "now" and into the forecast', () => {
+    const tl = buildTimeline(NOW), at = (t: number): Map<number, number> => new Map(scansAt(tl.frames, tl.frames.findIndex((_, i) => tl.frames[i + 1]!.t > t), t, tl.latest, true).map((s) => [s.f.t, s.share]));
+    for (let m = -40, was = at(tl.latest - 40.5 * MIN); m < 114; m += 0.5) {
+      const is = at(tl.latest + m * MIN), all = new Set([...was.keys(), ...is.keys()]);
+      for (const t of all) expect(Math.abs((is.get(t) ?? 0) - (was.get(t) ?? 0))).toBeLessThan(0.06);
+      was = is;
+    }
   });
   it('asks the backup only for times it keeps', () => {
     const g = { z: 7, x0: 33, y0: 49, nx: 2, ny: 3 };
@@ -460,6 +468,26 @@ describe('radar moved ahead', () => {
       expect(Math.max(b.radar, b.model)).toBeGreaterThan(0.6);
       expect(Math.max(Math.abs(b.radar - a.radar), Math.abs(b.model - a.model))).toBeLessThan(0.16);
     }
+  });
+  it('keeps storms on one course through "now", at every zoom', () => {
+    expect([steer(-60), steer(0), steer(100), steer(270)]).toEqual([0, 1, 1, 0]);
+    const own = steered(start, 15, 1, null), [x, y] = speed(own, 120, 120), [sx, sy] = speed(start.flow, 120, 120);
+    expect([x, y]).toEqual([expect.closeTo(sx, 1), expect.closeTo(sy, 1)]);
+    // Seen from twice as close, the same movement covers twice as many dots.
+    const near = steered({ ...start, grid: { z: 7, x0: 30, y0: 46, nx: 2, ny: 2 } }, 15, 1, null);
+    expect(speed(near, 240, 240)[0]).toBeCloseTo(2 * sx, 1);
+    const still = { nx: 2, ny: 2, step: 256, minutes: 15, vx: new Float32Array(4), vy: new Float32Array(4) };
+    expect(speed(steered(start, 15, 0.5, still), 120, 120)[0]).toBeCloseTo(sx / 2, 1);
+  });
+  it('evens out speckle without moving or fading a storm', () => {
+    const one = softened(start.data, W, W, 2);
+    expect(Math.abs(at(one, 120, 120)[0] - at(start.data, 120, 120)[0])).toBeLessThan(4);
+    expect(at(one, 120, 120)[1]).toBe(2);
+    expect(at(one, 10, 10)).toEqual([0, 0]);
+    const hole = start.data.slice(); hole[(110 * W + 120) * 2] = hole[(110 * W + 120) * 2 + 1] = 0;
+    const [v, type] = at(softened(hole, W, W, 2), 120, 110);
+    expect(v).toBeGreaterThan(110);
+    expect(type).toBe(2); // snow stays snow
   });
   it('looks beyond a close-up view for storms on their way in', () => {
     expect(around({ z: 7, x0: 33, y0: 48, nx: 3, ny: 3 })).toEqual({ z: 6, x0: 16, y0: 23, nx: 3, ny: 3 });

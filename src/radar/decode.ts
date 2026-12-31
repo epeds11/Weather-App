@@ -1,4 +1,4 @@
-import { ahead, flow, rough, type Flow, type Rough, type Start } from './ahead';
+import { ahead, flow, rough, softened, steered, type Flow, type Rough, type Start } from './ahead';
 import { classify, noaaClass, type TypeSource } from './observed';
 import { dbzToIndex, noaaToIndex, strengthTable, typeTable, type ColorTable } from './palette';
 import type { Grid } from './timeline';
@@ -110,12 +110,16 @@ let start: { key: string; made: Promise<Start> } | null = null;
 async function prepare(l: Lead): Promise<Start> {
   const { grid, around: r } = l;
   const [data, wide, before] = [await (l.source ? assembleObserved(l.now, grid.nx, grid.ny, l.source) : strengths(l.now, grid.nx, grid.ny)), await strengths(l.wide, r.nx, r.ny), await strengths(l.before, r.nx, r.ny)];
-  return { typed: !!l.source, data, grid, wide, around: r, flow: flow(rough(before, r.nx * 256, r.ny * 256, r.z), rough(wide, r.nx * 256, r.ny * 256, r.z), l.gap) };
+  const typed = !!l.source;
+  return { typed, data: softened(data, grid.nx * 256, grid.ny * 256, typed ? 2 : 1), grid, wide: softened(wide, r.nx * 256, r.ny * 256, 1), around: r, flow: flow(rough(before, r.nx * 256, r.ny * 256, r.z), rough(wide, r.nx * 256, r.ny * 256, r.z), l.gap) };
+}
+function startOf(l: Lead): Promise<Start | null> {
+  if (start?.key !== l.key) start = { key: l.key, made: prepare(l) };
+  return start.made.catch(() => null);
 }
 /** A forecast frame that starts from the real radar. Without that, it is the model alone. */
 async function assembleAhead(tiles: Tiles, l: Lead, minutes: number): Promise<Uint8Array> {
-  if (start?.key !== l.key) start = { key: l.key, made: prepare(l) };
-  const [model, from] = await Promise.all([assemble(tiles, l.grid.nx, l.grid.ny, true), start.made.catch(() => null)]);
+  const [model, from] = await Promise.all([assemble(tiles, l.grid.nx, l.grid.ny, true), startOf(l)]);
   return from ? ahead(from, model, minutes) : model;
 }
 
@@ -131,9 +135,13 @@ export async function run({ tiles, noaa = false, nx, ny, typed, source, lead, na
   return d;
 }
 const copies = new Map<string, Rough>();
-/** How things moved from one picture to the next, or null when either is not at hand. `quarter` is a picture 15 minutes before the second one. */
-export function between(a: string, b: string, minutes: number, quarter?: string): Flow | null {
+/** Two pictures to compare. `quarter` is one 15 minutes before the second. `steer` says how much the newest radar's own movement counts instead. */
+export interface Pair { a: string; b: string; minutes: number; quarter?: string; steer?: { by: Lead; part: number } }
+/** How things moved from one picture to the next, or null when either is not at hand. */
+export async function between({ a, b, minutes, quarter, steer }: Pair): Promise<Flow | null> {
   const A = copies.get(a), B = copies.get(b), Q = quarter ? copies.get(quarter) : undefined;
-  if (Q && B && Q.w === B.w && Q.h === B.h) return { ...flow(Q, B, 15), minutes };
-  return A && B && A.w === B.w && A.h === B.h ? flow(A, B, minutes) : null;
+  const lead = steer && (await startOf(steer.by));
+  const like = (x?: Rough): Rough | null => (x && B && x.w === B.w && x.h === B.h ? x : null), near = like(A), far = like(Q);
+  const found = !B || (lead && steer.part > 0.99) ? null : far ? { ...flow(far, B, 15), minutes } : near ? flow(near, B, minutes) : null;
+  return lead ? steered(lead, minutes, steer.part, found) : found;
 }

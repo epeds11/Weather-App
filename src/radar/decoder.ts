@@ -1,5 +1,5 @@
 import type { Flow } from './ahead';
-import { between, run, type Task } from './decode';
+import { between, run, type Pair, type Task } from './decode';
 import type { Done, Job } from './worker';
 import DecodeWorker from './worker?worker';
 
@@ -37,6 +37,6 @@ export async function decode(tiles: Task['tiles'], nx: number, ny: number, typed
   return d.data;
 }
 /** How things moved between two pictures decoded under these names. */
-export async function motionBetween(a: string, b: string, minutes: number, quarter?: string): Promise<Flow | null> {
-  return here ? between(a, b, minutes, quarter) : (await ask({ pair: [a, b, minutes, quarter] })).flow ?? null;
+export async function motionBetween(pair: Pair): Promise<Flow | null> {
+  return here ? between(pair) : (await ask({ pair })).flow ?? null;
 }

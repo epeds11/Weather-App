@@ -82,6 +82,38 @@ export function speed(f: Flow, x: number, y: number): [number, number] {
   return [at(f.vx), at(f.vy)];
 }
 
+/** How much the newest radar's own movement counts for a pair of pictures: more and more toward "now", fully while that radar leads the forecast. */
+export const steer = (minutes: number): number => (minutes < 0 ? ease(-60, 0, minutes) : shares(minutes).radar);
+/** The movement of the newest radar over the view, mixed with what was `found` between two pictures. One movement on both sides of "now" keeps storms from swerving there. */
+export function steered(s: Start, minutes: number, part: number, found: Flow | null): Flow {
+  const { grid: g, around: r } = s, step = 32, nx = g.nx * 8 + 1, ny = g.ny * 8 + 1, k = 2 ** (g.z - r.z);
+  const ox = (g.x0 * 256) / k - r.x0 * 256, oy = (g.y0 * 256) / k - r.y0 * 256;
+  const vx = new Float32Array(nx * ny), vy = new Float32Array(nx * ny);
+  for (let j = 0, n = 0; j < ny; j++) for (let i = 0; i < nx; i++, n++) {
+    const x = i * step, y = j * step, a = speed(s.flow, ox + x / k, oy + y / k), b = found && speed(found, x, y), q = b ? part : 1;
+    vx[n] = a[0] * k * q + (b ? b[0] * (1 - q) : 0); vy[n] = a[1] * k * q + (b ? b[1] * (1 - q) : 0);
+  }
+  return { nx, ny, step, minutes, vx, vy };
+}
+
+/**
+ * A scan with its speckle evened out, each dot averaged with those touching it. Playing the past averages several scans, and a single raw one
+ * right after that looks suddenly rough.
+ */
+export function softened(d: Uint8Array, w: number, h: number, bytes: number): Uint8Array {
+  const out = d.slice(), row = new Float32Array(w * h), at = (p: number): number => Math.max(0, d[p * bytes]! - NONE);
+  for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) row[p] = at(p) * 2 + at(x ? p - 1 : p) + at(x < w - 1 ? p + 1 : p);
+  for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) {
+    const v = Math.round((row[p]! * 2 + row[y ? p - w : p]! + row[y < h - 1 ? p + w : p]!) / 16);
+    out[p * bytes] = v ? NONE + v : 0;
+    if (!v || bytes < 2 || d[p * 2 + 1]) continue;
+    // A dot that had nothing takes the type of the strongest one it touches.
+    let best = 0;
+    for (let j = y ? -1 : 0; j <= (y < h - 1 ? 1 : 0); j++) for (let i = x ? -1 : 0; i <= (x < w - 1 ? 1 : 0); i++) { const q = p + j * w + i, e = d[q * 2]!; if (e > best) { best = e; out[p * 2 + 1] = d[q * 2 + 1]!; } }
+  }
+  return out;
+}
+
 /** The newest radar, ready to be moved: in full detail for the view, and coarser for a wider area so that storms can move in from outside. */
 export interface Start { typed: boolean; data: Uint8Array; grid: Grid; wide: Uint8Array; around: Grid; flow: Flow }
 const NONE = 75; // strength index of 5 dBZ, counted as nothing

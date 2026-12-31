@@ -1,6 +1,6 @@
 import { MIN } from '../time';
 import type { Flow } from './ahead';
-import { bracket, scansAt, type Frame, type Timeline } from './timeline';
+import { SOFT, bracket, scansAt, type Frame, type Timeline } from './timeline';
 
 /** Where the player gets its frames, and where it shows them. */
 export interface Source<T> { timeline: Timeline; readyFrames(): Frame[]; peek(f: Frame): T | null; image(f: Frame): Promise<T | null>; between?(a: T, b: T): Flow | null | undefined }
@@ -61,10 +61,7 @@ export class Player<T> {
       if (this.hold <= 0) this.t = this.range()[0];
     }
     if (this.hold <= 0 && this.draw()) {
-      // Ease through "now", where radar hands over to the model, so the change reads as a slow fade.
-      const d = this.t - this.loader.timeline.latest;
-      const slow = d > -10 * MIN && d < 25 * MIN ? 0.4 : 1;
-      this.t += dt * SPEED * slow;
+      this.t += dt * SPEED; // the same all the way, since any change of pace at "now" looks like the storms themselves hesitate
       const end = this.range()[1];
       if (this.t >= end) { this.t = end; this.hold = END_PAUSE; }
     }
@@ -79,15 +76,16 @@ export class Player<T> {
     if (!br) return false;
     if (this.whole) br.mix = br.mix < 0.5 ? 0 : 1;
     // Exactly on a frame, that frame is all there is to show, so it never waits for its neighbor.
-    const past = !!this.loader.between && br.a !== br.b && br.b.kind === 'obs';
-    if (!past || !this.playing) { if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b; }
+    const { latest } = this.loader.timeline;
+    const many = !!this.loader.between && br.a !== br.b && (br.b.kind === 'obs' || br.a.t - latest < SOFT);
+    if (!many || !this.playing) { if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b; }
     const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
     const i = ready.indexOf(br.b);
     if (this.playing) this.prepare(ready.slice(i, i + 6));
     // Storms slide from one picture to the next. Working out how takes a moment, and the finished answer draws again.
     const flow = a && b && a !== b && this.loader.between ? this.loader.between(a, b) : null;
     if (a && b && flow !== undefined) {
-      const scans = past && a !== b ? scansAt(ready, i - 1, this.t, this.playing).flatMap(({ f, share }) => { const img = this.loader.peek(f); return img ? [{ img, share, minutes: (this.t - f.t) / MIN }] : []; }) : undefined;
+      const scans = many && a !== b ? scansAt(ready, i - 1, this.t, latest, this.playing).flatMap(({ f, share }) => { const img = this.loader.peek(f); return img ? [{ img, share, minutes: (this.t - f.t) / MIN }] : []; }) : undefined;
       const key = `${br.a.t}|${br.b.t}|${br.x.toFixed(3)}|${scans?.length}|${this.playing}`;
       const shown = this.layer.shown;
       if (key !== this.drawn || shown[0] !== a || shown[1] !== b) this.layer.show(a, b, br.mix, br.x, flow, scans);

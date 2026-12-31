@@ -1,7 +1,7 @@
 import { tilesAllowed } from '../gate';
 import { askAnew, reach } from '../net';
 import { HOUR, MIN } from '../time';
-import { LEAD, type Flow } from './ahead';
+import { LEAD, steer, type Flow } from './ahead';
 import type { Lead, Scanned } from './decode';
 import { decode, motionBetween } from './decoder';
 import type { Image } from './layer';
@@ -340,19 +340,24 @@ export class RadarLoader {
     return p;
   }
   private names = new WeakMap<Image, { name: string; t: number }>();
-  private moves = new WeakMap<Image, { to: Image; flow: Flow | null | undefined }>();
+  private moves = new WeakMap<Image, { to: Image; part: number; flow: Flow | null | undefined }>();
   /** How everything moved from one picture to the next. Undefined while that is being worked out, null when it cannot be. */
   between(a: Image, b: Image): Flow | null | undefined {
-    const had = this.moves.get(a);
-    if (had?.to === b) return had.flow;
     const A = this.names.get(a), B = this.names.get(b);
     if (!A || !B || B.t - A.t > 30 * MIN || gridKey(a.grid) !== gridKey(b.grid)) return null; // too far apart to follow
-    const move: { to: Image; flow: Flow | null | undefined } = { to: b, flow: undefined };
+    const had = this.moves.get(a), part = this.lead ? steer(((A.t + B.t) / 2 - this.timeline.latest) / MIN) : 0;
+    if (had?.to === b && had.part === part) return had.flow;
+    // When only the time of "now" has changed, the earlier answer does until the new one is in.
+    const move: { to: Image; part: number; flow: Flow | null | undefined } = { to: b, part, flow: had?.to === b ? had.flow : undefined };
     this.moves.set(a, move);
+    void this.follow(A, B, part, gridKey(a.grid)).then((f) => { move.flow = f; this.onChange(); });
+    return move.flow;
+  }
+  private async follow(A: { name: string; t: number }, B: { name: string; t: number }, part: number, view: string): Promise<Flow | null> {
+    const lead = part > 0 ? await this.lead : null, by = lead && gridKey(lead.grid) === view ? lead : null;
     // Over 5 minutes storms hardly move, so their direction comes from a quarter hour when that picture is at hand.
     const far = B.t - 15 * MIN;
-    void motionBetween(A.name, B.name, (B.t - A.t) / MIN, far < A.t ? A.name.replace(String(A.t), String(far)) : undefined).then((f) => { move.flow = f; this.onChange(); });
-    return undefined;
+    return motionBetween({ a: A.name, b: B.name, minutes: (B.t - A.t) / MIN, quarter: far < A.t ? A.name.replace(String(A.t), String(far)) : undefined, steer: by ? { by, part } : undefined });
   }
   private async decode(f: Frame, k: string): Promise<Image | null> {
     const got = this.ready.get(f.t);

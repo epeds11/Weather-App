@@ -85,18 +85,24 @@ export function bracket(ready: Frame[], t: number): { a: Frame; b: Frame; x: num
   return { a, b, x, mix: x * x * (3 - 2 * x) };
 }
 
-/** How far each side of the playhead radar scans still count while playing. */
-const SPREAD = 10 * MIN;
+/** How many minutes each side of the playhead pictures still count while playing. Forecast pictures are farther apart, so there it is wider. */
+const REACH: [ahead: number, reach: number][] = [[0, 10], [15, 22], [60, 22], [115, 15]];
+/** Up to here past "now" several pictures are averaged as well. By then only the two beside the playhead are left, so the change does not show. */
+export const SOFT = 115 * MIN;
+const reachAt = (m: number): number => {
+  const i = REACH.findIndex(([at]) => at > m);
+  if (i <= 0) return REACH[i ? REACH.length - 1 : 0]![1];
+  const [a, from] = REACH[i - 1]!, [b, to] = REACH[i]!;
+  return from + ((to - from) * (m - a)) / (b - a);
+};
 /**
- * Shares of the scans around t, where `i` is the one just before it. Radar sites finish their scans at different moments, so going from one
- * scan straight to the next looks jumpy. While playing, a few scans are averaged. Close to the newest one, and when paused, only the two beside t count.
+ * Shares of the pictures around t, where `i` is the one just before it. Radar sites finish their scans at different moments, so going from one
+ * scan straight to the next looks jumpy. While playing, a few are averaged, right through "now" and into the forecast. When paused, only the two beside t count.
  */
-export function scansAt(ready: Frame[], i: number, t: number, playing: boolean): { f: Frame; share: number }[] {
-  const a = ready[i]!, b = ready[i + 1]!, gap = b.t - a.t;
-  let last = i + 1;
-  while (ready[last + 1]?.kind === 'obs') last++;
-  const reach = playing ? Math.max(gap, Math.min(SPREAD, gap + (ready[last]!.t - t) / 2)) : gap;
-  const near = [i - 1, i, i + 1, i + 2].filter((n) => n >= 0 && n <= last).map((n) => ({ f: ready[n]!, share: Math.max(0, 1 - Math.abs(t - ready[n]!.t) / reach) })).filter((s) => s.share > 0);
+export function scansAt(ready: Frame[], i: number, t: number, latest: number, playing: boolean): { f: Frame; share: number }[] {
+  const gap = ready[i + 1]!.t - ready[i]!.t;
+  const reach = playing ? Math.max(gap, reachAt((t - latest) / MIN) * MIN) : gap;
+  const near = (playing ? [i - 1, i, i + 1, i + 2] : [i, i + 1]).flatMap((n) => ready[n] ?? []).map((f) => ({ f, share: Math.max(0, 1 - Math.abs(t - f.t) / reach) })).filter((s) => s.share > 0);
   const all = near.reduce((n, s) => n + s.share, 0);
   return near.map((s) => ({ f: s.f, share: s.share / all }));
 }
