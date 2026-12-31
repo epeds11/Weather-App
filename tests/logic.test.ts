@@ -11,7 +11,7 @@ import { afterSeven, dayOfReport, inches, measuredRain, measuredSnow, nightLows,
 import { classify, noaaClass, spread } from '../src/radar/observed';
 import { findZip } from '../src/geocode';
 import { parseSaved, placeName } from '../src/store';
-import { ahead, flow, rough, shares, softened, speed, steer, steered } from '../src/radar/ahead';
+import { ahead, flow, mostly, rough, shares, softened, speed, steer, steered } from '../src/radar/ahead';
 import { Player } from '../src/radar/player';
 import { expectedRun } from '../src/radar/run';
 import { N0Q_TABLE } from '../src/radar/n0q-table';
@@ -73,11 +73,11 @@ describe('radar timeline', () => {
     expect(at(1, 6, false)).toEqual([[5, 0.8], [10, 0.2]]);
     expect(at(4, 20, false)).toEqual([[20, 1]]);
     for (let m = 0; m < 20; m += 0.5) expect(scansAt(ready, Math.floor(m / 5), m * MIN, 20 * MIN, true).reduce((n, s) => n + s.share, 0)).toBeCloseTo(1);
-    expect(scansAt([f(0), f(15), f(20)], 0, 5 * MIN, 20 * MIN, true).map((s) => +s.share.toFixed(2))).toEqual([0.67, 0.33]); // before the pictures in between arrive
+    expect(scansAt([f(0), f(15), f(20)], 0, 5 * MIN, 20 * MIN, true).map((s) => +s.share.toFixed(2))).toEqual([0.58, 0.42]); // before the pictures in between arrive
   });
   it('changes what it blends little by little, right through "now" and into the forecast', () => {
     const tl = buildTimeline(NOW), at = (t: number): Map<number, number> => new Map(scansAt(tl.frames, tl.frames.findIndex((_, i) => tl.frames[i + 1]!.t > t), t, tl.latest, true).map((s) => [s.f.t, s.share]));
-    for (let m = -40, was = at(tl.latest - 40.5 * MIN); m < 114; m += 0.5) {
+    for (let m = -40, was = at(tl.latest - 40.5 * MIN); m < 600; m += 0.5) {
       const is = at(tl.latest + m * MIN), all = new Set([...was.keys(), ...is.keys()]);
       for (const t of all) expect(Math.abs((is.get(t) ?? 0) - (was.get(t) ?? 0))).toBeLessThan(0.06);
       was = is;
@@ -478,6 +478,45 @@ describe('radar moved ahead', () => {
     expect(speed(near, 240, 240)[0]).toBeCloseTo(2 * sx, 1);
     const still = { nx: 2, ny: 2, step: 256, minutes: 15, vx: new Float32Array(4), vy: new Float32Array(4) };
     expect(speed(steered(start, 15, 0.5, still), 120, 120)[0]).toBeCloseTo(sx / 2, 1);
+  });
+  it('never shows a forecast picture on its own while playing, so none stands out sharper than the rest', () => {
+    const tl = buildTimeline(NOW);
+    for (let m = 30; m < 600; m += 1) {
+      const t = tl.latest + m * MIN, i = tl.frames.findIndex((_, n) => tl.frames[n + 1]!.t > t);
+      expect(Math.max(...scansAt(tl.frames, i, t, tl.latest, true).map((x) => x.share))).toBeLessThan(0.7);
+    }
+  });
+  it('stays as even when forecast pictures are missing or have yet to load', () => {
+    const tl = buildTimeline(NOW), every = (n: number): typeof tl.frames => tl.frames.filter((f) => f.kind === 'obs' || f.t % (n * MIN) === 0);
+    const holes = tl.frames.filter((f, i) => f.kind === 'obs' || i % 5);
+    for (const [frames, most] of [[every(30), 0.62], [every(60), 0.62], [holes, 0.75]] as const) {
+      let was: Map<number, number> | null = null;
+      for (let m = 70; m < 480; m += 0.5) {
+        const t = tl.latest + m * MIN, i = frames.findIndex((_, n) => frames[n + 1]!.t > t), is = new Map(scansAt(frames, i, t, tl.latest, true).map((s) => [s.f.t, s.share]));
+        expect([...is.values()].reduce((a, b) => a + b)).toBeCloseTo(1);
+        expect(Math.max(...is.values())).toBeLessThan(most);
+        if (was) for (const k of new Set([...was.keys(), ...is.keys()])) expect(Math.abs((is.get(k) ?? 0) - (was.get(k) ?? 0))).toBeLessThan(0.06);
+        was = is;
+      }
+    }
+  });
+  it('lets radar and model storms side by side each go their own way', () => {
+    const blocks = new Float32Array(128); // radar on the left half, model on the right
+    for (let k = 0; k < 64; k++) blocks[k * 2 + (k % 8 < 4 ? 0 : 1)] = 100;
+    const part = mostly([blocks], 1, 1, 0.5), still = { nx: 2, ny: 2, step: 256, minutes: 15, vx: new Float32Array(4), vy: new Float32Array(4) };
+    expect(part[4 * 9]).toBeGreaterThan(0.9);
+    expect(part[4 * 9 + 8]).toBeLessThan(0.1);
+    expect([...mostly([new Float32Array(128)], 1, 1, 0.5)].every((v) => v === 0.5)).toBe(true);
+    const both = steered(start, 15, part, still);
+    expect(both.vx[4 * 9 + 8]!).toBeLessThan(both.vx[4 * 9]! * 0.3);
+  });
+  it('says where a forecast picture shows radar and where the model', () => {
+    const blocks = new Float32Array(128), k = (x: number, y: number): number => ((y >> 5) * 8 + (x >> 5)) * 2;
+    ahead(start, typed(storms([200, 60]), 1), 60, blocks);
+    expect(blocks[k(155, 105)]).toBeGreaterThan(0);
+    expect(blocks[k(155, 105) + 1]).toBe(0);
+    expect(blocks[k(200, 60) + 1]).toBeGreaterThan(0);
+    expect(blocks[k(200, 60)]).toBe(0);
   });
   it('evens out speckle without moving or fading a storm', () => {
     const one = softened(start.data, W, W, 2);

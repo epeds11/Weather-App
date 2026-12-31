@@ -84,13 +84,16 @@ export function speed(f: Flow, x: number, y: number): [number, number] {
 
 /** How much the newest radar's own movement counts for a pair of pictures: more and more toward "now", fully while that radar leads the forecast. */
 export const steer = (minutes: number): number => (minutes < 0 ? ease(-60, 0, minutes) : shares(minutes).radar);
-/** The movement of the newest radar over the view, mixed with what was `found` between two pictures. One movement on both sides of "now" keeps storms from swerving there. */
-export function steered(s: Start, minutes: number, part: number, found: Flow | null): Flow {
+/**
+ * The movement of the newest radar over the view, mixed with what was `found` between two pictures. One movement on both sides of "now" keeps storms from swerving there.
+ * `part` is how much the radar counts: one number, or one for every point 32 dots apart, since radar and model storms side by side each go their own way.
+ */
+export function steered(s: Start, minutes: number, part: number | Float32Array, found: Flow | null): Flow {
   const { grid: g, around: r } = s, step = 32, nx = g.nx * 8 + 1, ny = g.ny * 8 + 1, k = 2 ** (g.z - r.z);
   const ox = (g.x0 * 256) / k - r.x0 * 256, oy = (g.y0 * 256) / k - r.y0 * 256;
   const vx = new Float32Array(nx * ny), vy = new Float32Array(nx * ny);
   for (let j = 0, n = 0; j < ny; j++) for (let i = 0; i < nx; i++, n++) {
-    const x = i * step, y = j * step, a = speed(s.flow, ox + x / k, oy + y / k), b = found && speed(found, x, y), q = b ? part : 1;
+    const x = i * step, y = j * step, a = speed(s.flow, ox + x / k, oy + y / k), b = found && speed(found, x, y), q = b ? (typeof part === 'number' ? part : part[n]!) : 1;
     vx[n] = a[0] * k * q + (b ? b[0] * (1 - q) : 0); vy[n] = a[1] * k * q + (b ? b[1] * (1 - q) : 0);
   }
   return { nx, ny, step, minutes, vx, vy };
@@ -98,18 +101,32 @@ export function steered(s: Start, minutes: number, part: number, found: Flow | n
 
 /**
  * A scan with its speckle evened out, each dot averaged with those touching it. Playing the past averages several scans, and a single raw one
- * right after that looks suddenly rough.
+ * right after that looks suddenly rough. Seen from far away each dot covers more ground and averaging changes less, so there it takes less of this (`much`).
  */
-export function softened(d: Uint8Array, w: number, h: number, bytes: number): Uint8Array {
+export function softened(d: Uint8Array, w: number, h: number, bytes: number, much = 1): Uint8Array {
   const out = d.slice(), row = new Float32Array(w * h), at = (p: number): number => Math.max(0, d[p * bytes]! - NONE);
   for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) row[p] = at(p) * 2 + at(x ? p - 1 : p) + at(x < w - 1 ? p + 1 : p);
   for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) {
-    const v = Math.round((row[p]! * 2 + row[y ? p - w : p]! + row[y < h - 1 ? p + w : p]!) / 16);
+    const v = Math.round(((row[p]! * 2 + row[y ? p - w : p]! + row[y < h - 1 ? p + w : p]!) / 16) * much + at(p) * (1 - much));
     out[p * bytes] = v ? NONE + v : 0;
     if (!v || bytes < 2 || d[p * 2 + 1]) continue;
     // A dot that had nothing takes the type of the strongest one it touches.
     let best = 0;
     for (let j = y ? -1 : 0; j <= (y < h - 1 ? 1 : 0); j++) for (let i = x ? -1 : 0; i <= (x < w - 1 ? 1 : 0); i++) { const q = p + j * w + i, e = d[q * 2]!; if (e > best) { best = e; out[p * 2 + 1] = d[q * 2 + 1]!; } }
+  }
+  return out;
+}
+
+/** How much of what shows around each point, 32 dots apart, is moved radar and not model. `m` holds the two strengths for every block of 32 dots. */
+export function mostly(ms: Float32Array[], nx: number, ny: number, otherwise: number): Float32Array {
+  const W = nx * 8, H = ny * 8, out = new Float32Array((W + 1) * (H + 1));
+  for (let j = 0, n = 0; j <= H; j++) for (let i = 0; i <= W; i++, n++) {
+    let e = otherwise * 20, all = 20;
+    for (let y = Math.max(0, j - 3); y < Math.min(H, j + 3); y++) for (let x = Math.max(0, i - 3); x < Math.min(W, i + 3); x++) {
+      const near = 1 / (1 + (x + 0.5 - i) ** 2 + (y + 0.5 - j) ** 2), k = (y * W + x) * 2;
+      for (const m of ms) { e += m[k]! * near; all += (m[k]! + m[k + 1]!) * near; }
+    }
+    out[n] = e / all;
   }
   return out;
 }
@@ -121,7 +138,7 @@ const EDGE = 40; // dots over which the radar gives way to the model at the edge
 const CELL = 8;
 
 /** One forecast picture: the radar moved ahead by some minutes, together with the model. Two bytes a dot: strength, then type. */
-export function ahead(s: Start, model: Uint8Array, minutes: number): Uint8Array {
+export function ahead(s: Start, model: Uint8Array, minutes: number, blocks?: Float32Array): Uint8Array {
   const { grid: g, around: r } = s;
   const W = g.nx * 256, H = g.ny * 256, w = r.nx * 256, h = r.ny * 256, k = 2 ** (g.z - r.z);
   const ox = (g.x0 * 256) / k - r.x0 * 256, oy = (g.y0 * 256) / k - r.y0 * 256;
@@ -133,8 +150,10 @@ export function ahead(s: Start, model: Uint8Array, minutes: number): Uint8Array 
   const G = 16, cx = W / G + 1, cy = H / G + 1, bx = new Float32Array(cx * cy), by = new Float32Array(cx * cy);
   for (let j = 0, n = 0; j < cy; j++) for (let i = 0; i < cx; i++, n++) {
     const x = ox + (i * G) / k, y = oy + (j * G) / k;
-    const [ax, ay] = speed(s.flow, x, y), [vx, vy] = speed(s.flow, x - (ax * minutes) / 2, y - (ay * minutes) / 2);
-    bx[n] = vx * minutes * k; by[n] = vy * minutes * k;
+    // Followed back in short steps. One long step puts a storm slightly off where the movement between pictures takes it, and it would hop at each new one.
+    let qx = x, qy = y;
+    for (let left = minutes; left > 0; left -= 15) { const m = Math.min(15, left), [ax, ay] = speed(s.flow, qx, qy), [vx, vy] = speed(s.flow, qx - (ax * m) / 2, qy - (ay * m) / 2); qx -= vx * m; qy -= vy * m; }
+    bx[n] = (x - qx) * k; by[n] = (y - qy) * k;
   }
 
   // The type nearest each spot, for echoes that come without one.
@@ -163,6 +182,7 @@ export function ahead(s: Start, model: Uint8Array, minutes: number): Uint8Array 
     e *= known;
     const v = Math.max(e, f);
     if (v < 1) continue;
+    if (blocks) blocks[((y >> 5) * (W >> 5) + (x >> 5)) * 2 + (e >= f ? 0 : 1)]! += v / 64;
     out[p * 2] = NONE + v;
     out[p * 2 + 1] = (e >= f ? type : model[p * 2 + 1]!) || typeAt(x, y);
   }

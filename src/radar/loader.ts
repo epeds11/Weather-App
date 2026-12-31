@@ -17,7 +17,7 @@ const MAX_IMAGES = 18; // decoded frames kept, about 1 MB each on a phone
 
 class Missing extends Error {}
 /** source is null for forecasts, and for observed frames whose precipitation type is unavailable. */
-interface Loaded { blobs: (Blob | null)[]; noaa?: boolean; source: TypeSource | null }
+interface Loaded { blobs: (Blob | null)[]; noaa?: boolean; source: TypeSource | null; /** Set when a forecast had to come from an older run than the others. */ older?: boolean }
 
 /** Downloads radar tiles for every frame and hands out decoded images for the few around the playhead. */
 export class RadarLoader {
@@ -51,7 +51,11 @@ export class RadarLoader {
   private onlyNow = true;
   private at = this.timeline.latest;
 
-  readyFrames(): Frame[] { return this.timeline.frames.filter((f) => this.ready.has(f.t)); }
+  /** A lone picture from an older run is left out, because storms would hop to where that run had them and back. */
+  readyFrames(): Frame[] {
+    const same = (t: number): boolean => this.ready.get(t)?.older === false;
+    return this.timeline.frames.filter(({ t }) => { const r = this.ready.get(t); return r && !(r.older && same(t - 15 * MIN) && same(t + 15 * MIN)); });
+  }
   /** True when the radar picture nearest t loaded but nothing could say what kind of precipitation it was. */
   typeUnknown(t: number): boolean {
     const seen = this.readyFrames().filter((f) => f.kind === 'obs');
@@ -184,7 +188,7 @@ export class RadarLoader {
 
   private async fetchFrame(f: Frame, grid: Grid, signal: AbortSignal): Promise<Loaded> {
     if (this.backup && !this.reachable(f)) throw new Missing();
-    if (f.kind === 'fcst') return this.backup ? { blobs: [null], noaa: true, source: null } : { blobs: await this.fetchModel(f.t, this.run!, grid, signal), source: null };
+    if (f.kind === 'fcst') return this.backup ? { blobs: [null], noaa: true, source: null } : { ...(await this.fetchModel(f.t, this.run!, grid, signal)), source: null };
     const [scan, source] = await Promise.all([this.fetchScan(f.t, grid, signal), this.fetchTypes(f.t, grid, signal)]);
     return { blobs: scan.tiles, noaa: scan.noaa, source };
   }
@@ -236,16 +240,16 @@ export class RadarLoader {
   }
 
   /** One forecast frame. Older runs fill gaps in the newest. */
-  private async fetchModel(t: number, run: number, grid: Grid, signal: AbortSignal): Promise<(Blob | null)[]> {
+  private async fetchModel(t: number, run: number, grid: Grid, signal: AbortSignal): Promise<{ blobs: (Blob | null)[]; older: boolean }> {
     const whole = this.pictures ? fcstPicture(t, run, grid) : null;
     if (whole) {
-      try { return [await this.fetchTile(whole, signal)]; } catch { signal.throwIfAborted(); }
+      try { return { blobs: [await this.fetchTile(whole, signal)], older: false }; } catch { signal.throwIfAborted(); }
     }
     const newest = (k: Tile): string | null => fcstUrl(t, run, k);
-    const tiles = await this.fetchSet([newest, ...[1, 2, 3].map((n) => (k: Tile) => fcstUrl(t, run - n * HOUR, k))], grid, signal);
+    const { blobs, from } = await this.fetchSet([newest, ...[1, 2, 3].map((n) => (k: Tile) => fcstUrl(t, run - n * HOUR, k))], grid, signal);
     // The newest run was there after all, so it is the picture service that is not answering.
-    if (whole && this.tiles.has(newest(tilesOf(grid)[0]!)!)) this.pictures = false;
-    return tiles;
+    if (whole && !from) this.pictures = false;
+    return { blobs, older: from > 0 };
   }
 
   /** Finds out what was falling at a past time. Null when neither source answers, and the frame then shows strength only. */
@@ -254,7 +258,7 @@ export class RadarLoader {
     let model = this.modelTypes.get(slot);
     if (!model) {
       const run = Math.min(this.run!, floorTo(slot, HOUR) - HOUR);
-      model = this.fetchModel(slot, run, grid, signal).catch(() => { this.modelTypes.delete(slot); return null; });
+      model = this.fetchModel(slot, run, grid, signal).then((m) => m.blobs).catch(() => { this.modelTypes.delete(slot); return null; });
       this.modelTypes.set(slot, model);
     }
     const { url, old } = noaaUrl(t, Date.now(), grid);
@@ -263,17 +267,17 @@ export class RadarLoader {
     return m || noaa ? { noaa, model: m, old, z: grid.z, key: `${noaa ? url : ''}|${m ? slot : ''}|${gridKey(grid)}` } : null;
   }
 
-  /** Downloads one complete set of tiles from the first address that has it. */
-  private async fetchSet(urls: ((k: Tile) => string | null)[], grid: Grid, signal: AbortSignal): Promise<(Blob | null)[]> {
+  /** Downloads one complete set of tiles from the first address that has it, and says which one that was. */
+  private async fetchSet(urls: ((k: Tile) => string | null)[], grid: Grid, signal: AbortSignal): Promise<{ blobs: (Blob | null)[]; from: number }> {
     const tiles = tilesOf(grid);
     const mid = Math.floor(tiles.length / 2);
-    for (const url of urls) {
+    for (const [from, url] of urls.entries()) {
       const probe = url(tiles[mid]!);
       if (!probe) continue;
       try {
         // One tile first: if the whole frame is missing, that costs one request instead of a dozen.
         const first = await this.fetchTile(probe, signal);
-        return await Promise.all(tiles.map((k, i) => (i === mid ? first : this.fetchTile(url(k)!, signal))));
+        return { blobs: await Promise.all(tiles.map((k, i) => (i === mid ? first : this.fetchTile(url(k)!, signal)))), from };
       } catch (e) {
         if (!(e instanceof Missing)) throw e;
       }
@@ -344,7 +348,7 @@ export class RadarLoader {
   /** How everything moved from one picture to the next. Undefined while that is being worked out, null when it cannot be. */
   between(a: Image, b: Image): Flow | null | undefined {
     const A = this.names.get(a), B = this.names.get(b);
-    if (!A || !B || B.t - A.t > 30 * MIN || gridKey(a.grid) !== gridKey(b.grid)) return null; // too far apart to follow
+    if (!A || !B || B.t - A.t > (this.lead && B.t - this.timeline.latest < LEAD ? 60 : 30) * MIN || gridKey(a.grid) !== gridKey(b.grid)) return null; // too far apart to follow
     const had = this.moves.get(a), part = this.lead ? steer(((A.t + B.t) / 2 - this.timeline.latest) / MIN) : 0;
     if (had?.to === b && had.part === part) return had.flow;
     // When only the time of "now" has changed, the earlier answer does until the new one is in.
@@ -355,9 +359,9 @@ export class RadarLoader {
   }
   private async follow(A: { name: string; t: number }, B: { name: string; t: number }, part: number, view: string): Promise<Flow | null> {
     const lead = part > 0 ? await this.lead : null, by = lead && gridKey(lead.grid) === view ? lead : null;
-    // Over 5 minutes storms hardly move, so their direction comes from a quarter hour when that picture is at hand.
-    const far = B.t - 15 * MIN;
-    return motionBetween({ a: A.name, b: B.name, minutes: (B.t - A.t) / MIN, quarter: far < A.t ? A.name.replace(String(A.t), String(far)) : undefined, steer: by ? { by, part } : undefined });
+    // Over one step storms hardly move, so their direction comes from a longer one when that picture is at hand.
+    const gap = A.t < this.timeline.latest ? 15 : 30, far = B.t - gap * MIN;
+    return motionBetween({ a: A.name, b: B.name, minutes: (B.t - A.t) / MIN, far: far < A.t ? { name: A.name.replace(String(A.t), String(far)), minutes: gap } : undefined, steer: by ? { by, part } : undefined });
   }
   private async decode(f: Frame, k: string): Promise<Image | null> {
     const got = this.ready.get(f.t);

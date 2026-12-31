@@ -1,6 +1,6 @@
 import { MIN } from '../time';
 import type { Flow } from './ahead';
-import { SOFT, bracket, scansAt, type Frame, type Timeline } from './timeline';
+import { bracket, scansAt, type Frame, type Timeline } from './timeline';
 
 /** Where the player gets its frames, and where it shows them. */
 export interface Source<T> { timeline: Timeline; readyFrames(): Frame[]; peek(f: Frame): T | null; image(f: Frame): Promise<T | null>; between?(a: T, b: T): Flow | null | undefined }
@@ -77,7 +77,7 @@ export class Player<T> {
     if (this.whole) br.mix = br.mix < 0.5 ? 0 : 1;
     // Exactly on a frame, that frame is all there is to show, so it never waits for its neighbor.
     const { latest } = this.loader.timeline;
-    const many = !!this.loader.between && br.a !== br.b && (br.b.kind === 'obs' || br.a.t - latest < SOFT);
+    const many = !!this.loader.between && br.a !== br.b;
     if (!many || !this.playing) { if (br.mix === 0) br.b = br.a; else if (br.mix === 1) br.a = br.b; }
     const a = this.loader.peek(br.a), b = this.loader.peek(br.b);
     const i = ready.indexOf(br.b);
