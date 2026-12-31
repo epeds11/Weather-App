@@ -1,4 +1,5 @@
 import { tilesAllowed } from '../gate';
+import { askAnew, reach } from '../net';
 import { HOUR, MIN } from '../time';
 import { LEAD, type Flow } from './ahead';
 import type { Lead, Scanned } from './decode';
@@ -10,7 +11,7 @@ import { around, backupUrl, buildTimeline, fcstPicture, fcstUrl, floorTo, gridKe
 
 const SILENT = 7000; // when the radar server has sent nothing for this long, NOAA's is asked as well
 const BACKUP_AHEAD = 2 * HOUR; // without the model, the newest radar can be moved ahead about this far
-const MAX_REQUESTS = 6; // as many as a browser opens to this server
+const MAX_REQUESTS = 12; // the server happily takes twice as many, and older connections let the browser send only 6 of them
 const MAX_TILES = 1600; // compressed tiles kept in memory, roughly 10 MB
 const MAX_IMAGES = 18; // decoded frames kept, about 1 MB each on a phone
 
@@ -295,13 +296,12 @@ export class RadarLoader {
       if (!elsewhere) stop.throwIfAborted();
       const opts = { signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(20_000), ...(elsewhere ? [] : [stop])]) : signal };
       let r: Response;
-      try { r = await fetch(url, opts); } catch (e) {
+      try { r = await reach(url, opts); } catch (e) {
         if (signal.aborted || (!elsewhere && stop.aborted) || !navigator.onLine) throw e;
         await new Promise((ok) => setTimeout(ok, 600)); // one dropped tile should not cost the whole frame
-        r = await fetch(url, opts);
+        r = await reach(url, opts);
       }
-      // The server marks even its "not ready" answers as good for 14 days, so ask past the browser's cache once.
-      if (!r.ok) r = await fetch(url, { ...opts, cache: 'reload' });
+      if (!r.ok) r = await (elsewhere ? fetch(url, { ...opts, cache: 'reload' }) : reach(askAnew(url), opts));
       if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Missing();
       const b = await r.blob();
       if (!elsewhere) this.heard = Date.now();

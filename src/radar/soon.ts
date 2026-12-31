@@ -1,5 +1,6 @@
 import { STEPS, TRACKED, motion, sample, wetLevel, type Bar, type Field, type Soon } from '../nowcast';
 import { limiter } from '../gate';
+import { askAnew, reach } from '../net';
 import type { City } from '../store';
 import { HOUR, MIN } from '../time';
 import { decode } from './decoder';
@@ -11,10 +12,10 @@ const Z = 6;
 const slot = limiter(5); // the radar map is usually loading from the same server
 const tile = (url: string): Promise<Blob> => slot(() => fetchTile(url));
 async function fetchTile(url: string): Promise<Blob> {
-  const get = (cache?: RequestCache) => fetch(url, { signal: AbortSignal.timeout(20_000), cache });
+  const get = (at = url) => reach(at, { signal: AbortSignal.timeout(20_000) });
   let r: Response;
   try { r = await get(); } catch { await new Promise((ok) => setTimeout(ok, 700)); r = await get(); } // one dropped tile should not cost the whole answer
-  if (!r.ok) r = await get('reload'); // "not ready" answers are marked as good for days
+  if (!r.ok) r = await get(askAnew(url));
   if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Error(`no radar tile, ${r.status}`);
   return r.blob();
 }

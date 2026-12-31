@@ -2,7 +2,7 @@
 // Run: node tools/stations.mjs (takes several minutes; the server allows only a few requests at once)
 // Source: Iowa Environmental Mesonet, https://mesonet.agron.iastate.edu/api/
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-const API = 'https://mesonet.agron.iastate.edu';
+const API = 'https://iem.weather.im';
 const STATES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 const DATES = (process.argv[2] ?? '2026-12-09,2026-12-16,2026-12-22').split(',');
 const STEP = 4, PAD = 0.7; // degrees; the overlap keeps the nearest station in the same file

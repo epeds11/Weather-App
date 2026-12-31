@@ -2,7 +2,21 @@ class HttpError extends Error {
   constructor(public status: number, url: string) { super(`HTTP ${status} from ${new URL(url).host}`); }
 }
 /** Iowa State University's weather archive, the source of all radar pictures and past weather. */
-export const IEM = 'https://mesonet.agron.iastate.edu';
+export const IEM = 'https://iem.weather.im';
+/** Its address before December 2026. Much of it now only points to the new one, which browsers refuse to follow, but the rest still answers. */
+const IEM_OLD = 'https://mesonet.agron.iastate.edu';
+/** The same request at Iowa State's other address, or null for anyone else's. */
+export const otherAddress = (url: string): string | null => (url.startsWith(`${IEM}/`) ? IEM_OLD + url.slice(IEM.length) : null);
+/** fetch, but when Iowa State's address cannot be reached at all, its other one is tried before giving up. */
+export async function reach(url: string, opts: RequestInit): Promise<Response> {
+  try { return await fetch(url, opts); } catch (e) {
+    const other = otherAddress(url);
+    if (!other || opts.signal?.aborted || !navigator.onLine) throw e;
+    return fetch(other, opts).catch(() => { throw e; });
+  }
+}
+/** An address for a radar picture that nobody asked for before. Iowa State's network keeps even "not ready yet" for up to 14 days and would only repeat it. */
+export const askAnew = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}again=${Date.now()}`;
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 interface Ask { timeout?: number; cache?: RequestCache; tries?: number; headers?: Record<string, string> }
@@ -15,7 +29,7 @@ async function ask<T>(url: string, opts: Ask, read: (r: Response) => Promise<T>)
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), opts.timeout ?? 15_000);
     try {
-      const r = await fetch(url, { signal: ctl.signal, cache: opts.cache, headers: opts.headers });
+      const r = await reach(url, { signal: ctl.signal, cache: opts.cache, headers: opts.headers });
       if (!r.ok) throw new HttpError(r.status, url);
       return await read(r);
     } catch (e) {
